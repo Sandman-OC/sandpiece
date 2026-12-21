@@ -7,6 +7,7 @@ import type { CatalogCard } from './catalog/catalog.ts';
 import { CardBrowser } from './ui/CardBrowser.tsx';
 import { CardDetail } from './ui/CardDetail.tsx';
 import { DeckBuilder } from './ui/DeckBuilder.tsx';
+import { InstallGuide } from './ui/InstallGuide.tsx';
 import './ui/ui.css';
 
 const TYPE_LABELS: [string, string][] = [
@@ -16,8 +17,8 @@ const TYPE_LABELS: [string, string][] = [
   ['stage', 'Stages'],
 ];
 
-type View = 'play' | 'puzzles' | 'arena' | 'cards' | 'decks';
-const VIEWS: View[] = ['play', 'puzzles', 'arena', 'cards', 'decks'];
+type View = 'play' | 'puzzles' | 'arena' | 'cards' | 'decks' | 'install';
+const VIEWS: View[] = ['play', 'puzzles', 'arena', 'cards', 'decks', 'install'];
 
 // The view lives in the address's hash, so a reload or the back button keeps it.
 function viewFromHash(): View | null {
@@ -44,7 +45,9 @@ export function App() {
   }, []);
 
   return (
-    <div className={view === 'play' || view === 'puzzles' ? 'app play-view' : view ? 'app wide' : 'app'}>
+    <div
+      className={view === 'play' || view === 'puzzles' ? 'app play-view' : view && view !== 'install' ? 'app wide' : 'app'}
+    >
       <header className="app-header">
         <a href="#" className="brand">
           Sandpiece
@@ -81,6 +84,7 @@ export function App() {
           <DeckBuilder catalog={browsable} />
         </main>
       )}
+      {view === 'install' && <InstallGuide />}
       {view === null && (
         <main className="shell">
           <h1>Sandpiece</h1>
@@ -110,6 +114,9 @@ export function App() {
             </li>
             <li>
               <a href="#decks">Build a deck</a>
+            </li>
+            <li>
+              <a href="#install">Install on your phone</a>
             </li>
           </ul>
         </main>

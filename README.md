@@ -58,6 +58,8 @@ On an iPhone:
 - Held sideways, the board, the card browser and the deck builder fit the screen; tap to pick a
   card and its move or target, press and hold any card to read it enlarged, and add Sandpiece to
   the home screen from Safari's Share menu. See [On an iPhone](#on-an-iphone).
+- **Install on your phone** (`#install`), linked from the home page: the steps for an iPhone in
+  Safari and for Android in Chrome, each with a drawing of where to tap.
 
 Computer opponents:
 
@@ -227,10 +229,13 @@ repeat the same media query).
   own.
 
 To install it, open the site in Safari and tap the Share button (on iOS 26 it sits behind the
-**…** button beside the address bar), then scroll down to **Add to Home Screen** and leave **Open
-as Web App** on.
+**â€¦** button beside the address bar), then scroll down to **Add to Home Screen** and leave **Open
+as Web App** on. The app's own **Install on your phone** page (`src/ui/InstallGuide.tsx`, linked
+from the home page) gives these steps and Android Chrome's, each with a drawing made for
+Sandpiece in the page itself rather than an image file.
 A Home Screen app keeps its own cookies apart from Safari, so the published site asks for its
-password once in Safari and once more the first time the Home Screen icon opens.
+password once in Safari and once more the first time the Home Screen icon opens. On Android, an
+installed app shares Chrome's cookies, so it opens signed in.
 `public/manifest.webmanifest` and the touch icon in `index.html` give it its name and icon, and it
 opens full screen and sideways. Full screen, the status bar is drawn over the page
 (`black-translucent` in `index.html`), so held upright the top bar starts below the status bar.
