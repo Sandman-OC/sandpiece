@@ -18,7 +18,7 @@ import {
 } from '../engine/adapter.ts';
 import { computerFor, type ComputerPlayer } from './computer.ts';
 import { deckFor } from './decks.ts';
-import type { GameSettings, Snapshot } from './protocol.ts';
+import type { BoardSnapshot, GameSettings, Snapshot } from './protocol.ts';
 
 export const PLAYER_SEAT: Seat = 'south';
 export const COMPUTER_SEAT: Seat = otherSeat(PLAYER_SEAT);
@@ -103,11 +103,15 @@ export class GameHost {
 
 /** What the page receives: built from the player's view and the player's own moves only. */
 export function playerSnapshot(match: Match, settings: GameSettings, refusal: string | null = null): Snapshot {
+  return { settings, ...seatSnapshot(match, refusal) };
+}
+
+/** The player's view and moves, for any mode the board plays. */
+export function seatSnapshot(match: Match, refusal: string | null = null): BoardSnapshot {
   const toMove = seatsToMove(match);
   const computerToMove = toMove.includes(COMPUTER_SEAT);
   const view = playerView(match, PLAYER_SEAT);
   return {
-    settings,
     seat: PLAYER_SEAT,
     view: { ...view, logs: view.logs.map(ownLogLine) },
     // Jo-Ken-Po lets both seats act at once; the computer goes first so the

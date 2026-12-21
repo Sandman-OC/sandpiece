@@ -26,18 +26,22 @@ export interface GameSettings {
   order: 'first' | 'second';
 }
 
-export interface Snapshot {
-  settings: GameSettings;
+/** What the board draws: one seat's view and moves. */
+export interface BoardSnapshot {
   seat: Seat;
   view: PlayerView;
   /** The player's legal moves now; empty while the computer is to move. */
   moves: Move[];
-  /** True while the computer has a move to make. */
+  /** True while the other seat has a move to make. */
   computerToMove: boolean;
   /** How many turns each seat has begun; 1 on a seat's own first turn. */
   turnsStarted: Record<Seat, number>;
   /** Why the engine refused the player's last command, until the next one. */
   refusal: string | null;
+}
+
+export interface Snapshot extends BoardSnapshot {
+  settings: GameSettings;
 }
 
 export type ToWorker =

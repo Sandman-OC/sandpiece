@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Play } from './board/Play.tsx';
+import { Puzzles } from './puzzles/Puzzles.tsx';
+import { Arena } from './arena/Arena.tsx';
 import { catalog, cards, countByType } from './catalog/index.ts';
 import type { CatalogCard } from './catalog/catalog.ts';
 import { CardBrowser } from './ui/CardBrowser.tsx';
@@ -14,12 +16,13 @@ const TYPE_LABELS: [string, string][] = [
   ['stage', 'Stages'],
 ];
 
-type View = 'play' | 'cards' | 'decks';
+type View = 'play' | 'puzzles' | 'arena' | 'cards' | 'decks';
+const VIEWS: View[] = ['play', 'puzzles', 'arena', 'cards', 'decks'];
 
 // The view lives in the address's hash, so a reload or the back button keeps it.
 function viewFromHash(): View | null {
   const hash = window.location.hash.slice(1);
-  return hash === 'play' || hash === 'cards' || hash === 'decks' ? hash : null;
+  return VIEWS.find((v) => v === hash) ?? null;
 }
 
 // The DON!! card is not a card a player looks up or puts in a deck. Cards
@@ -41,7 +44,7 @@ export function App() {
   }, []);
 
   return (
-    <div className={view === 'play' ? 'app play-view' : view ? 'app wide' : 'app'}>
+    <div className={view === 'play' || view === 'puzzles' ? 'app play-view' : view ? 'app wide' : 'app'}>
       <header className="app-header">
         <a href="#" className="brand">
           Sandpiece
@@ -49,6 +52,12 @@ export function App() {
         <nav aria-label="Sections">
           <a href="#play" aria-current={view === 'play' ? 'page' : undefined}>
             Play
+          </a>
+          <a href="#puzzles" aria-current={view === 'puzzles' ? 'page' : undefined}>
+            Puzzles
+          </a>
+          <a href="#arena" aria-current={view === 'arena' ? 'page' : undefined}>
+            Arena
           </a>
           <a href="#cards" aria-current={view === 'cards' ? 'page' : undefined}>
             Cards
@@ -59,6 +68,8 @@ export function App() {
         </nav>
       </header>
       {view === 'play' && <Play />}
+      {view === 'puzzles' && <Puzzles />}
+      {view === 'arena' && <Arena />}
       {view === 'cards' && (
         <main>
           <CardBrowser cards={browsable} onOpen={setOpen} />
@@ -87,6 +98,12 @@ export function App() {
           <ul className="home-links">
             <li>
               <a href="#play">Play against the computer</a>
+            </li>
+            <li>
+              <a href="#puzzles">Solve lethal puzzles</a>
+            </li>
+            <li>
+              <a href="#arena">Match bots in the arena</a>
             </li>
             <li>
               <a href="#cards">Browse every card</a>

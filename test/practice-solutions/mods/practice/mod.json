@@ -1,0 +1,7 @@
+{
+  "id": "practice",
+  "name": "Practice",
+  "version": "1.0.0",
+  "api": 1,
+  "description": "Worked answers to the practice ladder, which the practice checks' tests run against."
+}

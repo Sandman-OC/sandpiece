@@ -41,7 +41,8 @@
 
 .home-links {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   margin-top: 24px;
   padding: 0;
   list-style: none;
@@ -643,6 +644,19 @@ legend,
 
   .builder > .browser {
     grid-column: 1 / -1;
+  }
+}
+
+/* A phone held upright is too narrow for the name and every section on one
+   line, so the sections wrap under it. */
+@media (max-width: 500px) {
+  .app-header {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .app-header nav {
+    flex-wrap: wrap;
   }
 }
 

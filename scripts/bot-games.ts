@@ -30,6 +30,7 @@ import { decide } from '../src/bots/decide.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { BOT_LEVELS, DEFAULT_BUDGETS, type BotLevel } from '../src/bots/protocol.ts';
 import { pairing } from './computer-games.ts';
+import { wilson } from '../src/arena/arena.ts';
 
 export interface BotGameResult {
   game: number;
@@ -167,16 +168,6 @@ export function playBotGame(
 function arg(name: string, fallback: string): string {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1]! : fallback;
-}
-
-/** A 95% Wilson interval for a rate of wins out of n. */
-export function wilson(wins: number, n: number): [number, number] {
-  if (n === 0) return [0, 1];
-  const z = 1.96;
-  const p = wins / n;
-  const centre = (p + (z * z) / (2 * n)) / (1 + (z * z) / n);
-  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / (1 + (z * z) / n);
-  return [centre - half, centre + half];
 }
 
 async function main(): Promise<number> {

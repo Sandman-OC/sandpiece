@@ -1,0 +1,7 @@
+{
+  "id": "starter",
+  "name": "Starter puzzles",
+  "version": "1.0.0",
+  "api": 1,
+  "description": "Ten lethal puzzles built from real cards, with a sample bot and a sample deck to copy from."
+}

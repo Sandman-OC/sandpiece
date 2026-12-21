@@ -1,6 +1,7 @@
 // The TCG Engines packages Sandpiece uses, by the names their sources import
-// each other by, mapped to their entry files in the pinned submodule. Both
-// Node (tcg-resolve.mjs) and Vite (vite.config.ts) read this one list.
+// each other by, mapped to their entry files in the pinned submodule, and the
+// mod API's name. Both Node (tcg-resolve.mjs) and Vite (vite.config.ts) read
+// this one list.
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../vendor/tcg-engines/submodules/', import.meta.url));
@@ -25,4 +26,7 @@ export const tcgPackages = {
   '@tcg/bot-core': agnostic('bot-core'),
   '@tcg/protocol': agnostic('protocol'),
   '@tcg/card-model': agnostic('card-model'),
+  // Not a TCG Engines package: the mod API that mods/*/ files import, so a
+  // mod names it the same way wherever its folder sits.
+  '@sandpiece/mod-api': fileURLToPath(new URL('../src/mods/api.ts', import.meta.url)),
 };

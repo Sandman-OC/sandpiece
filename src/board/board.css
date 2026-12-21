@@ -165,6 +165,13 @@
   --card-h: 39px;
 }
 
+/* A puzzle can show the opponent's hand face up, and a face-up card's text
+   cannot be read at the face-down size. */
+.play .hand-theirs .card[data-card-id] {
+  --card-w: 56px;
+  --card-h: 78px;
+}
+
 .play .hand-mine {
   justify-content: center;
 }
@@ -315,15 +322,35 @@
   box-shadow: 0 0 0 3px var(--chosen);
 }
 
+/* The face drawn while a card's picture loads or when it cannot. Its one
+   column stays as wide as the card, so a long name wraps instead of widening
+   the column past the card's edges. The name takes the rows left over and
+   shows at most --name-lines whole lines, the last ending in an ellipsis when
+   the name has more; each card size sets the most lines its height holds.
+   A word wider than the card shrinks the name's type by --name-fit, which
+   fitName in Card.tsx sets. */
 .play .card-face {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  padding: 3px 3px 18px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  padding: 3px;
   font-size: 9px;
   line-height: 1.15;
   text-align: center;
+  --name-size: 9px;
+  --name-lines: 6;
+}
+
+/* The power and DON!! badges sit on the bottom edge; the name stays above them. */
+.play .card-face.with-badge {
+  padding-bottom: 18px;
+  --name-lines: 4;
+}
+
+.play .card-small .card-face {
+  --name-lines: 3;
 }
 
 .play .face-cost {
@@ -334,11 +361,25 @@
 
 .play .face-name {
   align-self: center;
+  font-size: calc(var(--name-size) * var(--name-fit, 1));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+  overflow: hidden;
+  overflow-wrap: anywhere;
   font-weight: 600;
-  margin-top: 6px;
+  /* The line height is less than the font's own height, so the tails of g, p
+     and y on the last line shown reach below the lines' box; the padding keeps
+     them inside what overflow shows, and the margin takes it back out of the
+     layout. Kept under 0.2em, where the letters of a hidden next line begin. */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
 }
 
 .play .face-type {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   text-transform: capitalize;
   color: #555;
 }
@@ -844,6 +885,20 @@
     border-radius: 3px;
   }
 
+  .play .hand-theirs .card[data-card-id] {
+    --card-w: 28px;
+    --card-h: 39px;
+  }
+
+  /* Only the cost and the start of the name fit; holding the card reads it all. */
+  .play .hand-theirs .card[data-card-id] :is(.face-type, .card-power-printed) {
+    display: none;
+  }
+
+  .play .hand-theirs .card[data-card-id] .card-face {
+    --name-lines: 2;
+  }
+
   .play .hand-mine {
     flex-wrap: nowrap;
     justify-content: safe center;
@@ -911,6 +966,29 @@
 
   .play .slot .card.rested {
     transform: rotate(90deg) scale(calc(46 / 64));
+  }
+
+  /* A board card here is 60px tall inside its border once it can be picked.
+     Its cost, type, two lines of name and the power badge fit only with the
+     rows tightened and the type and name a size smaller. */
+  .play .card-face {
+    padding: 2px;
+    line-height: 1.1;
+    --name-size: 8px;
+    --name-lines: 4;
+  }
+
+  .play .card-face.with-badge {
+    padding-bottom: 17px;
+    --name-lines: 2;
+  }
+
+  .play .face-cost {
+    line-height: 1;
+  }
+
+  .play .face-type {
+    font-size: 8px;
   }
 
   .play .card-power,

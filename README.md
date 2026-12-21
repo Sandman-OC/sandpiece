@@ -69,7 +69,14 @@ Online:
 - The site is on Cloudflare Pages behind a password screen, and this repository is copied to a
   public GitHub repository with CI. See [Putting Sandpiece online](#putting-sandpiece-online).
 
-Puzzles come next.
+Practice:
+
+- Lethal puzzles: set up a turn, find the win, and the defender answers with its best defence.
+  Ask for a hint or the answer. Ten starter puzzles ship, each proven winnable.
+- A bot arena that plays seeded games between any two bots and shows win rates.
+- Mods: a folder in `mods/` adds puzzles, bots and decks with no other file changed. See
+  [docs/MODDING.md](docs/MODDING.md), and [practice/](practice/README.md) for six steps from a
+  first puzzle to a search bot that plays fair.
 
 ## Card text and images stay out of this repository
 
@@ -138,6 +145,11 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `scripts/deploy-cloudflare.sh` | Builds the site and uploads it, with the password screen, to the Cloudflare Pages project `sandpiece`. |
 | `npm run draft:cards` | Drafts a definition file for each card on the official list that the engine and `src/sets/` lack. See [Adding a new set](#adding-a-new-set). |
 | `npm run list:effect-gaps` | Lists cards whose printed text the engine does not run, newer cards included when the official list is fetched. |
+| `npm run check:mods` | Loads every mod in `mods/` and prints any error with the file it is in. |
+| `npm run solve:puzzles` | Proves each puzzle has a winning line and counts the lines. `-- --puzzles <mod id>/<puzzle id>` solves one. |
+| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. |
+| `npm run practice` | Runs the checks of the practice ladder against your work in `mods/practice/`. `-- 3` runs one rung. |
+| `npm run test:practice` | Runs every rung of the practice ladder against the worked answers (about 4 minutes). |
 
 `test:cards` and `test:games` take `--workers <n>` and `--out <file>` for a JSON report of every
 card or game; `--cards OP01-016,ST01-012` or `--games 40` run part of them. `npm test` runs one

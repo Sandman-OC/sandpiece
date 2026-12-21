@@ -21,7 +21,12 @@
     "test:e2e": "npm run fetch:official -- --if-missing && vite build && playwright test",
     "fetch:official": "node --import ./scripts/tcg-resolve.mjs scripts/fetch-official.ts",
     "draft:cards": "node --import ./scripts/tcg-resolve.mjs scripts/draft-cards.ts",
-    "list:effect-gaps": "node --import ./scripts/tcg-resolve.mjs scripts/effect-gaps.ts"
+    "list:effect-gaps": "node --import ./scripts/tcg-resolve.mjs scripts/effect-gaps.ts",
+    "check:mods": "node --import ./scripts/tcg-resolve.mjs scripts/check-mods.ts",
+    "solve:puzzles": "node --import ./scripts/tcg-resolve.mjs scripts/solve-puzzles.ts",
+    "arena": "node --import ./scripts/tcg-resolve.mjs scripts/arena.ts",
+    "practice": "node --import ./scripts/tcg-resolve.mjs scripts/practice.ts",
+    "test:practice": "node --import ./scripts/tcg-resolve.mjs scripts/practice.ts --answers"
   },
   "dependencies": {
     "immer": "^11.2.15",

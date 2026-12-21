@@ -226,7 +226,7 @@ for (const screen of [
     const menu = page.getByRole('navigation', { name: 'Sections' });
     const items = [
       page.getByRole('link', { name: 'Sandpiece' }),
-      ...['Play', 'Cards', 'Decks'].map((name) => menu.getByRole('link', { name })),
+      ...['Play', 'Puzzles', 'Arena', 'Cards', 'Decks'].map((name) => menu.getByRole('link', { name })),
     ];
     for (const item of items) {
       await expectOnScreen(page, item);
@@ -237,3 +237,149 @@ for (const screen of [
     }
   });
 }
+
+/** What a face-up card's drawn face shows of its name, read in the page. */
+interface DrawnName {
+  name: string;
+  /** The name's box lies within the card, inside its border. */
+  inside: boolean;
+  /** The name's box meets no power or DON!! badge. */
+  clearOfBadges: boolean;
+  /** The card type above the name fits the card's width. */
+  typeFits: boolean;
+  /** Whole lines only: the box never shows part of a line, and cuts off no part of a line it shows. */
+  wholeLines: boolean;
+  /** A word drawn on two lines, or the whole name when a line is wider than the card. */
+  brokenWord: string | null;
+  /** The name has more lines than are shown, so the last one shown ends in an ellipsis. */
+  shortened: boolean;
+}
+
+/** Reads the drawn face of every face-up card on both sides of the board and in the player's hand. */
+async function drawnNames(page: Page): Promise<DrawnName[]> {
+  return page.evaluate(() => {
+    const faces = [...document.querySelectorAll<HTMLElement>(':is(.field-mine, .field-theirs, .hand-mine) .card-face')];
+    return faces
+      .filter((face) => !face.hidden)
+      .map((face) => {
+        const card = face.parentElement!;
+        const name = face.querySelector<HTMLElement>('.face-name')!;
+        const type = face.querySelector<HTMLElement>('.face-type')!;
+        const box = name.getBoundingClientRect();
+        const cardBox = card.getBoundingClientRect();
+        const border = getComputedStyle(card);
+        const inside =
+          box.left >= cardBox.left + parseFloat(border.borderLeftWidth) - 0.5 &&
+          box.right <= cardBox.right - parseFloat(border.borderRightWidth) + 0.5 &&
+          box.top >= cardBox.top + parseFloat(border.borderTopWidth) - 0.5 &&
+          box.bottom <= cardBox.bottom - parseFloat(border.borderBottomWidth) + 0.5;
+        const badges = [...card.querySelectorAll(':scope > .card-power, :scope > .card-don')].map((b) => b.getBoundingClientRect());
+        const clearOfBadges = badges.every(
+          (b) => box.right <= b.left || b.right <= box.left || box.bottom <= b.top || b.bottom <= box.top,
+        );
+        const style = getComputedStyle(name);
+        const linesBottom = box.bottom - parseFloat(style.paddingBottom);
+        const lines = (linesBottom - box.top) / parseFloat(style.lineHeight);
+        // A word's text box spans the font's full height, tails included; a
+        // line is shown when the middle of its text lies above the lines' end.
+        const shown = (r: DOMRect) => r.width > 0 && (r.top + r.bottom) / 2 < linesBottom;
+        const clips = style.overflowY !== 'visible';
+        let tailsCut = false;
+        let brokenWord = name.scrollWidth > name.clientWidth ? name.textContent : null;
+        // Each word's letters sit on one of the lines shown. Words end at
+        // spaces and after hyphens, and at the breaks the name allows between
+        // its parts, which split its text.
+        const text = document.createTreeWalker(name, NodeFilter.SHOW_TEXT);
+        for (let node = text.nextNode() as Text | null; node && !brokenWord; node = text.nextNode() as Text | null) {
+          for (const word of node.data.matchAll(/[^\s-]+-?/g)) {
+            const range = document.createRange();
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            const rects = [...range.getClientRects()].filter(shown);
+            if (new Set(rects.map((r) => Math.round(r.top))).size > 1) brokenWord = word[0];
+            if (clips && rects.some((r) => r.bottom > box.bottom + 0.5)) tailsCut = true;
+          }
+        }
+        return {
+          name: name.textContent!,
+          inside,
+          clearOfBadges,
+          typeFits: type.scrollWidth <= type.clientWidth,
+          wholeLines: Math.abs(lines - Math.round(lines)) < 0.05 && !tailsCut,
+          brokenWord,
+          shortened: name.scrollHeight > name.clientHeight + 1,
+        };
+      });
+  });
+}
+
+/** Fails unless every face-up card's name sits in whole words and lines inside its card, clear of its badges. */
+async function expectNamesFit(page: Page): Promise<DrawnName[]> {
+  const names = await drawnNames(page);
+  for (const drawn of names) {
+    expect(drawn.inside, `${drawn.name} lies inside its card`).toBe(true);
+    expect(drawn.clearOfBadges, `${drawn.name} stays clear of the power badge`).toBe(true);
+    expect(drawn.typeFits, `${drawn.name}'s card type fits its card`).toBe(true);
+    expect(drawn.wholeLines, `${drawn.name} shows whole lines`).toBe(true);
+    expect(drawn.brokenWord, `${drawn.name} keeps each word on one line`).toBeNull();
+  }
+  return names;
+}
+
+// The published site, on an iPhone held sideways, drew Roronoa Zoro's second
+// line under his power badge and cut names in hand mid-word with no ellipsis
+// ("Monkey.D.L", "Characte"). A card shows its drawn face while its picture
+// loads or when it cannot, so pictures are blocked here, and service workers
+// with them, as a worker could fetch a picture past the block.
+test.describe('card names on the drawn faces', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/*', (route) => (route.request().resourceType() === 'image' ? route.abort() : route.continue()));
+  });
+
+  // In the main phase the cards that can be picked are drawn as buttons,
+  // 4px smaller inside their border than the cards of the opening hand.
+  async function toMainPhase(page: Page) {
+    await send(page, page.locator('button[data-move="keepHand"]'));
+    await send(page, page.locator('button[data-move="startGame"]'));
+    await expect(page.getByTestId('status')).toHaveText(/^Turn 1 · Your first turn · Main phase · Your move/);
+  }
+
+  test("the published site's deal draws each name whole and clear of its badge", async ({ page }) => {
+    await page.goto('/?pace=0#play');
+    // With the default decks this seed deals the published site's game:
+    // Roronoa Zoro against Nami, with an Event, Sai, Monkey.D.Luffy, Usopp and
+    // Bartolomeo in hand.
+    await page.getByLabel('Seed').fill('ua1fuccz');
+    await page.getByRole('button', { name: 'Start game' }).tap();
+    await expect(page.locator('button[data-move="keepHand"]')).toBeVisible();
+    for (const phase of ['opening hand', 'main phase']) {
+      if (phase === 'main phase') await toMainPhase(page);
+      const names = await expectNamesFit(page);
+      const whole = names.filter((n) => !n.shortened).map((n) => n.name);
+      expect(whole, `in the ${phase}`).toEqual(expect.arrayContaining(['Roronoa Zoro', 'Nami', 'Monkey.D.Luffy', 'Bartolomeo']));
+      expect(names.map((n) => n.name), `in the ${phase}`).toContain("There's No Way You Could Defeat Me!!");
+    }
+  });
+
+  test('a Leader name too long for its card ends in an ellipsis and reads in full when held', async ({ page }) => {
+    await page.goto('/?pace=0#play');
+    await page.getByLabel('Your deck').selectOption('leader');
+    await page.getByLabel("The computer's deck").selectOption('leader');
+    const leaders = page.getByRole('combobox', { name: /^Leader/ });
+    await leaders.nth(0).selectOption('OP14-060');
+    await leaders.nth(1).selectOption('OP10-099');
+    await page.getByLabel('Seed').fill('long1');
+    await page.getByRole('button', { name: 'Start game' }).tap();
+    await toMainPhase(page);
+    // On a 46px card Eustass"Captain"Kid needs three lines and two fit above
+    // the badge; Donquixote Doflamingo fits on two once its type is narrowed.
+    const names = await expectNamesFit(page);
+    expect(names.filter((n) => n.shortened).map((n) => n.name)).toContain('Eustass"Captain"Kid');
+    expect(names.filter((n) => !n.shortened).map((n) => n.name)).toContain('Donquixote Doflamingo');
+    const held = page.getByRole('dialog', { name: 'Enlarged card' });
+    await hold(page, page.locator('.field-theirs [data-zone="leader"] .card'));
+    await expect(held.getByRole('heading')).toHaveText('Eustass"Captain"Kid');
+  });
+});

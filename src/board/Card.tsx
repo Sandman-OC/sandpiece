@@ -1,7 +1,7 @@
 // One card on the board: its picture from the card data's image link, or a
 // drawn face with its name and numbers while the picture is loading or when
 // it cannot load. Face-down cards show a back.
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { useHold } from '../ui/touch.ts';
 import { catalogCard } from './cards.ts';
 
@@ -25,6 +25,71 @@ export interface CardProps {
  */
 export const HoldCardContext = createContext<((cardId: string) => void) | undefined>(undefined);
 
+/**
+ * A card name with a line break allowed wherever two of its parts join
+ * without a space: after a dot (Monkey.D.Luffy), before a bracket
+ * (Mr.0(Crocodile)) and around a quoted part (Eustass"Captain"Kid). Browsers
+ * break lines only at spaces and hyphens, so on a small card these names
+ * would otherwise be one word wider than the card.
+ */
+function breakableName(name: string): ReactNode[] {
+  const breaks = new Set<number>();
+  for (const dot of name.matchAll(/\.(?=[^\s.])/g)) breaks.add(dot.index + 1);
+  for (const bracket of name.matchAll(/(?<=\S)\(/g)) breaks.add(bracket.index);
+  for (const quoted of name.matchAll(/"[^"]+"/g)) {
+    const end = quoted.index + quoted[0].length;
+    if (/\S/.test(name[quoted.index - 1] ?? ' ')) breaks.add(quoted.index);
+    if (/\S/.test(name[end] ?? ' ')) breaks.add(end);
+  }
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const at of [...breaks].sort((a, b) => a - b)) {
+    parts.push(name.slice(from, at), <wbr key={at} />);
+    from = at;
+  }
+  parts.push(name.slice(from));
+  return parts;
+}
+
+/** The smallest share of its own size a name's type shrinks to before its widest word wraps instead. */
+const MIN_NAME_FIT = 0.7;
+
+/**
+ * Shrinks a drawn name's type, through --name-fit, until its widest word fits
+ * the face's width, so a word such as Bartolomeo is drawn whole on a small
+ * card rather than broken across two lines. It measures again whenever the
+ * name's width changes: a hidden face (its picture shown) has no width and is
+ * fitted once it shows, and the board's cards change size with the window.
+ * Returns what stops it watching.
+ */
+function fitName(element: HTMLElement): () => void {
+  // The computed width is the laid-out width in fractions of a pixel, and a
+  // rested card's rotation does not turn it into the card's height as a
+  // bounding box would. A hidden face's reads as NaN.
+  const width = () => parseFloat(getComputedStyle(element).width);
+  let measured = Number.NaN;
+  const fit = () => {
+    element.style.removeProperty('--name-fit');
+    const room = width();
+    measured = room;
+    // At min-content width, with no breaks inside words, the box is as wide as the widest word.
+    element.style.width = 'min-content';
+    element.style.overflowWrap = 'normal';
+    const widest = width();
+    element.style.removeProperty('width');
+    element.style.removeProperty('overflow-wrap');
+    if (room > 0 && widest > room) element.style.setProperty('--name-fit', String(Math.max(MIN_NAME_FIT, room / widest)));
+  };
+  fit();
+  // Shrinking the type changes the name's height, which the observer also reports; only a new width needs a new fit.
+  const observer = new ResizeObserver(() => {
+    const now = width();
+    if (now !== measured && !(Number.isNaN(now) && Number.isNaN(measured))) fit();
+  });
+  observer.observe(element);
+  return () => observer.disconnect();
+}
+
 export function Card({
   cardId,
   power,
@@ -41,6 +106,11 @@ export function Card({
   const onHoldCard = useContext(HoldCardContext);
   const [failed, setFailed] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
+  // A ref callback, so the fit follows the name's element: a card that becomes
+  // pickable is redrawn as a button, with its name in a new element. Keyed by
+  // the name, so a new name in the same element is fitted again.
+  const cardName = card?.name;
+  const nameRef = useCallback((element: HTMLSpanElement | null) => (element ? fitName(element) : undefined), [cardName]);
   const classes = ['card', `card-${size}`];
   if (rested) classes.push('rested');
   if (state) classes.push(state);
@@ -49,13 +119,20 @@ export function Card({
   const accessible = label ?? (card ? `${card.name} (${card.id})${rested ? ', rested' : ''}` : name);
   const image = card?.imageUrl;
   const showImage = image && failed !== image;
+  const badge = (power != null && card?.power != null) || !!attachedDon;
   const inner = (
     <>
       {card && (
-        <span className="card-face" aria-hidden="true" hidden={showImage && loaded === image ? true : undefined}>
+        <span
+          className={badge ? 'card-face with-badge' : 'card-face'}
+          aria-hidden="true"
+          hidden={showImage && loaded === image ? true : undefined}
+        >
           <span className="face-cost">{card.cost ?? card.life ?? ''}</span>
           <span className="face-type">{card.type}</span>
-          <span className="face-name">{card.name}</span>
+          <span className="face-name" ref={nameRef}>
+            {breakableName(card.name)}
+          </span>
           {card.power !== null && <span className="card-power-printed">{card.power}</span>}
         </span>
       )}

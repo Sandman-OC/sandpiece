@@ -75,6 +75,8 @@ export interface Move {
   command: GameCommand;
   /** Set on moves answering a pick-of-cards prompt; see chooseMove. */
   choice?: ChoiceSpec;
+  /** A pick listed without asking the engine whether it accepts it; see LegalMoveOptions. */
+  unchecked?: boolean;
 }
 
 export interface MoveResult {
@@ -148,7 +150,7 @@ export function seatsToMove(match: Match): Seat[] {
  * Every move the seat may make now, as engine commands. Conceding is left
  * out; it is always allowed and offered by the board on its own.
  */
-export function legalMoves(match: Match, seat: Seat): Move[] {
+export function legalMoves(match: Match, seat: Seat, options: LegalMoveOptions = {}): Move[] {
   const { state } = match;
   if (isFinished(match)) return [];
   if (waitsForFirstRedraw(state, seat)) return [];
@@ -156,8 +158,19 @@ export function legalMoves(match: Match, seat: Seat): Move[] {
     (d) => d.seat === seat && d.type !== 'concede',
   );
   const moves: Move[] = [];
-  for (const d of descriptors) moves.push(...movesFor(state, seat, d));
+  for (const d of descriptors) moves.push(...movesFor(state, seat, d, options));
   return moves;
+}
+
+export interface LegalMoveOptions {
+  /**
+   * Lists a pick-of-cards prompt's candidate picks without asking the engine
+   * which it accepts, each marked unchecked. A caller that applies moves
+   * anyway (the puzzle solver) learns that from applyMove at no extra cost,
+   * and takes at most MAX_SELECTION_MOVES accepted picks of several cards
+   * per prompt, in this order, to weigh the same moves the board offers.
+   */
+  uncheckedPicks?: boolean;
 }
 
 // Rule 5-2-1-6: the players decide on a redraw "beginning with the player
@@ -175,15 +188,15 @@ function waitsForFirstRedraw(state: MatchState, seat: Seat): boolean {
   );
 }
 
-function move(seat: Seat, label: string, command: GameCommand, choice?: ChoiceSpec): Move {
-  return { id: moveId(command), seat, label, command, ...(choice ? { choice } : {}) };
+function move(seat: Seat, label: string, command: GameCommand, choice?: ChoiceSpec, unchecked?: boolean): Move {
+  return { id: moveId(command), seat, label, command, ...(choice ? { choice } : {}), ...(unchecked ? { unchecked } : {}) };
 }
 
 export function moveId(command: GameCommand): string {
   return JSON.stringify(command, Object.keys(command).sort());
 }
 
-function movesFor(state: MatchState, seat: Seat, d: LegalCommandDescriptor): Move[] {
+function movesFor(state: MatchState, seat: Seat, d: LegalCommandDescriptor, options: LegalMoveOptions): Move[] {
   switch (d.type) {
     case 'chooseJoKenPo': {
       const choice = d.options?.[0]?.value as 'rock' | 'paper' | 'scissors';
@@ -232,7 +245,7 @@ function movesFor(state: MatchState, seat: Seat, d: LegalCommandDescriptor): Mov
       ];
     case 'resolvePrompt': {
       const prompt = state.promptQueue.find((p) => p.id === d.promptId && p.status === 'pending');
-      return prompt ? promptMoves(state, seat, prompt) : [];
+      return prompt ? promptMoves(state, seat, prompt, options) : [];
     }
     default:
       return [];
@@ -245,7 +258,7 @@ function targetLabel(state: MatchState, instanceId: string): string {
   return instance.zone === 'leader' ? 'the Leader' : instance.cardId;
 }
 
-function promptMoves(state: MatchState, seat: Seat, prompt: PromptState): Move[] {
+function promptMoves(state: MatchState, seat: Seat, prompt: PromptState, options: LegalMoveOptions): Move[] {
   const base = { type: 'resolvePrompt' as const, seat, promptId: prompt.id };
   const intent = prompt.resolutionContext?.intent;
   // The block prompt's No block option declines just as choosing no blocker
@@ -268,7 +281,7 @@ function promptMoves(state: MatchState, seat: Seat, prompt: PromptState): Move[]
         min: prompt.minSelections,
         max: prompt.maxSelections,
       };
-      const moves = selectionMoves(state, seat, prompt, spec);
+      const moves = selectionMoves(state, seat, prompt, spec, options.uncheckedPicks ?? false);
       return intent === 'battleCounter' ? [...moves, ...counterTargetMoves(state, seat, moves)] : moves;
     }
     default:
@@ -277,7 +290,7 @@ function promptMoves(state: MatchState, seat: Seat, prompt: PromptState): Move[]
   }
 }
 
-function selectionMoves(state: MatchState, seat: Seat, prompt: PromptState, spec: ChoiceSpec): Move[] {
+function selectionMoves(state: MatchState, seat: Seat, prompt: PromptState, spec: ChoiceSpec, unchecked: boolean): Move[] {
   const ids = spec.options.map((o) => o.id);
   const single = spec.max <= 1;
   const candidates: string[][] =
@@ -287,13 +300,19 @@ function selectionMoves(state: MatchState, seat: Seat, prompt: PromptState, spec
   const moves: Move[] = [];
   const seen = new Set<string>();
   for (const selectedIds of candidates) {
-    if (!single && moves.length >= MAX_SELECTION_MOVES) break;
+    if (!single && !unchecked && moves.length >= MAX_SELECTION_MOVES) break;
     const command: EngineCommand = { type: 'resolvePrompt', seat, promptId: prompt.id, selectedIds };
     const id = moveId(command);
     if (seen.has(id)) continue;
     seen.add(id);
-    if (!applyCommand(state, command).accepted) continue;
     const label = selectedIds.length === 0 ? `${spec.label}: none` : `${spec.label}: ${selectedIds.length} chosen`;
+    if (unchecked) {
+      moves.push(move(seat, label, command, spec, true));
+      continue;
+    }
+    const result = applyCommand(state, command);
+    if (!result.accepted) continue;
+    rememberApplied(state, id, result.state);
     moves.push(move(seat, label, command, spec));
   }
   return moves;
@@ -311,7 +330,7 @@ function counterTargetMoves(state: MatchState, seat: Seat, moves: Move[]): Move[
       if (targetId === battle.targetId) continue;
       const counter = getCardCounter(state, counterId);
       const label = `${m.label}: +${counter} to ${targetLabel(state, targetId)}`;
-      extra.push(move(seat, label, { ...m.command, counterTargetId: targetId }, m.choice));
+      extra.push(move(seat, label, { ...m.command, counterTargetId: targetId }, m.choice, m.unchecked));
     }
   }
   return extra;
@@ -390,6 +409,18 @@ function* subsets(ids: string[], min: number, max: number, limit: number): Gener
   }
 }
 
+// The states selectionMoves reached while it checked which picks the engine
+// accepts, so applying one of those picks next costs no second engine run.
+// The engine is deterministic, so the kept state is the one applyCommand
+// would return; a state's entries go when the state itself is let go.
+const applied = new WeakMap<MatchState, Map<string, MatchState>>();
+
+function rememberApplied(state: MatchState, id: string, next: MatchState) {
+  let byId = applied.get(state);
+  if (!byId) applied.set(state, (byId = new Map()));
+  byId.set(id, next);
+}
+
 /** Answers a pick-of-cards prompt with any selection; the engine judges it. */
 export function chooseMove(spec: ChoiceSpec, seat: Seat, selectedIds: string[]): EngineCommand {
   return { type: 'resolvePrompt', seat, promptId: spec.promptId, selectedIds };
@@ -402,6 +433,8 @@ export function applyMove(match: Match, moveOrCommand: Move | GameCommand): Move
   if ((command.type === 'mulligan' || command.type === 'keepHand') && waitsForFirstRedraw(match.state, command.seat)) {
     return { match, accepted: false, reason: 'The player going first decides on a redraw first.' };
   }
+  const known = counterTargetId === undefined ? applied.get(match.state)?.get(moveId(command as GameCommand)) : undefined;
+  if (known) return { match: { state: known }, accepted: true, reason: null };
   let state = match.state;
   if (counterTargetId !== undefined && counterTargetId !== state.battle?.targetId) {
     const adjusted = counterElsewhere(state, given);
