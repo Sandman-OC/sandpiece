@@ -1,0 +1,19 @@
+// The ST-21 deck as sold, from https://onepiece.limitlesstcg.com/cards/st21.
+export default `1xST21-001
+2xST21-002
+2xST21-003
+4xST21-004
+4xST21-005
+4xST21-006
+4xST21-007
+4xST21-008
+4xST21-009
+2xST21-010
+4xST21-011
+4xST21-012
+4xST21-013
+2xST21-014
+2xST21-015
+2xST21-016
+2xST21-017
+`;

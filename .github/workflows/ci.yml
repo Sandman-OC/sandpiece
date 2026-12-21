@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The card lists the card content check and the tests read. The card
+      # pictures are left out: no check reads them.
+      - run: npm run fetch:official -- --no-images
+      - run: npm run check:cards
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build

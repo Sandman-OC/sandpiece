@@ -1,0 +1,1037 @@
+/* The game against the computer: its setup screen and its board. Every rule
+   sits under .play so it cannot reach the card browser or the deck builder. */
+
+/* The board fills the window below the app's header. */
+.app.play-view {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.app.play-view > .play {
+  flex: 1;
+  min-height: 0;
+}
+
+.play {
+  --panel: #1b2a37;
+  --line: #2c3d4b;
+  --muted: #a9bac6;
+  --gold: #e8b64c;
+  --target: #ff6b5e;
+  --chosen: #58c48a;
+  --card-w: 72px;
+  --card-h: 100px;
+}
+
+.play button.quiet {
+  background: transparent;
+}
+
+.play .mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.play .play-setup {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 24px
+    max(24px, env(safe-area-inset-left));
+}
+
+.play .play-setup form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  margin-bottom: 16px;
+}
+
+.play .field-row,
+.play .field-row > label {
+  display: grid;
+  gap: 6px;
+}
+
+.play .field-row > span,
+.play .field-row > label > span,
+.play .field-row legend,
+.play .sub-field > span {
+  font-weight: 600;
+}
+
+.play fieldset.field-row {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+.play fieldset.field-row legend {
+  float: left;
+  margin-right: 12px;
+}
+
+.play .radio {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.play .sub-field {
+  display: grid;
+  gap: 4px;
+  margin-left: 16px;
+}
+
+.play .seed-input {
+  display: flex;
+  gap: 8px;
+}
+
+.play .seed-input input {
+  flex: 1;
+}
+
+.play .help {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.play .play-setup-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.play .game {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+}
+
+.play .topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #101a23;
+}
+
+.play .topbar .status {
+  margin: 0;
+  flex: 1;
+  font-weight: 600;
+}
+
+.play .topbar .seed {
+  margin: 0;
+  color: var(--muted);
+}
+
+.play .table {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  gap: 6px;
+  padding: 6px 10px;
+  min-height: 0;
+  overflow: auto;
+}
+
+.play .side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+}
+
+.play .hand {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 40px;
+  flex-wrap: wrap;
+}
+
+.play .hand-theirs .card {
+  --card-w: 28px;
+  --card-h: 39px;
+}
+
+.play .hand-mine {
+  justify-content: center;
+}
+
+.play .count-badge {
+  margin-left: 6px;
+  color: var(--muted);
+}
+
+.play .field {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.play .field-theirs {
+  flex-direction: row-reverse;
+}
+
+.play .piles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 168px;
+  flex: none;
+}
+
+.play .pile {
+  display: grid;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  text-align: left;
+  min-height: 44px;
+  align-content: center;
+}
+
+.play .pile-name {
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.play .pile-count {
+  font-size: 1.2em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.play .pile-sub {
+  font-size: 0.7em;
+  font-weight: 400;
+}
+
+.play .pile-note {
+  font-size: 0.75em;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.play .leader-stage,
+.play .characters {
+  display: flex;
+  gap: 4px;
+}
+
+.play .characters {
+  flex: 1;
+  justify-content: center;
+}
+
+.play .slot {
+  width: calc(var(--card-h) + 4px);
+  height: calc(var(--card-h) + 4px);
+  display: grid;
+  place-items: center;
+  border: 1px dashed #2a3a48;
+  border-radius: 8px;
+  flex: none;
+}
+
+.play .slot-empty {
+  color: #4b6172;
+  font-size: 0.85em;
+}
+
+.play .card {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: #e9e2d0;
+  color: #1a1a1a;
+  overflow: hidden;
+  flex: none;
+  transition: transform 120ms ease;
+}
+
+.play .card-small {
+  --card-w: 54px;
+  --card-h: 75px;
+}
+
+.play .card-large {
+  --card-w: 150px;
+  --card-h: 210px;
+}
+
+.play .card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.play .card.rested {
+  transform: rotate(90deg);
+}
+
+.play .card.face-down {
+  background:
+    repeating-linear-gradient(45deg, #23364a 0 6px, #1b2b3b 6px 12px);
+  border-color: #3a5266;
+}
+
+.play .card.playable {
+  border-color: var(--gold);
+  cursor: pointer;
+}
+
+.play .card.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px var(--gold);
+}
+
+.play .card.target {
+  border-color: var(--target);
+  box-shadow: 0 0 0 3px var(--target);
+  cursor: crosshair;
+}
+
+.play .card.chosen {
+  border-color: var(--chosen);
+  box-shadow: 0 0 0 3px var(--chosen);
+}
+
+.play .card-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  padding: 3px 3px 18px;
+  font-size: 9px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.play .face-cost {
+  justify-self: start;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.play .face-name {
+  align-self: center;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.play .face-type {
+  text-transform: capitalize;
+  color: #555;
+}
+
+.play .card-power-printed {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-weight: 700;
+}
+
+.play .card-power,
+.play .card-don {
+  position: absolute;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgb(10 16 22 / 85%);
+  color: #fff;
+}
+
+.play .card-power {
+  bottom: 2px;
+  left: 2px;
+}
+
+.play .card-power.up {
+  color: #7be0a2;
+}
+
+.play .card-power.down {
+  color: #ff9d94;
+}
+
+.play .card-don {
+  bottom: 2px;
+  right: 2px;
+  background: #5b3a8a;
+}
+
+.play .middle {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  min-height: 52px;
+  max-height: 54vh;
+  overflow: auto;
+}
+
+/* The table's rows shrink to fit a short window; a prompt keeps room for a row of cards and their names. */
+.play .middle:has(.prompt) {
+  min-height: min(54vh, 240px);
+  align-content: start;
+}
+
+.play .battle {
+  margin: 0;
+}
+
+.play .actions,
+.play .selected-actions,
+.play .prompt-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.play .selected-actions {
+  padding-right: 10px;
+  margin-right: 4px;
+  border-right: 1px solid var(--line);
+}
+
+.play .selected-name {
+  font-weight: 600;
+}
+
+.play .hint {
+  color: var(--muted);
+}
+
+.play .rule-note {
+  margin: 0 0 6px;
+  color: #f2d27a;
+}
+
+.play .concede-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.play .refusal {
+  margin: 0;
+  color: #ff9d94;
+}
+
+.play .prompt h2 {
+  font-size: 1em;
+  margin: 0 0 2px;
+}
+
+.play .prompt-details,
+.play .prompt-rule {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+
+.play .prompt .prompt-options {
+  margin-bottom: 6px;
+}
+
+.play .prompt-rule {
+  margin: 0 6px 0 0;
+}
+
+.play .prompt-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.play .prompt-card {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  width: 92px;
+  justify-items: center;
+}
+
+.play .option-chip {
+  align-self: center;
+}
+
+.play .option-chip.chosen {
+  border-color: var(--chosen);
+  box-shadow: 0 0 0 2px var(--chosen);
+}
+
+.play .prompt-card figcaption {
+  font-size: 0.75em;
+  text-align: center;
+  color: var(--muted);
+}
+
+.play .prompt-order {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.play .prompt-order li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 92px;
+}
+
+.play .prompt-order-name {
+  font-size: 0.75em;
+  text-align: center;
+  color: var(--muted);
+}
+
+.play .prompt-order-moves {
+  display: flex;
+  gap: 4px;
+}
+
+.play .prompt-order-moves button {
+  padding: 1px 8px;
+}
+
+.play .sidebar {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: #101a23;
+}
+
+.play .zoom {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  max-height: 52vh;
+  overflow: auto;
+}
+
+.play .zoom.empty {
+  display: block;
+}
+
+.play .zoom-picture img,
+.play .zoom-no-picture {
+  width: 120px;
+  aspect-ratio: 5 / 7;
+  border-radius: 6px;
+  object-fit: cover;
+  display: block;
+}
+
+.play .zoom-no-picture {
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.8em;
+  text-align: center;
+}
+
+.play .zoom-text h2 {
+  font-size: 1.05em;
+  margin: 0 0 2px;
+}
+
+.play .zoom-line {
+  margin: 0 0 4px;
+  font-size: 0.85em;
+}
+
+.play .zoom-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 4px;
+}
+
+.play .zoom-stats div {
+  display: flex;
+  gap: 4px;
+}
+
+.play .zoom-stats dt {
+  color: var(--muted);
+}
+
+.play .zoom-stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.play .zoom-effect {
+  grid-column: 1 / -1;
+  margin: 0 0 6px;
+  font-size: 0.85em;
+  white-space: pre-line;
+}
+
+.play .zoom-text .zoom-effect {
+  grid-column: auto;
+}
+
+.play .log {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  padding: 8px 0 0;
+}
+
+.play .log h2 {
+  font-size: 0.95em;
+  margin: 0 10px 4px;
+}
+
+.play .log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px 10px;
+  overflow-y: auto;
+  min-height: 0;
+  font-size: 0.82em;
+}
+
+.play .log li {
+  padding: 2px 0;
+}
+
+.play .log-turn {
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.play .log-entry {
+  all: unset;
+  display: block;
+}
+
+.play button.log-entry {
+  cursor: pointer;
+}
+
+.play button.log-entry:hover {
+  text-decoration: underline;
+}
+
+.play .trash-view,
+.play .game-over {
+  position: fixed;
+  z-index: 10;
+  background: #172430;
+  border: 1px solid #3a5266;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 50%);
+  padding: 14px 18px;
+}
+
+.play .trash-view {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, 80vw);
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.play .trash-view header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.play .trash-view h2 {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.play .trash-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.play .game-over {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  min-width: 320px;
+}
+
+.play .game-over h2 {
+  font-size: 1.6em;
+  margin: 0 0 6px;
+}
+
+.play .game-over .prompt-options {
+  justify-content: center;
+}
+
+/* Press and hold: the card enlarged over the board. iOS's own long-press menu
+   and text selection would otherwise open over it. */
+.play .card {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.play .held-card {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgb(5 10 14 / 80%);
+}
+
+.play .held-card .zoom {
+  grid-template-columns: auto minmax(0, 360px);
+  gap: 14px;
+  max-width: 100%;
+  max-height: calc(100dvh - 80px);
+  padding: 12px;
+  border: 1px solid #3a5266;
+  border-radius: 12px;
+  background: #172430;
+  box-sizing: border-box;
+}
+
+.play .held-card .zoom-picture img,
+.play .held-card .zoom-no-picture {
+  width: auto;
+  height: min(420px, calc(100dvh - 110px));
+}
+
+.play .held-card .zoom-text {
+  overflow-y: auto;
+}
+
+.play .held-card .zoom-text h2 {
+  font-size: 1.2em;
+}
+
+.play .held-card .zoom-line,
+.play .held-card .zoom-effect {
+  font-size: 0.95em;
+}
+
+.play .held-close {
+  margin-top: 8px;
+}
+
+/* Only a phone held sideways opens the side panel from a button. */
+.play .log-toggle,
+.play .sidebar-close,
+.play .turn-sideways {
+  display: none;
+}
+
+/* A phone held upright is too narrow for the board. */
+@media (orientation: portrait) and (max-width: 500px) {
+  .play .turn-sideways {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    margin: 0;
+    padding: 24px;
+    background: #14202b;
+    font-size: 1.2em;
+    text-align: center;
+  }
+}
+
+/* A phone held sideways: wide but short (src/ui/touch.ts holds the same
+   query). The side panel gives way to the table, cards shrink so both sides,
+   the middle strip and the hand fit the height, and a prompt opens over the
+   computer's side so the player's own side stays in view. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play {
+    --card-w: 46px;
+    --card-h: 64px;
+    font-size: 14px;
+  }
+
+  .play .play-setup {
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .play .game {
+    grid-template-columns: 1fr;
+    position: relative;
+  }
+
+  .play .topbar {
+    gap: 8px;
+    padding: 3px 8px;
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+
+  .play .topbar button {
+    padding: 3px 10px;
+  }
+
+  .play .log-toggle {
+    display: inline-block;
+  }
+
+  .play .table {
+    position: relative;
+    grid-template-rows: auto auto auto;
+    align-content: space-evenly;
+    gap: 3px;
+    padding: 2px 8px max(2px, env(safe-area-inset-bottom));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+
+  .play .side {
+    gap: 3px;
+  }
+
+  .play .hand {
+    min-height: 0;
+  }
+
+  .play .hand-theirs {
+    flex-wrap: nowrap;
+    overflow: hidden;
+    gap: 2px;
+  }
+
+  .play .hand-theirs .card {
+    --card-w: 14px;
+    --card-h: 20px;
+    border-width: 1px;
+    border-radius: 3px;
+  }
+
+  .play .hand-mine {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow-x: auto;
+    padding: 2px 0;
+  }
+
+  .play .hand-mine .card {
+    --card-w: 50px;
+    --card-h: 70px;
+  }
+
+  .play .field {
+    gap: 6px;
+  }
+
+  /* Life, deck, trash and DON!! two by two, each as tall as half a slot. */
+  /* The second column is wider for the DON!! pile's rested and deck counts. */
+  .play .piles {
+    grid-template-columns: 62px 100px;
+    width: auto;
+    gap: 3px;
+  }
+
+  .play .pile {
+    grid-template-columns: auto 1fr;
+    column-gap: 4px;
+    align-items: baseline;
+    min-height: 0;
+    height: calc((var(--card-h) + 4px - 3px) / 2);
+    padding: 1px 5px;
+    box-sizing: border-box;
+    line-height: 1.1;
+  }
+
+  .play .pile-name {
+    font-size: 10px;
+  }
+
+  .play .pile-count {
+    font-size: 14px;
+  }
+
+  .play .pile-sub {
+    display: none;
+  }
+
+  .play .pile-note {
+    grid-column: 1 / -1;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .play .leader-stage,
+  .play .characters {
+    gap: 3px;
+  }
+
+  /* Slots are only as wide as a card; a rested card turns and shrinks to fit. */
+  .play .slot {
+    width: calc(var(--card-w) + 4px);
+    height: calc(var(--card-h) + 4px);
+    border-radius: 6px;
+  }
+
+  .play .slot .card.rested {
+    transform: rotate(90deg) scale(calc(46 / 64));
+  }
+
+  .play .card-power,
+  .play .card-don {
+    font-size: 10px;
+    padding: 0 3px;
+  }
+
+  .play .middle {
+    padding: 3px 8px;
+    min-height: 34px;
+    border-radius: 8px;
+  }
+
+  /* The strip has room for one line here: the first-turn note drops its reason
+     and sits beside the action buttons instead of pushing them out of view. */
+  .play .middle:has(.rule-note):not(:has(.prompt, .selected-actions)) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .play .rule-note {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .play .rule-why {
+    display: none;
+  }
+
+  /* A selected card's moves need the whole line. */
+  .play .middle:has(.selected-actions) .rule-note {
+    display: none;
+  }
+
+  .play .middle:has(.rule-note):not(:has(.selected-actions)) .actions {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .play .middle:has(.rule-note) .hint {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .play .actions button,
+  .play .prompt-options button {
+    padding: 4px 10px;
+  }
+
+  .play .middle:has(.prompt) {
+    position: absolute;
+    top: 2px;
+    left: 8px;
+    right: max(8px, env(safe-area-inset-right));
+    z-index: 5;
+    min-height: 0;
+    max-height: 80%;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 55%);
+  }
+
+  .play .prompt-card,
+  .play .prompt-order li {
+    width: 76px;
+  }
+
+  .play .prompt-card .card,
+  .play .prompt-order .card {
+    --card-w: 50px;
+    --card-h: 70px;
+  }
+
+  .play .prompt-cards {
+    gap: 6px;
+  }
+
+  /* The side panel opens over the board's right edge from the Log button. */
+  .play .sidebar {
+    display: none;
+  }
+
+  .play .game.log-open .sidebar {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    width: min(340px, 55vw);
+    padding-right: env(safe-area-inset-right);
+    box-shadow: -8px 0 24px rgb(0 0 0 / 50%);
+  }
+
+  .play .game.log-open .sidebar-close {
+    display: block;
+    justify-self: end;
+    margin: 6px 8px 0;
+  }
+
+  .play .zoom {
+    grid-template-columns: 80px 1fr;
+    max-height: 45vh;
+  }
+
+  .play .zoom-picture img,
+  .play .zoom-no-picture {
+    width: 80px;
+  }
+
+  .play .trash-view {
+    width: min(720px, 86vw);
+    max-height: 86dvh;
+    box-sizing: border-box;
+  }
+
+  .play .game-over {
+    min-width: 0;
+  }
+}

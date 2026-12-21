@@ -1,0 +1,47 @@
+// What passes between the page and the game worker. The worker holds the
+// whole match; the page only ever receives a Snapshot, which is built from
+// the player's own view of it.
+import type { PlayerView } from '@tcg/op-engine';
+import type { GameCommand, Move, Seat } from '../engine/adapter.ts';
+import type { BotLevel } from '../bots/protocol.ts';
+
+/**
+ * A deck to play: one of TCG Engines' ready-made decks, a deck built from the
+ * pool for a Leader, or a list from the deck builder (a starter deck or a
+ * saved deck), carried whole so a restart replays it even if it is edited.
+ */
+export type DeckChoice =
+  | { kind: 'ready'; id: string }
+  | { kind: 'leader'; leaderId: string }
+  | { kind: 'list'; id: string; name: string; leader: string; main: string[] };
+
+export type Level = BotLevel;
+
+export interface GameSettings {
+  seed: string;
+  player: DeckChoice;
+  computer: DeckChoice;
+  level: Level;
+  /** Whether the player takes the first turn or the second. */
+  order: 'first' | 'second';
+}
+
+export interface Snapshot {
+  settings: GameSettings;
+  seat: Seat;
+  view: PlayerView;
+  /** The player's legal moves now; empty while the computer is to move. */
+  moves: Move[];
+  /** True while the computer has a move to make. */
+  computerToMove: boolean;
+  /** How many turns each seat has begun; 1 on a seat's own first turn. */
+  turnsStarted: Record<Seat, number>;
+  /** Why the engine refused the player's last command, until the next one. */
+  refusal: string | null;
+}
+
+export type ToWorker =
+  | { type: 'start'; settings: GameSettings; pace: number }
+  | { type: 'play'; command: GameCommand };
+
+export type FromWorker = { type: 'snapshot'; snapshot: Snapshot } | { type: 'error'; message: string };

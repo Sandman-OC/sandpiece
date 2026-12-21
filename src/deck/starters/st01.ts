@@ -1,0 +1,19 @@
+// The ST-01 deck as sold, from https://onepiece.limitlesstcg.com/cards/st01.
+export default `1xST01-001
+4xST01-002
+4xST01-003
+4xST01-004
+4xST01-005
+4xST01-006
+4xST01-007
+4xST01-008
+4xST01-009
+4xST01-010
+2xST01-011
+2xST01-012
+2xST01-013
+2xST01-014
+2xST01-015
+2xST01-016
+2xST01-017
+`;

@@ -1,0 +1,609 @@
+# Sandpiece
+
+A One Piece card game simulator to play against the computer, in the browser on a computer or
+on an iPhone held sideways. It aims to hold every released card with its data (colour, series,
+release), fair computer opponents that see only what their player could see, and practice modes
+such as lethal puzzles.
+
+The rules and card effects come from [TCG Engines](https://github.com/TheCardGoat/tcg-engines)'
+One Piece engine (MIT), pinned as a Git submodule. Sandpiece adds the board, the deck builder,
+the computer opponents and the practice modes around it.
+
+## What is here so far
+
+The project setup:
+
+- A TypeScript, React 19 and Vite app shell that loads the card pool and shows how many cards it
+  holds (3,037: 153 Leaders, 2,385 Characters, 444 Events, 54 Stages and the DON!! card). The
+  pinned engine holds 2,819 of them; the rest are the newer cards in `src/sets/`.
+- TCG Engines pinned at commit `6de59de1` in `vendor/tcg-engines`, read as TypeScript source.
+- The card content check described below, run before every commit and every build.
+
+The engine and the cards:
+
+- An adapter over the engine (`src/engine/adapter.ts`): create a seeded match, list the legal
+  moves for a seat, apply a move, and a player's view that hides what that player could not see.
+- The card catalog (`src/catalog/`): every card with its printed data, set, release date,
+  printings, block icon and ban status. See [The card catalog](#the-card-catalog).
+- Two engine checks: every card played once, and 500 seeded computer games.
+
+The card browser and deck builder:
+
+- **Cards** (`#cards`): every card, searchable by name, number, type or text, and filtered by
+  colour, card type, set, cost, power, counter, attribute, types, rarity, when it came out (a span
+  of set codes, such as OP-05 to OP-10), Block Number and whether Standard allows it. Each card
+  shows its set code (OP-01, ST-21, EB-05) and opens to all its data and every printing,
+  alternate arts included. The app names sets by code and shows no release dates.
+- **Decks** (`#decks`): a Leader plus 50 cards. The deck builder checks the deck as you build it
+  and lists every rule it breaks, naming the cards. Decks are saved in the browser's local
+  storage; the starter decks with a known exact list come ready-made. See
+  [The deck builder](#the-deck-builder).
+
+The board:
+
+- **Play** (`#play`): a game against the computer. Choose your deck (a ready-made deck, a starter
+  deck, one of your saved decks or a deck built for any Leader), the computer's deck and level,
+  whether you go first or second, and a seed; restart the same seed to replay the same deal. See
+  [The board](#the-board).
+
+The cards released after the engine pin:
+
+- EB-05, ST-37, ST-38, OP-18 and four new promotion cards: 218 cards in `src/sets/`, each with
+  its effect written in the engine's own format and a test taken from its printed text. Later
+  reprints of older cards in OP-18 and EB-05 count for the product they came out in. See
+  [Adding a new set](#adding-a-new-set).
+
+On an iPhone:
+
+- Held sideways, the board, the card browser and the deck builder fit the screen; tap to pick a
+  card and its move or target, press and hold any card to read it enlarged, and add Sandpiece to
+  the home screen from Safari's Share menu. See [On an iPhone](#on-an-iphone).
+
+Computer opponents:
+
+- Four levels, easy, medium, hard and pro, that see only what their seat could see and run in
+  a Web Worker. The board plays all four. See [Computer opponents](#computer-opponents).
+
+Online:
+
+- The site is on Cloudflare Pages behind a password screen, and this repository is copied to a
+  public GitHub repository with CI. See [Putting Sandpiece online](#putting-sandpiece-online).
+
+Puzzles come next.
+
+## Card text and images stay out of this repository
+
+The cards, their text and their art belong to Bandai. TCG Engines' MIT licence covers its code,
+not the cards. So Sandpiece reads card data from the submodule when it builds, and its own files
+never hold:
+
+- **card text:** any sentence of a card's effect or trigger text, 40 or more letters long once
+  case and punctuation are set aside;
+- **card images:** any image file, by its name or by its bytes;
+- **copied card data:** any one file naming 100 or more different cards (a deck names at most 51).
+
+`scripts/check-card-content.ts` checks every tracked file against the pinned card list and
+fails if it finds any of these. It runs:
+
+- before each commit, from `.githooks/pre-commit` (`npm install` points Git there);
+- before each build, as the first step of `npm run build`;
+- on demand with `npm run check:cards`.
+
+Cards newer than the engine pin keep no text in the submodule or here, so the check also reads
+the official card list's text that `npm run fetch:official` saves to `.cache/`.
+
+It never passes without the card lists: if the submodule is not checked out, or `src/sets/`
+holds cards and the official card list has not been fetched, it stops with exit code 2. A picture drawn for Sandpiece itself, such as an app icon, is let through by adding its
+path to `.card-content-allow` after a person has looked at it.
+
+## Getting started
+
+You need Node 24 or later and Git.
+
+```sh
+git clone <this repository> sandpiece
+cd sandpiece
+git -c core.longpaths=true submodule update --init
+npm install
+npm run fetch:official
+npm run dev
+```
+
+`npm run fetch:official` reads the official English card list (about a minute) and saves it to
+`.cache/`, which is never committed. The card content check, `npm test` and the catalog's text,
+block icons and newer cards' text need it; `npm run build` fetches it when it is missing. It also
+saves the pictures of the cards newer than the engine pin in `.cache/card-images/` (about 75 MB,
+four minutes the first time), fetching only the ones not saved yet.
+
+TCG Engines holds paths longer than Windows' usual 260-character limit, so on Windows the
+submodule needs `core.longpaths`. To keep it on for later updates, run
+`git -C vendor/tcg-engines config core.longpaths true` once it is checked out.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the app at a local address with live reload. |
+| `npm run build` | Fetches the official card list if it is missing, runs the card content check, then builds the site into `dist/`. |
+| `npm run typecheck` | Type-checks the app, tests and scripts, with the engine's sources. |
+| `npm test` | Runs the unit tests with Node's test runner. |
+| `npm run test:e2e` | Fetches the official card list if it is missing, builds the app and runs the Playwright journeys in desktop Chromium, in desktop WebKit and in WebKit at an iPhone's landscape size. |
+| `npm run check:cards` | Runs the card content check on the files as they are on disk. |
+| `npm run test:cards` | Plays every card in the pool once and fails on any engine error (about 25 minutes on 6 threads). |
+| `npm run test:games` | Plays 500 seeded computer games, every Leader taking part, and fails unless all finish with no illegal move (about 40 minutes on 8 threads). |
+| `npm run audit:bots` | Plays the board's 40 seeded audit games (seeds `rules-0` to `rules-39`) for each level and counts five poor choices; see [Choices no level makes](#choices-no-level-makes). |
+| `npm run test:bots` | Plays seeded games between two bot levels, seats swapped every other game, and fails on any illegal move, any game that does not finish, or when the first level wins half or fewer. |
+| `npm run fetch:official` | Saves the official card list to `.cache/`: block icons, every printing's data and text, and the newer cards' pictures. `-- --if-missing` only reads the list again when a file is missing; pictures are always fetched only when missing. `-- --no-images` leaves the pictures out, as CI does. |
+| `scripts/publish-github.sh` | Copies `main` to the public GitHub repository as one commit under the account's no-reply address, after the card content check and a scan for personal details and keys (`--dry-run` to check only). |
+| `scripts/deploy-cloudflare.sh` | Builds the site and uploads it, with the password screen, to the Cloudflare Pages project `sandpiece`. |
+| `npm run draft:cards` | Drafts a definition file for each card on the official list that the engine and `src/sets/` lack. See [Adding a new set](#adding-a-new-set). |
+| `npm run list:effect-gaps` | Lists cards whose printed text the engine does not run, newer cards included when the official list is fetched. |
+
+`test:cards` and `test:games` take `--workers <n>` and `--out <file>` for a JSON report of every
+card or game; `--cards OP01-016,ST01-012` or `--games 40` run part of them. `npm test` runs one
+card of each kind and one game, so both checks run on every change; run them in full before a
+release and after moving the engine pin.
+
+`test:bots` takes `--a <level> --b <level> --games <n>` (default hard, medium, 200), `--mix` for
+500 games across every pair of levels, `--steps <n>` to give every searching level a smaller
+budget, `--seed`, `--workers`, `--first <n>` to continue a stopped run, and `--out <file>`, which
+also keeps each game in `<file>.games.jsonl` as it finishes. A hard game takes several minutes and
+a pro game about twenty, so give it fewer workers when other work shares the computer.
+
+## The board
+
+**Play** (`#play`) starts on a setup screen:
+
+- **Decks:** TCG Engines' six ready-made decks, one per colour; the deck builder's starter decks;
+  your saved decks once they have a Leader and 50 cards; or a deck built from the card pool for any
+  standard Leader (the same deck for the same seed). A game keeps its own copy of each list, so
+  restarting it replays the same decks even after a saved deck is edited.
+- **Computer level:** easy, medium, hard or pro; see [The levels](#the-levels). Hard takes up to
+  10 seconds over a move it has to think about and pro up to 30.
+- **You go:** first or second.
+- **Seed:** fixes every shuffle and every computer choice. The board shows it, and **Restart this
+  seed** deals the same game again.
+
+The board shows both Leaders, up to 5 Characters and the Stage on each side, each side's DON!!
+(active, rested and left in the DON!! deck), Life, deck and trash counts, your hand face up and the
+computer's hand as backs. Pick a card with a gold edge to see its moves; with an attacker picked,
+the cards it can attack are edged in red and a click attacks. Whenever the engine asks you
+something (effect targets, a pick from the top of your deck, an order for cards, a blocker, a
+counter, a [Trigger], a choice of options) the middle strip asks it. Point at any card you can see
+to read it in full beside the board, or press and hold it (or right-click it) to see it enlarged
+over the board; the game log is below the card.
+
+- **Turns:** the top line names the game turn and whose own turn it is ("Turn 2 · Your first
+  turn"). On each player's own first turn the board says that neither player may attack then.
+- **Counters:** a Character counter goes to the attacked card unless you pick your Leader or
+  another of your Characters for it.
+- **Concede…** in the top bar asks once more, then ends the game as a loss.
+
+How it is built:
+
+- The engine runs in a Web Worker (`src/game/worker.ts`, around `src/game/host.ts`). The page
+  only ever receives a snapshot built from your player view: your hand, both boards, the trash and
+  the counts, never the computer's hand, either deck's order or face-down Life. Log lines that are
+  not public keep their card ids only when they are yours.
+- The computer is one of the bots below, run in the game's worker (`src/game/computer.ts`). It
+  gets its own seat's view and its legal moves, nothing more.
+- Effects the engine cannot run are settled at once, as TCG Engines' own bot games do.
+- Card pictures load from each card's image link; the newer cards' pictures come from the app
+  itself (see [Adding a new set](#adding-a-new-set)). `public/sw.js`, a service worker, keeps every
+  picture once it has loaded, so a card seen once shows again without the network. A card whose
+  picture cannot load is drawn with its name, cost and power.
+- `?pace=0` in the address (`/?pace=0#play`) plays the computer's moves at once instead of half a
+  second apart; the Playwright journey uses it.
+
+## On an iPhone
+
+Sandpiece is laid out for an iPhone held sideways: any window wider than it is tall and at most
+500 pixels high gets the phone layout (`COMPACT_QUERY` in `src/ui/touch.ts`; the stylesheets
+repeat the same media query).
+
+- **Sections** move from the top bar to a narrow rail on the left, so every view keeps the
+  screen's whole height. Content stays clear of the notch and the home indicator.
+- **Board:** cards shrink so both sides, the middle strip and your hand fit with nothing to scroll.
+  Tap a card with a gold edge to see its moves, then tap a move, or a red-edged card to attack it.
+  Press and hold any face-up card for about half a second to see it enlarged with its full text;
+  a tap anywhere closes it, and holding a card never plays or picks it. A prompt opens over the
+  computer's side, so your own side stays in view. **Log** opens the card zoom and the game log
+  over the right of the board. Held upright, the board asks you to turn the phone sideways.
+- **Cards:** the filters fold behind a **Filters** button beside the search box, which counts the
+  filters in use. A card's detail shows its picture beside its data.
+- **Decks:** your decks, the open deck and the cards to add sit side by side, each scrolling on its
+  own.
+
+To install it, open the site in Safari and tap the Share button (on iOS 26 it sits behind the
+**�** button beside the address bar), then scroll down to **Add to Home Screen** and leave **Open
+as Web App** on.
+A Home Screen app keeps its own cookies apart from Safari, so the published site asks for its
+password once in Safari and once more the first time the Home Screen icon opens.
+`public/manifest.webmanifest` and the touch icon in `index.html` give it its name and icon, and it
+opens full screen and sideways. The icon is drawn in `public/icons/icon.svg`;
+`node scripts/render-icons.mjs` renders the PNG sizes from it with Playwright's Chromium.
+
+To try a build on a phone on the same network as your computer:
+
+```sh
+npm run build
+npx vite preview --host
+```
+
+and open the Network address it prints. The service worker that keeps card pictures only runs
+on a secure address (HTTPS or `localhost`), so over a local network address pictures load from
+the network each time.
+
+Safari treats a plain `http://` local network address more strictly than other iPhone browsers.
+If it will not open the address, check two settings: where Settings > Privacy & Security > Local
+Network lists Safari, it must be on; and with Settings > Apps > Safari > **Not Secure Connection Warning**
+on, Safari can refuse plain HTTP addresses. An HTTPS address avoids both.
+
+## Putting Sandpiece online
+
+The site is static files on Cloudflare Pages, in the Pages project `sandpiece`
+(https://sandpiece.pages.dev), and the code is copied to a public GitHub repository. Both are
+made from `main`.
+
+### The password screen
+
+The cards are Bandai's, so the site is not open to everyone: every request first meets the
+password screen in `functions/_middleware.ts`, a Pages Function that Cloudflare runs before
+serving any of the site's files. Its logic is in `src/gate/gate.ts`.
+
+- The password is the Pages project's encrypted secret `SITE_PASSWORD`. It is compared only on
+  Cloudflare and is in no file here or in the built site.
+- The right password sets a session cookie for a year: its expiry time signed with HMAC-SHA-256,
+  keyed by the password. Changing the password ends every session.
+- Without a session, every address answers with the password screen and nothing of the app,
+  its card data or its card pictures. The web app manifest and the app icons load without one,
+  so Add to Home Screen works from the password screen too.
+- With no `SITE_PASSWORD` set, the site answers 503 to everything.
+- The free plan runs Functions at most 100,000 times a day, refused requests included. The
+  project is set to fail closed, so past that limit the site shows Cloudflare's error page to
+  everyone, the owner included, until the count resets at midnight UTC. Pages' default, fail
+  open, would serve the site's files without the password instead.
+- There is no limit on how many passwords can be tried, so choose one that is not short.
+
+`npm run dev` and `vite preview` serve the app without the password screen. To try the screen
+on your computer, build and run the site under Cloudflare's local runtime with a password of
+your own:
+
+```sh
+npm run build
+npx wrangler@4.176.0 pages dev dist --binding SITE_PASSWORD=<a password to try>
+```
+
+### Putting a new version online
+
+From Git Bash, in a clean checkout of `main` with the submodule and the official card list
+fetched:
+
+1. `scripts/publish-github.sh` copies `main` to GitHub. It makes one commit holding exactly
+   `main`'s files, with the subject of `main`'s newest commit and the GitHub account's name and
+   no-reply address, so local identities never go out. It runs the card content check and scans
+   the files for keys, tokens, home folder paths and every email address in the local history
+   first, and stops if it finds any. The push is never forced. Extra patterns that must not be
+   published, such as people's names, go one a line in `.git/info/publish-deny`.
+2. `scripts/deploy-cloudflare.sh` builds the site and uploads `dist/` and `functions/` with
+   `wrangler`, signed in with `npx wrangler login`.
+
+The public repository's CI (`.github/workflows/ci.yml`) runs the card content check, the type
+check, the unit tests and the build on every push to `main`, with the card lists but no card
+pictures.
+
+### Setting it up the first time, or changing the password
+
+1. `npx wrangler@4.176.0 pages project create sandpiece --production-branch main`
+2. `node scripts/pages-fail-closed.mjs` sets the project to fail closed and reads the setting
+   back (`--check` only reads it). wrangler has no command for this, so the script calls
+   Cloudflare's API with wrangler's sign-in.
+3. `SITE_PASSWORD=<the password> node scripts/set-site-password.mjs` sets the secret. The script
+   hands the password to `wrangler` on its standard input, so it is never on a command line.
+   Typing it on your own command line still puts it in your shell's history.
+4. `scripts/deploy-cloudflare.sh`: a deployment takes the project's secrets as they are when it
+   is made, so deploy again after changing the password.
+
+## How the engine is wired in
+
+TCG Engines is a pnpm workspace whose packages import each other by `@tcg/*` names and are not
+published. Sandpiece reads them as source instead:
+
+- `scripts/tcg-packages.mjs` maps each `@tcg/*` name to its entry file in the submodule, and two
+  names to engine files the adapter uses directly (`@tcg/op-engine-shared` and
+  `@tcg/op-engine-state`);
+- Vite reads that map as aliases, and `tsconfig.json` lists the same paths for type checking;
+- Node (tests and scripts) loads `scripts/tcg-resolve.mjs` first, which resolves the same names
+  and the engine's extensionless and `.js` imports to its `.ts` files.
+
+The engine's own dependencies (`immer`, `mutative`, `zod`) are installed in this project.
+
+### Engine fixes
+
+`scripts/engine-patches.mjs` holds fixes for engine defects that freeze a game and are not fixed
+upstream yet. Each replaces one exact passage of an engine file as the file is read: Node applies
+them in `scripts/tcg-resolve.mjs`, and Vite in `vite.config.ts`, for the page and the board's
+worker. The submodule itself stays as pinned, and type checking reads it unpatched.
+
+- **Self-aimed permanent modifiers** (`effects/permanent.ts`): the conditions of an effect that
+  changes only its own card's cost or power, such as OP16-005 Thatch's cost in hand, are read only
+  for that card. The engine read them for every card's cost and power, and beside a power modifier
+  whose conditions read cost (OP17-082 Sanji) the two lookups started each other again for every
+  Character out: playing Thatch beside Sanji ran for minutes. It now returns in under a second
+  (`test/engine-patches.test.ts`).
+
+If a patch's passage is no longer in its file, loading the engine stops with the patch's name.
+
+To move the pin, check out another commit in `vendor/tcg-engines`, run every check, and commit
+the new submodule commit with what changed. Check each engine fix against the new source first:
+drop it once the engine fixes the defect itself, and update its passage if the code moved.
+
+TypeScript checks every engine file the app imports, and the engine's sources do not pass this
+project's stricter settings. `npm run typecheck` therefore fails only on errors in Sandpiece's own
+files and counts the engine's.
+
+## The engine adapter
+
+Everything else talks to the engine through `src/engine/adapter.ts`:
+
+- `createMatch({ seed, players, firstPlayer? })` starts a match. Every shuffle and random choice
+  comes from the seed, so the same seed and the same moves replay the same game. Without
+  `firstPlayer` the players settle it in setup with Jo-Ken-Po, as the rules have it.
+- `legalMoves(match, seat)` lists the moves a seat may make now, each with an engine command.
+  When a prompt asks for a pick of cards, the moves are picks the engine accepts: every single
+  pick, and up to 8 picks of several cards. `chooseMove` builds any other pick.
+- `applyMove(match, move)` returns the next match, or the same match with a reason when the engine
+  refuses it.
+
+The adapter also keeps three rules the pinned engine leaves to its caller:
+
+- **A sixth Character** (rule 3-7-6-1): with 5 Characters out, a Character is still offered; the
+  engine then asks which Character to trash.
+- **The redraw order** (rule 5-2-1-6): the player going first decides on a redraw before the other
+  player is offered it.
+- **Where a counter goes** (rule 7-1-3-1-1): the engine gives a Character counter to the attacked
+  card. A move whose command carries `counterTargetId` gives it to the defender's Leader or
+  another of their Characters for that battle instead.
+- `playerView(match, seat)` is what that seat may know: its own hand, both boards, the trash and
+  the counts, never the other hand, either deck's order or face-down Life.
+
+`src/engine/decks.ts` builds a seeded, rule-legal deck for any Leader, and
+`src/engine/playout.ts` is a seeded computer player that picks among the legal moves. The two
+engine checks use them.
+
+## The card catalog
+
+`src/catalog/` builds one record per card from the pinned pool when the app loads: number, name,
+type, colours, cost, power, counter, Life, attributes, types, effect and trigger text, set code and
+name, rarity, every printing (alternate arts and reprints) with its image link, release date,
+block icon and ban status.
+
+- **Release dates:** TCG Engines leaves them empty, so `src/catalog/sets.ts` lists each product's
+  English name, release date and page from the official site. EB-04 cards came inside OP-14 and
+  OP-15 and take the date of the one they were in; promotion cards have no single date. The app
+  only orders sets by them (`SETS_BY_RELEASE`) and shows each set by its code.
+- **Block icons** are printed on each printing, and only the official card list gives them.
+  `npm run fetch:official` saves them to `.cache/official-cardlist.json`, which is never committed
+  because it names thousands of cards. Without it the catalog builds with block icons empty.
+- **Bans:** `src/catalog/banlist.ts` holds the official banned cards and banned pairs, with the
+  date each took effect and its source page.
+- **Regulations:** `src/catalog/regulation.ts` holds which sets each official regulation allows,
+  by set code. See [Standard and Extra](#standard-and-extra).
+
+## Standard and Extra
+
+From 1 April 2026 official tournaments use two regulations
+([Introduction of the Block Number System](https://en.onepiece-cardgame.com/topics/013.php)):
+
+- **Standard** allows only cards whose Block Number is in the current window: Blocks 2 to 5
+  from April 2026 to March 2027, Blocks 3 to 6 from April 2027 to March 2028. Block X cards are
+  always allowed.
+- **Extra** allows every Block.
+
+Before 1 April 2026 every card was allowed. The ban list applies under both.
+
+A card's Block Number is its set's, kept in `SET_BLOCKS` by the code printed on the product
+(OP-01, ST-21, EB-02). The official
+[Block Number updates](https://en.onepiece-cardgame.com/news/blockicon-card.html) give some card
+numbers their own: Block X for Super Parallel Rare card numbers and Block 4 for a list of older
+cards. These and the OP-05 cards printed as Block 2, while the rest of OP-05 is Block 1, are in
+`src/catalog/regulation-cards.ts`; promotion cards, by number, are in
+`src/catalog/regulation-promos.ts`. Checked against the block icons on the official card list,
+the stored Block Numbers match all 2,741 cards it prints without an update, and differ only on
+the 44 cards the updates move.
+
+## The deck builder
+
+`src/deck/` holds the deck rules, apart from the screens:
+
+- `legality.ts` checks a deck rule by rule: one Leader, 50 other cards, only Characters, Events and
+  Stages in the main deck, at most 4 of a card number (alternate arts count together, and a card
+  whose text allows any number is let through), every card sharing a colour with the Leader, the
+  Leader's own deck rules, the ban list and banned pairs, and the regulation the deck is built for.
+  Each broken rule comes with the reason and the cards; cards a regulation leaves out are grouped
+  by set code and Block, as in `ST-01 (Block 1): ST01-001`. Under the regulation choice, the deck
+  builder lists the set codes Standard allows (`standardSetSpans` in `regulation.ts`).
+- `text-list.ts` reads and writes the deck list text most tools share, one card a line as in
+  `4xOP01-016`, the Leader as `1x` and its number. It also reads `4 OP01-016`, `4 x OP01-016` and a
+  card name after the number, and reports by line what it could not read.
+- `starters/` holds one starter deck list a file. Only products whose exact copies a public list
+  gives are there: ST-01 to ST-05, ST-15 to ST-22 and ST-30, from
+  [Limitless](https://onepiece.limitlesstcg.com/cards), with ST-02 as the official notice corrected
+  its packaging.
+- `storage.ts` keeps saved decks in the browser's local storage under `sandpiece.decks.v1`.
+
+## Adding a new set
+
+The engine pin holds the cards up to OP-17, EB-04 and ST-36. Every card released after it lives in
+`src/sets/`:
+
+- `src/sets/cards/<set>/<card>.ts`: one file a card with its printed numbers, colours, types,
+  attribute, set code, printings and its effect in TCG Engines' effect format (`CardEffects`),
+  never its text;
+- `src/sets/cards/index.ts`: the list of those files, written by `npm run draft:cards`;
+- `src/sets/reprints.ts`: printings of older cards that came out again in a newer product, with
+  that product's set code, so a reprint counts for the set it came out in;
+- `test/cards/<set>/<card>.test.ts`: one test a card with an effect, taken from its printed text.
+
+`src/sets/index.ts` registers these with the engine's card registry, so matches, deck checks and
+the catalog treat them like the engine's own cards. The catalog fills in their text from the
+official card list in `.cache/`. Their pictures are the official site's, but it lets only its
+own pages show them, so `npm run fetch:official` saves them in `.cache/card-images/` and the app
+serves that folder at `/card-images/` (`vite.config.ts`), copied into `dist/` by the build.
+
+When a new English product comes out:
+
+1. **Add the product** to `SETS` in `src/catalog/sets.ts`, with its code, English name, release
+   date and page from the official site's product listing, and its series number from the
+   official card list's series menu (`?series=` in the address). Add its Block Number, printed
+   on its cards, to `SET_BLOCKS` in `src/catalog/regulation.ts`.
+2. **Fetch the official list:** `npm run fetch:official`. Run it again after step 3 to save the
+   new cards' pictures.
+3. **Draft the cards:** `npm run draft:cards -- --set OP19` writes a file for each card of the set
+   that the engine lacks, using the engine's own parser to read the printed text into effects.
+   Without `--set` it drafts every missing card and rewrites `src/sets/reprints.ts`. It never
+   overwrites a file that is already there unless given `--force`, which would undo corrections.
+   It lists the cards whose text the parser read nothing from.
+4. **Check each card by hand.** The parser's drafts often drop a filter, a condition or a clause.
+   Compare each effect with the card's printed text and image, clause by clause, and correct it,
+   using the engine's own cards in `vendor/tcg-engines/submodules/one-piece/packages/cards/src/cards`
+   as patterns for the same wording.
+5. **Test each card** in `test/cards/<set>/<card>.test.ts` with the engine's `OnePieceTestEngine`:
+   set up a board, play, attack or activate as a player would, and assert what the printed text
+   promises, including the limits it sets. Break each test once against a wrong effect to see it
+   fail. `test/cards/st38/st38-001.test.ts` is a worked example. Write behaviour in your own words:
+   the card content check refuses copied text.
+6. **Run the checks:** `npm run typecheck`, `npm test`, `npm run list:effect-gaps`, and
+   `npm run test:cards -- --cards <the new ids>` to play each new card once.
+7. **Update the counts** the tests pin for the new set (`test/sets.test.ts`) and the card total
+   the app shows (`e2e/shell.spec.ts`).
+
+When the engine pin moves to a commit that holds some of these cards, delete their files from
+`src/sets/cards/` (and their reprint lines), run `npm run draft:cards` to rewrite the index, and
+keep their tests: they then check the engine's own version of the card.
+
+## Computer opponents
+
+`src/bots/` holds the computer opponents. The page asks a bot for a move with `createBot(level,
+{ seed })` from `src/bots/client.ts`, then `bot.choose(match, seat)`, which returns a command the
+page applies with `applyMove`. The board's game already runs in a worker, so it calls the same
+`decide` there directly (`src/game/computer.ts`), with the same request and the same check.
+
+### What a bot is shown
+
+The bot runs in a Web Worker (`src/bots/worker.ts`). The page sends it a request built by
+`src/bots/host.ts`:
+
+- **the seat view** from `src/engine/seat-view.ts`: the match as that seat sees it. Every card the
+  seat could not see, such as the other hand, both decks and face-down Life, keeps its place and
+  count but has its card number replaced by `hidden`. The seed, the other player's deck list, the
+  engine's logs and its cached data that name hidden cards are taken out;
+- **the legal moves** for that seat;
+- a seed, a level and a time budget.
+
+The worker never receives the full match, so a bot cannot read the other hand. The page checks
+the answer is one of the legal moves before applying it.
+
+Between its moves in one turn a bot keeps two things, both from its own earlier views and
+answers: the effects it skipped (below) and, for hard and pro, the plan for the rest of its
+turn.
+
+The engine's own `playerView` leaves out data the engine needs to play a move, so bots get the
+masked match instead.
+
+A bot also remembers which effects its seat skipped this turn: the engine lets a player activate
+an effect, skip it at its prompt, and activate it again, and a bot that skipped once is not
+offered it again that turn. The engine also accepts some activations again and again that change
+nothing (Bird Neptunian, EB04-016, with nothing to pay); once one leaves the board the seat sees
+as it was, the bot is not offered it again that turn.
+
+### The levels
+
+| Level | How it chooses |
+| --- | --- |
+| Easy | TCG Engines' aggressive style, with one move in four picked at random. |
+| Medium | TCG Engines' balanced style. |
+| Hard | Guesses the other player's hidden cards 4 ways, tries up to 8 moves with 6 ways to play out the rest of its turn, and scores the board at the end of the turn. |
+| Pro | Guesses 12 ways, tries up to 16 moves, and plays on through the other player's next turn before scoring. |
+
+How hard and pro guess and choose:
+
+- **Their own cards:** a bot knows its own deck list, so its own hidden cards are exactly that
+  list less every card it has seen.
+- **The other player's cards:** each guess deals the other player's hidden cards from cards
+  their Leader can use, with extra copies of cards already seen, at most 4 of any card. When the
+  other deck list is open, as at a tournament with open lists, `createBot(level, { seed,
+  openDeckLists: true })` deals from that list less what has been seen.
+- **Choosing:** a bot plays each move it tries, then plays on in every guess, and takes the move
+  with the best average score. A move that wins in every guess is taken at once.
+- **Plan:** the engine takes 25 to 100 milliseconds to play one simulated move, so a bot searches
+  once and keeps the rest of the chosen line as its plan. It plays the plan while the board,
+  as far as it can see it, is the one the line foresaw, and searches again when it is not, such
+  as after a counter it did not expect.
+- **Time:** each search stops at its budget (`DEFAULT_BUDGETS` in `src/bots/protocol.ts`: 400
+  simulated moves or 10 seconds for hard, 1,500 or 30 seconds for pro), keeping the best move
+  from the guesses it finished.
+
+### Choices no level makes
+
+`src/bots/sense.ts` takes five moves off every level's list before it chooses, using only powers
+its seat can see. A rule that would leave no move leaves the list as it was.
+
+- No attack into a card with more power. A bot can give DON!! first and attack after.
+- No counter for an attack that already fails.
+- Every [Trigger] is activated.
+- No turn end while a card can be played.
+- A [Blocker] blocks an attack that would hit, when one can.
+
+Easy stays the weakest by its style and its random moves, not by these mistakes.
+`npm run audit:bots -- --levels board,easy,medium,hard,pro --games 40 --out audit.json` counts
+them in the board's own setup: ready decks, the player seat played at random. `board` is the
+board's first computer, which picked at random. `--games-for pro=8` plays fewer games of a level.
+
+Counts over seeds `rules-0` to `rules-39` (hard 20 games, pro 8), before these rules and after:
+
+| Computer | Attacks into a stronger card | Counters on failing attacks | [Trigger]s skipped | Turn ends with a playable card | Blocks declined on hitting attacks |
+| --- | --- | --- | --- | --- | --- |
+| Board's first computer | 189 of 604 | 86 of 265 | 23 of 44 | 35 of 281 | 61 of 115 chances |
+| Easy | 39 of 430 → 0 of 440 | 17 of 129 → 0 of 102 | 2 of 21 → 0 of 23 | 8 of 197 → 0 of 208 | 45 of 98 → 0 of 74 |
+| Medium | 0 of 395 → 0 of 385 | 0 of 55 → 0 of 52 | 0 of 23 → 0 of 17 | 0 of 176 → 0 of 180 | 64 of 115 → 0 of 88 |
+| Hard | 6 of 223 → 0 of 222 | 0 of 26 → 0 of 27 | 0 of 17 → 0 of 12 | 0 of 89 → 0 of 89 | 28 of 47 → 0 of 33 |
+| Pro | 1 of 97 → 0 of 88 | 0 of 9 → 0 of 9 | 0 of 1 → 0 of 1 | 0 of 39 → 0 of 39 | 10 of 17 → 0 of 14 |
+
+The board now plays the bots, so its Easy is the Easy row. A block is still declined when the
+attack would not hit.
+
+These counts were taken before the sixth-Character, redraw and counter rule fixes. Easy and
+medium audited again after them still made none of the five choices in 40 games each.
+
+### No bot is provably optimal
+
+While cards are hidden, the best move depends on cards no bot can see. A bot can only weigh
+guesses at them, and the number of possible hands and decks is far too large to weigh all of
+them. Pro searches the most, but it is not optimal: it tries a few moves and lines of play, not
+every one, and scores where they end with a hand-made score, not by playing every game to its
+end. The engine is the limit: at 25 to 100 milliseconds a simulated move, pro's 30 seconds cover
+a few hundred moves on a desktop and fewer on a phone. A move that wins in every guess is still
+not certain to win in every hand the other player could hold.
+
+### Strength
+
+Measured with `npm run test:bots` at the default budgets, every Leader taking part, seats
+swapped every other game. A win rate comes with its 95% Wilson interval.
+
+| Pairing | Games | Won by the first | Win rate (95% interval) |
+| --- | --- | --- | --- |
+| Hard v medium | 67 | 38 | 56.7% (44.8% to 67.9%) |
+| Pro v hard | 12 | 7 | 58.3% (32.0% to 80.7%) |
+| Pro v medium | 21 | 11 | 52.4% (32.4% to 71.7%), measured before the rules in [Choices no level makes](#choices-no-level-makes) |
+
+The plan asked for 200 hard v medium games; the run was stopped at 67 to share the computer.
+Hard is ahead, but the interval still reaches below half. Pro's samples are small because a pro
+game takes 20 minutes or more on a desktop; Pro is not shown to be stronger than hard.
+
+Against the board's player seat played at random (the audit above), easy won 38 of 40, medium
+39 of 40, hard 20 of 20 and pro 7 of 8.
+
+Legality: 500 games across every pair of levels (`--mix --steps 30`) finished with 0 illegal
+moves. Two more games of that run never finished because the engine did not return from a play of
+Thatch (OP16-005) beside Sanji; they were replaced, and the engine patch for that hang came after.

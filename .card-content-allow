@@ -1,0 +1,6 @@
+# Pictures drawn for Sandpiece itself, looked at by a person before they were added.
+# The app icon: drawn in icon.svg, rendered by scripts/render-icons.mjs.
+public/icons/icon.svg
+public/icons/apple-touch-icon.png
+public/icons/icon-192.png
+public/icons/icon-512.png

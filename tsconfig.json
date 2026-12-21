@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@tcg/op-engine": ["./vendor/tcg-engines/submodules/one-piece/packages/engine/src/index.ts"],
+      "@tcg/op-cards": ["./vendor/tcg-engines/submodules/one-piece/packages/cards/src/index.ts"],
+      "@tcg/op-engine-shared": ["./vendor/tcg-engines/submodules/one-piece/packages/engine/src/shared.ts"],
+      "@tcg/op-engine-state": ["./vendor/tcg-engines/submodules/one-piece/packages/engine/src/state.ts"],
+      "@tcg/op-cards-runtime": ["./vendor/tcg-engines/submodules/one-piece/packages/cards/src/runtime-catalog.ts"],
+      "@tcg/op-types": ["./vendor/tcg-engines/submodules/one-piece/packages/types/src/index.ts"],
+      "@tcg/op-utils": ["./vendor/tcg-engines/submodules/one-piece/packages/utils/src/index.ts"],
+      "@tcg/op-card-parser": ["./vendor/tcg-engines/submodules/one-piece/tools/op-card-parser/src/index.ts"],
+      "@tcg/engine-core": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/engine-core/src/index.ts"],
+      "@tcg/bot-core": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/bot-core/src/index.ts"],
+      "@tcg/protocol": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/protocol/src/index.ts"],
+      "@tcg/card-model": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/card-model/src/index.ts"]
+    }
+  },
+  "include": ["src", "functions", "e2e", "test", "scripts", "playwright.config.ts", "vite.config.ts"]
+}

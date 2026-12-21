@@ -1,0 +1,19 @@
+// The ST-05 deck as sold, from https://onepiece.limitlesstcg.com/cards/st05.
+export default `1xST05-001
+4xST05-002
+4xST05-003
+2xST05-004
+2xST05-005
+2xST05-006
+4xST05-007
+2xST05-008
+4xST05-009
+2xST05-010
+2xST05-011
+4xST05-012
+4xST05-013
+4xST05-014
+4xST05-015
+2xST05-016
+4xST05-017
+`;

@@ -1,0 +1,19 @@
+// The ST-30 deck as sold, from https://onepiece.limitlesstcg.com/cards/st30.
+export default `1xST30-001
+2xST30-002
+4xST30-003
+2xST30-004
+4xST30-005
+4xST30-006
+2xST30-007
+4xST30-008
+4xST30-009
+4xST30-010
+2xST30-011
+2xST30-012
+4xST30-013
+2xST30-014
+4xST30-015
+2xST30-016
+4xST30-017
+`;

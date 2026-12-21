@@ -1,0 +1,218 @@
+// Whole games against the easy computer, played through the board as a
+// person would, to a finish: the approved plan's board journey. Along the way
+// it checks that the computer's hand never reaches the page, that the zoom
+// reads a card, and that restarting a seed deals the same opening hand.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { STORAGE_KEY } from '../src/deck/storage.ts';
+import st03 from '../src/deck/starters/st03.ts';
+import { hold } from './touch.ts';
+
+// With the default decks and the moves below, these seeds' games between them
+// ask the player for every kind of prompt the goal names but a choice of
+// options: effect targets, a pick from the top of the deck, an order for
+// cards, a blocker, a counter and a [Trigger]. The computer's choices decide
+// which prompts come up, so these seeds change whenever the computer does.
+const SEEDS = ['s1', 's2', 's3', 's4'];
+const PROMPT_KINDS = [
+  /^selectTargets: .* chooses its target/,
+  /^selectCards: .* looks at the top/,
+  /^orderCards: /,
+  /^selectCards: Player may block/,
+  /^selectCards: Player takes the Counter step/,
+  /^confirm: .*\[Trigger\]/,
+];
+// A game against the easy computer takes under a hundred clicks; this is a hang guard.
+const MAX_STEPS = 1500;
+
+test.setTimeout(12 * 60_000);
+test.use({ actionTimeout: 15_000 });
+
+// Clicks a button that sends a move, then waits for the game's answer: every
+// move sent brings back at least one snapshot, refused or not.
+async function send(page: Page, button: Locator) {
+  const game = page.locator('.game');
+  const before = await game.getAttribute('data-snapshot');
+  await button.click();
+  await expect(game).not.toHaveAttribute('data-snapshot', before!);
+}
+
+async function visible(locator: Locator): Promise<boolean> {
+  return (await locator.count()) > 0 && (await locator.first().isVisible());
+}
+
+async function handIds(page: Page): Promise<string[]> {
+  return page.locator('.hand-mine [data-card-id]').evaluateAll((cards) => cards.map((c) => c.getAttribute('data-card-id')!));
+}
+
+// Answers the engine's prompt the way that exercises the most: use a card
+// when one may be used (a blocker, a counter, an effect's target), put a
+// card later when ordering, take the first option otherwise.
+async function answerPrompt(page: Page, prompt: Locator) {
+  const kind = await prompt.getAttribute('data-prompt-kind');
+  if (kind === 'orderCards') {
+    const later = prompt.getByRole('button', { name: /later$/ }).first();
+    if (await later.isEnabled()) await later.click();
+    return send(page, prompt.getByRole('button', { name: 'Confirm order' }));
+  }
+  if (kind === 'selectTargets' || kind === 'selectCards' || kind === 'costPayment') {
+    const confirm = prompt.getByRole('button', { name: /^Confirm/ });
+    // Cards first; a choice that is not a card (No block) only if no card completes the pick.
+    for (const kind of ['card', 'option-chip']) {
+      const options = prompt.locator(`.prompt-cards button.${kind}:not([disabled])`);
+      for (let i = 0; i < (await options.count()) && !(await confirm.isEnabled()); i++) await options.nth(i).click();
+    }
+    if (await confirm.isEnabled()) return send(page, confirm);
+    return send(page, prompt.getByRole('button', { name: /choose none|no block/i }));
+  }
+  return send(page, prompt.locator('.prompt-options button').first());
+}
+
+// One main-phase move, in the order a simple player would make them: play
+// a card, give DON!! to the Leader, attack the Leader, then end the turn.
+// Moves the engine refused this turn are not tried again.
+async function mainMove(page: Page, tried: Set<string>): Promise<boolean> {
+  for (const [area, move] of [
+    ['.hand-mine', 'playCard'],
+    ['.field-mine [data-zone="leader"]', 'attachDon'],
+    ['.field-mine', 'declareAttack'],
+  ] as const) {
+    const cards = page.locator(`${area} .card.playable`);
+    for (let i = 0; i < (await cards.count()); i++) {
+      const card = cards.nth(i);
+      const key = `${move}:${await card.getAttribute('data-card-id')}:${i}`;
+      if (tried.has(key)) continue;
+      await card.click();
+      const button =
+        move === 'declareAttack'
+          ? page.locator('.selected-actions button[data-move="declareAttack"]', { hasText: 'Attack the Leader' })
+          : page.locator(`.selected-actions button[data-move="${move}"]`);
+      tried.add(key);
+      if (await visible(button)) {
+        await send(page, button.first());
+        return true;
+      }
+      await page.locator('.selected-actions').getByRole('button', { name: 'Cancel' }).click();
+    }
+  }
+  return false;
+}
+
+// Plays one game on the board to its finish and returns the prompts the player answered.
+async function playGame(page: Page, isMobile: boolean, seed: string) {
+  // A fresh load: going to the same address from a game would keep the game.
+  await page.goto('about:blank');
+  await page.goto('/?pace=0#play');
+  await page.getByLabel('Seed').fill(seed);
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page.getByTestId('seed')).toHaveText(seed);
+
+  const keep = page.locator('button[data-move="keepHand"]');
+  await expect(keep).toBeVisible();
+  const openingHand = await handIds(page);
+  expect(openingHand).toHaveLength(5);
+
+  // The card zoom reads the card under the pointer, or on a phone the card
+  // pressed and held.
+  const first = page.locator('.hand-mine .card').first();
+  if (isMobile) {
+    await hold(page, first);
+    const held = page.getByRole('dialog', { name: 'Enlarged card' });
+    await expect(held.getByRole('heading')).not.toBeEmpty();
+    await held.getByRole('button', { name: 'Close' }).click();
+    await expect(held).toBeHidden();
+  } else {
+    await first.hover();
+    await expect(page.getByRole('region', { name: 'Card zoom' }).getByRole('heading')).not.toBeEmpty();
+  }
+
+  const gameOver = page.getByRole('dialog', { name: 'Game over' });
+  const prompt = page.getByRole('region', { name: 'Your decision' });
+  let tried = new Set<string>();
+  let turn = '';
+  let steps = 0;
+  const answered = new Set<string>();
+  for (; steps < MAX_STEPS; steps++) {
+    if (await visible(gameOver)) break;
+    // The computer's hand is drawn as backs only: no card id reaches the page.
+    expect(await page.locator('.hand-theirs [data-card-id]').count()).toBe(0);
+    const status = (await page.getByTestId('status').textContent()) ?? '';
+    if (status !== turn) {
+      turn = status;
+      tried = new Set();
+    }
+    if (await visible(prompt)) {
+      answered.add(`${await prompt.getAttribute('data-prompt-kind')}: ${await prompt.getByRole('heading').textContent()}`);
+      await answerPrompt(page, prompt);
+    } else if (await visible(page.locator('button[data-move="keepHand"]'))) {
+      await send(page, page.locator('button[data-move="keepHand"]'));
+    } else if (await visible(page.locator('button[data-move="startGame"]'))) {
+      await send(page, page.locator('button[data-move="startGame"]'));
+    } else if (await visible(page.locator('button[data-move="endTurn"]'))) {
+      if (!(await mainMove(page, tried))) await send(page, page.locator('button[data-move="endTurn"]'));
+    } else {
+      // The computer is moving; wait until the player has something to do.
+      await expect(page.locator('section[aria-label="Your decision"], button[data-move], .game-over').first()).toBeVisible();
+    }
+  }
+  await expect(gameOver).toBeVisible();
+  await expect(gameOver.getByRole('heading')).toHaveText(/^(You win|The computer wins)$/);
+  await expect(gameOver.getByTestId('finish-reason')).toHaveText(/^(You|The computer) took damage with no Life left\.$/);
+  console.log(`${seed} finished in ${steps} steps: ${await gameOver.getByRole('heading').textContent()}`);
+  return { answered: [...answered], openingHand };
+}
+
+test('whole games against the easy computer play to a finish', async ({ page, isMobile }) => {
+  const answered: string[] = [];
+  let openingHand: string[] = [];
+  for (const seed of SEEDS) {
+    if (PROMPT_KINDS.every((kind) => answered.some((p) => kind.test(p)))) break;
+    const game = await playGame(page, isMobile, seed);
+    answered.push(...game.answered);
+    openingHand = game.openingHand;
+  }
+  for (const expected of PROMPT_KINDS) {
+    expect(answered.some((p) => expected.test(p)), `a prompt matching ${expected} was answered`).toBe(true);
+  }
+
+  // Restarting the seed deals the same opening hand again.
+  await page.getByRole('dialog', { name: 'Game over' }).getByRole('button', { name: 'Restart this seed' }).click();
+  await expect(page.locator('button[data-move="keepHand"]')).toBeVisible();
+  expect(await handIds(page)).toEqual(openingHand);
+});
+
+test("a starter deck and the player's saved deck can be chosen for a game", async ({ page }) => {
+  // The ST-03 list saved as the deck builder saves a deck.
+  const entries = [...st03.matchAll(/(\d+)x(\S+)/g)].map(([, count, cardId]) => ({ cardId: cardId!, count: Number(count) }));
+  const leader = entries.find((e) => e.cardId === 'ST03-001')!;
+  const saved = { id: 'deck-e2e', name: 'My Crocodile deck', leader: leader.cardId, main: entries.filter((e) => e !== leader) };
+  await page.addInitScript(([key, deck]) => localStorage.setItem(key, JSON.stringify([deck])), [STORAGE_KEY, saved] as const);
+  await page.goto('/?pace=0#play');
+  await page.getByLabel('Your deck').selectOption({ label: 'ST-01 Straw Hat Crew' });
+  await page.getByLabel("The computer's deck").selectOption({ label: 'My Crocodile deck' });
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page.locator('button[data-move="keepHand"]')).toBeVisible();
+  await expect(page.locator('.field-mine [data-zone="leader"] [data-card-id]')).toHaveAttribute('data-card-id', 'ST01-001');
+  await expect(page.locator('.field-theirs [data-zone="leader"] [data-card-id]')).toHaveAttribute('data-card-id', 'ST03-001');
+});
+
+// SAND-20's findings on the board: the turn line names whose own turn it is
+// and says why a first turn has no attacks (rule 6-5-6-1), and a player may
+// concede at any time (rule 1-2-3).
+test("going second, the player's first turn is labelled and explains why it has no attacks, and conceding ends the game", async ({
+  page,
+}) => {
+  await page.goto('/?pace=0#play');
+  await page.getByLabel('Seed').fill('rules-1');
+  await page.getByRole('radio', { name: 'Second' }).check();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await send(page, page.locator('button[data-move="keepHand"]'));
+  await expect(page.locator('button[data-move="endTurn"]')).toBeVisible();
+  await expect(page.getByTestId('status')).toHaveText('Turn 2 · Your first turn · Main phase · Your move');
+  await expect(page.getByTestId('first-turn')).toHaveText(/^No attacks on your first turn/);
+
+  await page.getByRole('button', { name: 'Concede…' }).click();
+  await send(page, page.getByRole('group', { name: 'Concede this game?' }).getByRole('button', { name: 'Concede' }));
+  const gameOver = page.getByRole('dialog', { name: 'Game over' });
+  await expect(gameOver.getByRole('heading')).toHaveText('The computer wins');
+  await expect(gameOver.getByTestId('finish-reason')).toHaveText('You conceded.');
+});

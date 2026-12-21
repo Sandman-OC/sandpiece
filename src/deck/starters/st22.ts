@@ -1,0 +1,19 @@
+// The ST-22 deck as sold, from https://onepiece.limitlesstcg.com/cards/st22.
+export default `1xST22-001
+2xST22-002
+4xST22-003
+4xST22-004
+2xST22-005
+4xST22-006
+2xST22-007
+4xST22-008
+4xST22-009
+2xST22-010
+2xST22-011
+4xST22-012
+4xST22-013
+4xST22-014
+4xST22-015
+2xST22-016
+2xST22-017
+`;

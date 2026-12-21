@@ -1,0 +1,453 @@
+// The board for one game against the computer, drawn from the player's view
+// only: the computer's side at the top, the player's below, the card zoom
+// and the game log at the side. On a phone held sideways the side panel opens
+// from the Log button instead, and a card pressed and held shows enlarged.
+import { useMemo, useState } from 'react';
+import type { MatchFinishReason, ProjectedCard, ProjectedPlayerState } from '@tcg/op-engine';
+import { otherSeat, type GameCommand, type Move } from '../engine/adapter.ts';
+import type { Snapshot } from '../game/protocol.ts';
+import { Card, HoldCardContext } from './Card.tsx';
+import { catalogCard, moveSource } from './cards.ts';
+import { GameLog } from './GameLog.tsx';
+import { Prompt } from './Prompt.tsx';
+import { Zoom } from './Zoom.tsx';
+
+const CHARACTER_SLOTS = 5;
+
+const PHASES: Record<string, string> = {
+  setup: 'Setup',
+  refresh: 'Refresh phase',
+  draw: 'Draw phase',
+  don: 'DON!! phase',
+  main: 'Main phase',
+  battle: 'Battle',
+  end: 'End phase',
+  finished: 'Finished',
+};
+
+// Keyed by the engine's own finish reasons, so a reason it adds fails the
+// type check here instead of reaching the screen as a code word.
+const FINISH: Record<MatchFinishReason, (loser: string) => string> = {
+  leaderDamage: (loser) => `${loser} took damage with no Life left.`,
+  emptyDeck: (loser) => `${loser} had no cards left in the deck.`,
+  concession: (loser) => `${loser} conceded.`,
+  effectWin: () => "A card's effect won the game.",
+  judgeDecision: () => "A judge's decision settled the game.",
+  draw: () => 'The game ended in a draw.',
+};
+
+function ordinal(n: number): string {
+  const words = ['first', 'second', 'third', 'fourth', 'fifth'];
+  if (words[n - 1]) return words[n - 1]!;
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
+  return `${n}${suffix}`;
+}
+
+interface BoardProps {
+  snapshot: Snapshot;
+  received: number;
+  onPlay: (command: GameCommand) => void;
+  onRestart: () => void;
+  onNewGame: () => void;
+}
+
+export function Board({ snapshot, received, onPlay, onRestart, onNewGame }: BoardProps) {
+  const { view, seat, moves } = snapshot;
+  const [focused, setFocused] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [openTrash, setOpenTrash] = useState<'mine' | 'theirs' | null>(null);
+  const [held, setHeld] = useState<string | null>(null);
+  const [logOpen, setLogOpen] = useState(false);
+  const [conceding, setConceding] = useState(false);
+  const me = view.players[seat];
+  const them = view.players[otherSeat(seat)];
+  const prompt = view.prompts.find((p) => p.seat === seat) ?? null;
+
+  const bySource = useMemo(() => {
+    const map = new Map<string, Move[]>();
+    for (const m of moves) {
+      const source = moveSource(m);
+      if (!source) continue;
+      map.set(source, [...(map.get(source) ?? []), m]);
+    }
+    return map;
+  }, [moves]);
+  const general = moves.filter((m) => moveSource(m) === null && m.command.type !== 'resolvePrompt');
+  const selectedMoves = selected ? (bySource.get(selected) ?? []) : [];
+  const attacks = new Map<string, Move>();
+  for (const m of selectedMoves) if (m.command.type === 'declareAttack') attacks.set(m.command.targetId, m);
+
+  const play = (command: GameCommand) => {
+    setSelected(null);
+    onPlay(command);
+  };
+  const select = (instanceId: string | null) => setSelected((now) => (now === instanceId ? null : instanceId));
+
+  // How a card on the board responds to a click: a target of the selected
+  // attacker attacks it; a card of the player's with moves is selected.
+  const interact = (card: ProjectedCard | null) => {
+    if (!card?.instanceId) return {};
+    const id = card.instanceId;
+    const attack = attacks.get(id);
+    if (attack) return { state: 'target' as const, onClick: () => play(attack.command) };
+    if (bySource.has(id)) {
+      return { state: selected === id ? ('selected' as const) : ('playable' as const), onClick: () => select(id) };
+    }
+    return {};
+  };
+
+  const finished = view.status === 'finished';
+  const yourTurn = view.activeSeat === seat;
+  // Each player's turns are counted on their own: going second, the
+  // player's first turn is game turn 2.
+  const ownTurn = snapshot.turnsStarted[view.activeSeat];
+  const whose = yourTurn ? 'Your' : "The computer's";
+  const turnLabel = `Turn ${view.turnNumber} · ${whose} ${ordinal(ownTurn)} turn · ${PHASES[view.phase] ?? view.phase}`;
+  // Rule 6-5-6-1: neither player can battle on their own first turn.
+  const firstTurnNote =
+    view.status === 'active' && ownTurn === 1
+      ? yourTurn
+        ? 'No attacks on your first turn'
+        : 'The computer cannot attack on its first turn'
+      : null;
+  const selectedCard = selected ? catalogCard(findCard(me, selected)?.cardId) : undefined;
+
+  const board = (
+    <div className={logOpen ? 'game log-open' : 'game'} data-snapshot={received}>
+      <p className="turn-sideways" role="status">
+        Turn your phone sideways to play.
+      </p>
+      <header className="topbar">
+        <p className="status" data-testid="status">
+          {view.status === 'setup' ? 'Setup' : finished ? `Turn ${view.turnNumber}` : turnLabel} ·{' '}
+          {finished ? 'Game over' : snapshot.computerToMove ? 'The computer is playing' : 'Your move'}
+        </p>
+        <p className="seed">
+          Seed <span className="mono" data-testid="seed">{snapshot.settings.seed}</span>
+        </p>
+        {/* The confirmation takes the other buttons' place, so the top bar fits an iPhone's width. */}
+        {!(conceding && !finished) && (
+          <>
+            <button type="button" onClick={onRestart}>
+              Restart this seed
+            </button>
+            <button type="button" onClick={onNewGame}>
+              New game
+            </button>
+          </>
+        )}
+        <button type="button" className="log-toggle" aria-expanded={logOpen} onClick={() => setLogOpen((open) => !open)}>
+          Log
+        </button>
+        {!finished &&
+          (conceding ? (
+            <span className="concede-confirm" role="group" aria-label="Concede this game?">
+              <span>Concede?</span>
+              <button
+                type="button"
+                className="danger"
+                onClick={() => {
+                  setConceding(false);
+                  play({ type: 'concede', seat });
+                }}
+              >
+                Concede
+              </button>
+              <button type="button" onClick={() => setConceding(false)}>
+                Keep playing
+              </button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => setConceding(true)}>
+              Concede…
+            </button>
+          ))}
+      </header>
+
+      <main className="table">
+        <section className="side theirs" aria-label="The computer's side">
+          <div className="hand hand-theirs" aria-label={`The computer's hand: ${them.handCount} cards`}>
+            {them.hand.map((card, i) => (
+              <Card key={i} cardId={card.cardId} size="small" />
+            ))}
+            <span className="count-badge">{them.handCount} in hand</span>
+          </div>
+          <Field
+            player={them}
+            mine={false}
+            interact={interact}
+            onFocusCard={setFocused}
+            onOpenTrash={() => setOpenTrash(openTrash === 'theirs' ? null : 'theirs')}
+          />
+        </section>
+
+        <section className="middle" aria-label="Actions">
+          {view.battle && view.battle.step !== 'complete' && <Battle snapshot={snapshot} />}
+          {firstTurnNote && (
+            <p className="rule-note" data-testid="first-turn">
+              {firstTurnNote}
+              <span className="rule-why">: neither player may attack on their own first turn.</span>
+            </p>
+          )}
+          {prompt ? (
+            <Prompt prompt={prompt} view={view} moves={moves} seat={seat} onPlay={play} onFocusCard={setFocused} />
+          ) : (
+            <div className="actions">
+              {selected && selectedMoves.length > 0 && (
+                <div className="selected-actions" aria-label="Moves for the selected card">
+                  <span className="selected-name">{selectedCard?.name ?? 'Selected card'}:</span>
+                  {selectedMoves.map((m) => (
+                    <button key={m.id} type="button" data-move={m.command.type} onClick={() => play(m.command)}>
+                      {moveLabel(m, view.players)}
+                    </button>
+                  ))}
+                  <button type="button" className="quiet" onClick={() => setSelected(null)}>
+                    Cancel
+                  </button>
+                </div>
+              )}
+              {general.map((m) => (
+                <button key={m.id} type="button" className="primary" data-move={m.command.type} onClick={() => play(m.command)}>
+                  {m.label}
+                </button>
+              ))}
+              {!selected && moves.length > 0 && bySource.size > 0 && (
+                <span className="hint">Pick a card with a gold edge to see its moves.</span>
+              )}
+              {moves.length === 0 && !finished && <span className="hint">Waiting for the computer…</span>}
+            </div>
+          )}
+          {snapshot.refusal && (
+            <p className="refusal" role="alert">
+              {snapshot.refusal}
+            </p>
+          )}
+        </section>
+
+        <section className="side mine" aria-label="Your side">
+          <Field
+            player={me}
+            mine
+            interact={interact}
+            onFocusCard={setFocused}
+            onOpenTrash={() => setOpenTrash(openTrash === 'mine' ? null : 'mine')}
+          />
+          <div className="hand hand-mine" aria-label="Your hand">
+            {me.hand.map((card) => (
+              <Card key={card.instanceId} cardId={card.cardId} {...interact(card)} onFocusCard={setFocused} />
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <aside className="sidebar" aria-label="Card and game log">
+        <button type="button" className="sidebar-close" onClick={() => setLogOpen(false)}>
+          Close
+        </button>
+        <Zoom cardId={focused} />
+        <GameLog logs={view.logs} onFocusCard={setFocused} />
+      </aside>
+
+      {held && <HeldCard cardId={held} onClose={() => setHeld(null)} />}
+
+      {openTrash && (
+        <Trash
+          player={openTrash === 'mine' ? me : them}
+          title={openTrash === 'mine' ? 'Your trash' : "The computer's trash"}
+          onFocusCard={setFocused}
+          onClose={() => setOpenTrash(null)}
+        />
+      )}
+
+      {finished && (
+        <div className="game-over" role="dialog" aria-modal="false" aria-label="Game over">
+          <h2>{view.winner === seat ? 'You win' : view.winner ? 'The computer wins' : 'Draw'}</h2>
+          {view.finishReason && (
+            <p data-testid="finish-reason">{FINISH[view.finishReason](view.winner === seat ? 'The computer' : 'You')}</p>
+          )}
+          <div className="prompt-options">
+            <button type="button" className="primary" onClick={onRestart}>
+              Restart this seed
+            </button>
+            <button type="button" onClick={onNewGame}>
+              New game
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+  return <HoldCardContext.Provider value={setHeld}>{board}</HoldCardContext.Provider>;
+}
+
+// A card pressed and held, enlarged over the board until a tap anywhere.
+// The finger that opened it is still down when it opens, so only a press that
+// starts on it closes it; otherwise lifting that finger would close it at once.
+function HeldCard({ cardId, onClose }: { cardId: string; onClose: () => void }) {
+  const [armed, setArmed] = useState(false);
+  return (
+    <div
+      className="held-card"
+      role="dialog"
+      aria-label="Enlarged card"
+      onPointerDown={() => setArmed(true)}
+      onClick={() => armed && onClose()}
+    >
+      <Zoom cardId={cardId} />
+      <button type="button" className="held-close" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  );
+}
+
+function findCard(player: ProjectedPlayerState, instanceId: string): ProjectedCard | undefined {
+  return [player.leader, player.stage, ...player.characters, ...player.hand].find((c) => c?.instanceId === instanceId) ?? undefined;
+}
+
+function moveLabel(move: Move, players: Record<string, ProjectedPlayerState>): string {
+  const c = move.command;
+  if (c.type === 'declareAttack') {
+    for (const player of Object.values(players)) {
+      const target = findCard(player, c.targetId);
+      if (target) return `Attack ${target.zone === 'leader' ? 'the Leader' : (target.name ?? 'a card')}`;
+    }
+  }
+  return move.label;
+}
+
+interface FieldProps {
+  player: ProjectedPlayerState;
+  mine: boolean;
+  interact: (card: ProjectedCard | null) => { state?: 'target' | 'selected' | 'playable'; onClick?: () => void };
+  onFocusCard: (cardId: string) => void;
+  onOpenTrash: () => void;
+}
+
+function Field({ player, mine, interact, onFocusCard, onOpenTrash }: FieldProps) {
+  const owner = mine ? 'Your' : "The computer's";
+  const slots: (ProjectedCard | null)[] = Array.from({ length: CHARACTER_SLOTS }, (_, i) => player.characters[i] ?? null);
+  const faceUpLife = player.life.filter((c) => !c.hidden);
+  const topTrash = player.trash[player.trash.length - 1];
+  return (
+    <div className={`field ${mine ? 'field-mine' : 'field-theirs'}`}>
+      <div className="piles">
+        <div className="pile" aria-label={`${owner} Life: ${player.lifeCount}`} data-testid={mine ? 'my-life' : 'their-life'}>
+          <span className="pile-name">Life</span>
+          <span className="pile-count">{player.lifeCount}</span>
+          {faceUpLife.length > 0 && <span className="pile-note">{faceUpLife.length} face up</span>}
+        </div>
+        <div className="pile" aria-label={`${owner} deck: ${player.deckCount} cards`}>
+          <span className="pile-name">Deck</span>
+          <span className="pile-count">{player.deckCount}</span>
+        </div>
+        <button type="button" className="pile" aria-label={`${owner} trash: ${player.trash.length} cards`} onClick={onOpenTrash}>
+          <span className="pile-name">Trash</span>
+          <span className="pile-count">{player.trash.length}</span>
+          {topTrash?.cardId && <span className="pile-note">{catalogCard(topTrash.cardId)?.name}</span>}
+        </button>
+        <div
+          className="pile don"
+          aria-label={`${owner} DON!!: ${player.activeDon} active, ${player.restedDon} rested, ${player.donDeckCount} in the DON!! deck`}
+          data-testid={mine ? 'my-don' : 'their-don'}
+        >
+          <span className="pile-name">DON!!</span>
+          <span className="pile-count">
+            {player.activeDon}
+            <span className="pile-sub"> active</span>
+          </span>
+          <span className="pile-note">
+            {player.restedDon} rested · {player.donDeckCount} in deck
+          </span>
+        </div>
+      </div>
+      <div className="leader-stage">
+        <div className="slot" data-zone="leader">
+          <Card
+            cardId={player.leader.cardId}
+            power={player.leader.power}
+            rested={player.leader.rested}
+            attachedDon={player.leader.attachedDon}
+            {...interact(player.leader)}
+            onFocusCard={onFocusCard}
+          />
+        </div>
+        <div className="slot" data-zone="stage">
+          {player.stage ? (
+            <Card cardId={player.stage.cardId} rested={player.stage.rested} {...interact(player.stage)} onFocusCard={onFocusCard} />
+          ) : (
+            <span className="slot-empty">Stage</span>
+          )}
+        </div>
+      </div>
+      <div className="characters" aria-label={`${owner} Characters`}>
+        {slots.map((card, i) => (
+          <div className="slot" key={i} data-zone="character">
+            {card ? (
+              <Card
+                cardId={card.cardId}
+                power={card.power}
+                rested={card.rested}
+                attachedDon={card.attachedDon}
+                {...interact(card)}
+                onFocusCard={onFocusCard}
+              />
+            ) : (
+              <span className="slot-empty">{i + 1}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Battle({ snapshot }: { snapshot: Snapshot }) {
+  const battle = snapshot.view.battle!;
+  const name = (id: string) => {
+    for (const player of Object.values(snapshot.view.players)) {
+      const card = findCard(player, id);
+      if (card) return card.zone === 'leader' ? `${card.name} (Leader)` : (card.name ?? 'a card');
+    }
+    return 'a card';
+  };
+  return (
+    <p className="battle" data-testid="battle">
+      <strong>{name(battle.attackerId)}</strong> {battle.attackPower ? `(${battle.attackPower})` : ''} attacks{' '}
+      <strong>{name(battle.targetId)}</strong> {battle.defensePower ? `(${battle.defensePower})` : ''}
+      {battle.counterTotal > 0 && <> · Counter +{battle.counterTotal}</>}
+    </p>
+  );
+}
+
+function Trash({
+  player,
+  title,
+  onFocusCard,
+  onClose,
+}: {
+  player: ProjectedPlayerState;
+  title: string;
+  onFocusCard: (cardId: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="trash-view" role="dialog" aria-label={title}>
+      <header>
+        <h2>
+          {title} ({player.trash.length})
+        </h2>
+        <button type="button" onClick={onClose}>
+          Close
+        </button>
+      </header>
+      <div className="trash-cards">
+        {player.trash.length === 0 && <p className="muted">Empty.</p>}
+        {player.trash.map((card, i) => (
+          <Card key={card.instanceId ?? i} cardId={card.cardId} size="small" onFocusCard={onFocusCard} />
+        ))}
+      </div>
+    </div>
+  );
+}

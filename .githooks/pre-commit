@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Stops a commit that would add card text, card images or a copied card list.
+# npm install points Git at this folder (core.hooksPath); see the README.
+exec node --import ./scripts/tcg-resolve.mjs scripts/check-card-content.ts --staged

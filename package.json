@@ -1,0 +1,42 @@
+{
+  "name": "sandpiece",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "vite",
+    "build": "npm run fetch:official -- --if-missing && npm run check:cards && vite build",
+    "preview": "vite preview",
+    "typecheck": "node scripts/typecheck.mjs",
+    "check:cards": "node --import ./scripts/tcg-resolve.mjs scripts/check-card-content.ts",
+    "test": "node --import ./scripts/tcg-resolve.mjs --test \"test/**/*.test.ts\"",
+    "test:cards": "node --import ./scripts/tcg-resolve.mjs scripts/play-every-card.ts",
+    "test:games": "node --import ./scripts/tcg-resolve.mjs scripts/computer-games.ts",
+    "test:bots": "node --import ./scripts/tcg-resolve.mjs scripts/bot-games.ts",
+    "audit:bots": "node --import ./scripts/tcg-resolve.mjs scripts/bot-audit.ts",
+    "test:e2e": "npm run fetch:official -- --if-missing && vite build && playwright test",
+    "fetch:official": "node --import ./scripts/tcg-resolve.mjs scripts/fetch-official.ts",
+    "draft:cards": "node --import ./scripts/tcg-resolve.mjs scripts/draft-cards.ts",
+    "list:effect-gaps": "node --import ./scripts/tcg-resolve.mjs scripts/effect-gaps.ts"
+  },
+  "dependencies": {
+    "immer": "^11.2.15",
+    "mutative": "^2.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

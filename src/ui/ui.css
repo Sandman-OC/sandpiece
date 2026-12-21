@@ -1,0 +1,852 @@
+/* App frame: a header with the sections, then the chosen view. */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  border-bottom: 1px solid #2c3d4b;
+  background: #101a23;
+}
+
+.brand {
+  color: inherit;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+
+.app-header nav {
+  display: flex;
+  gap: 4px;
+}
+
+.app-header nav a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #a9bac6;
+  text-decoration: none;
+}
+
+.app-header nav a[aria-current='page'] {
+  background: #22323f;
+  color: #eef3f6;
+}
+
+.wide main {
+  padding: 16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+}
+
+.home-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: #7cc4f2;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 6px 12px;
+  border: 1px solid #3a4f60;
+  border-radius: 6px;
+  background: #1c2a36;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #243645;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  border-color: #2f7fb5;
+  background: #1f5f8b;
+}
+
+button.danger {
+  border-color: #7a3a3a;
+}
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+input,
+select,
+textarea {
+  padding: 5px 8px;
+  border: 1px solid #3a4f60;
+  border-radius: 6px;
+  background: #0f1820;
+}
+
+.muted {
+  color: #8ea1ae;
+}
+
+.ok {
+  color: #6fd08c;
+}
+
+.bad {
+  color: #f08a7e;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Card browser */
+.filters {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend,
+.filter-grid > label {
+  font-size: 0.8rem;
+  color: #8ea1ae;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.chips legend {
+  float: left;
+  margin-right: 6px;
+}
+
+.chip {
+  padding: 3px 10px;
+  border: 1px solid #3a4f60;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip:focus-within {
+  outline: 2px solid #7cc4f2;
+}
+
+.chip.on {
+  background: #2a4a63;
+  border-color: #7cc4f2;
+}
+
+.chip-red.on { background: #7a2b2b; border-color: #e0605a; }
+.chip-green.on { background: #245c3b; border-color: #4fbf7a; }
+.chip-blue.on { background: #20467a; border-color: #5a9ae6; }
+.chip-purple.on { background: #4d2b6e; border-color: #a575d9; }
+.chip-black.on { background: #2b2f33; border-color: #a0a8ae; }
+.chip-yellow.on { background: #6a5a18; border-color: #e3c94a; }
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px 12px;
+}
+
+.filter-grid > label {
+  display: grid;
+  gap: 2px;
+}
+
+.filter-grid .range {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.filter-grid .range legend {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+
+.filter-grid select,
+.filter-grid input {
+  min-width: 0;
+}
+
+.result-bar {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.result-bar p {
+  margin: 0;
+  color: #a9bac6;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-tile {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.card-open {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+}
+
+.card-image.missing {
+  display: block;
+  box-sizing: border-box;
+  border: 1px dashed #3a4f60;
+}
+
+.card-open .card-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  border-radius: 6px;
+  background: #0f1820;
+  object-fit: cover;
+}
+
+.card-id {
+  font-size: 0.75rem;
+  color: #8ea1ae;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  white-space: nowrap;
+  padding: 0 5px;
+  border: 1px solid #7a5a2a;
+  border-radius: 4px;
+  color: #e3b36a;
+  font-size: 0.7rem;
+}
+
+.regulation {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+  color: #8ea1ae;
+}
+
+.regulation-sets {
+  margin: -6px 0 12px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #8ea1ae;
+}
+
+.set-code {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #7cc4f2;
+  color: #0b1620;
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.set-span,
+.card-number {
+  white-space: nowrap;
+}
+
+.detail-id .set-code {
+  font-size: 0.95rem;
+}
+
+.card-name {
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.card-tile .add {
+  margin: 0 4px;
+  padding: 3px 8px;
+  font-size: 0.85rem;
+}
+
+.more {
+  display: block;
+  margin: 16px auto 0;
+}
+
+.toggle,
+.hint {
+  display: block;
+  margin: 0 0 10px;
+}
+
+/* Card detail */
+.card-detail {
+  width: min(880px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid #3a4f60;
+  border-radius: 10px;
+  background: #14202b;
+  color: inherit;
+}
+
+.card-detail::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.detail-body {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) 1fr;
+  gap: 20px;
+  padding: 20px;
+}
+
+.detail-art > .card-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  border-radius: 8px;
+  background: #0f1820;
+}
+
+.detail-art h3,
+.detail-data h3 {
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+}
+
+.printings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.printings button {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 3px;
+  font-size: 0.7rem;
+}
+
+.printings button[aria-pressed='true'] {
+  border-color: #7cc4f2;
+}
+
+.printings .card-image {
+  width: 54px;
+  height: auto;
+  aspect-ratio: 5 / 7;
+  border-radius: 3px;
+}
+
+.detail-data header p {
+  margin: 0;
+}
+
+.detail-data h2 {
+  margin: 2px 0 12px;
+}
+
+/* The name takes focus when the detail opens; it is not a control. */
+.detail-data h2:focus {
+  outline: none;
+}
+
+.card-data {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.card-data dt {
+  color: #8ea1ae;
+}
+
+.card-data dd {
+  margin: 0;
+}
+
+.effect {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 1.45;
+}
+
+.detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Deck builder: decks, the open deck, then cards to add. */
+.builder {
+  display: grid;
+  grid-template-columns: 220px minmax(300px, 380px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.deck-list h2 {
+  margin: 18px 0 6px;
+  font-size: 0.95rem;
+}
+
+.deck-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-list li button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 4px;
+  border-color: transparent;
+  background: none;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.deck-list li button[aria-current='true'] {
+  border-color: #3a4f60;
+  background: #22323f;
+}
+
+.deck-editor h2 {
+  margin: 0;
+}
+
+.deck-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.deck-name input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.leader-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.panel {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #2c3d4b;
+  border-radius: 8px;
+}
+
+.panel h2,
+.panel h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.panel p {
+  margin: 0;
+}
+
+.panel label {
+  display: grid;
+  gap: 4px;
+}
+
+.panel textarea {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.problems {
+  margin: 0;
+  padding-left: 18px;
+  color: #f08a7e;
+  font-size: 0.9rem;
+}
+
+.legality {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid;
+  border-radius: 8px;
+}
+
+.legality.is-legal {
+  border-color: #2f7a4a;
+  background: #13261b;
+}
+
+.legality.is-illegal {
+  border-color: #7a3a3a;
+  background: #2a1717;
+}
+
+.legality h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.legality .count {
+  margin: 2px 0 6px;
+  color: #a9bac6;
+}
+
+.legality .reasons {
+  margin: 0 0 6px;
+  padding-left: 18px;
+}
+
+.legality summary {
+  color: #a9bac6;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.legality .rules {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.deck-group h3 {
+  margin: 12px 0 4px;
+  font-size: 0.9rem;
+}
+
+.deck-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck-group li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr 1.5em auto;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.deck-group li.broken {
+  background: #3a1d1d;
+}
+
+.steppers {
+  display: flex;
+  gap: 2px;
+}
+
+.steppers button {
+  padding: 0 8px;
+}
+
+@media (max-width: 1100px) {
+  .builder {
+    grid-template-columns: 200px 1fr;
+  }
+
+  .builder > .browser {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .builder,
+  .detail-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The card browser's filters fold away behind a button on a phone held sideways. */
+.filters-toggle {
+  display: none;
+}
+
+/* A phone held sideways: wide but short (src/ui/touch.ts holds the same
+   query). The sections move to a narrow rail on the left so every view keeps
+   the whole height, and the deck builder's three columns each scroll on
+   their own. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app,
+  .app.play-view {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    height: 100dvh;
+  }
+
+  .app > main,
+  .app > .play {
+    height: 100dvh;
+    min-height: 0;
+    overflow: auto;
+    box-sizing: border-box;
+  }
+
+  .app.play-view > .play {
+    overflow: hidden;
+  }
+
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 58px;
+    box-sizing: content-box;
+    padding: max(8px, env(safe-area-inset-top)) 4px max(8px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    border-right: 1px solid #2c3d4b;
+    border-bottom: 0;
+  }
+
+  .brand {
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .app-header nav {
+    flex-direction: column;
+  }
+
+  .app-header nav a {
+    padding: 9px 2px;
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .wide main {
+    padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 10px;
+  }
+
+  .shell {
+    padding: 16px max(16px, env(safe-area-inset-right)) 16px 16px;
+  }
+
+  button {
+    padding: 5px 10px;
+  }
+
+  /* Card browser */
+  .filters {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .filter-bar .search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .filters-toggle {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .filters.folded .chips,
+  .filters.folded .filter-grid {
+    display: none;
+  }
+
+  .filter-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  /* Half a 140px column clips a set code such as PRB-01 behind the arrow. */
+  .filter-grid .released {
+    grid-column: span 2;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+
+  .card-open {
+    padding: 2px;
+  }
+
+  .card-name {
+    font-size: 0.8rem;
+  }
+
+  /* Card detail: the picture beside the data, scrolled together. */
+  .card-detail {
+    width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+    max-height: calc(100dvh - 16px);
+  }
+
+  .detail-body {
+    grid-template-columns: minmax(0, 170px) 1fr;
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .detail-data h2 {
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+  }
+
+  .card-data {
+    gap: 2px 12px;
+    font-size: 0.9rem;
+  }
+
+  .detail-actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: 12px;
+    padding: 8px 0 0;
+    background: #14202b;
+  }
+
+  /* Deck builder */
+  .builder,
+  .builder:has(> .browser) {
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: 10px;
+    height: 100%;
+    align-items: stretch;
+  }
+
+  .builder:has(> .browser) {
+    grid-template-columns: 136px minmax(220px, 250px) minmax(0, 1fr);
+  }
+
+  .builder > * {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .builder > .browser {
+    grid-column: auto;
+  }
+
+  .deck-list h2 {
+    margin: 12px 0 4px;
+    font-size: 0.85rem;
+  }
+
+  .deck-list li button {
+    padding: 5px 6px;
+    font-size: 0.8rem;
+  }
+
+  .deck-list .row button {
+    width: 100%;
+  }
+
+  .deck-name input {
+    font-size: 1rem;
+  }
+
+  .regulation select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .deck-group li {
+    font-size: 0.85rem;
+  }
+
+  .steppers button {
+    padding: 2px 9px;
+  }
+}
