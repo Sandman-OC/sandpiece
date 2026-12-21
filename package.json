@@ -20,6 +20,8 @@
     "audit:bots": "node --import ./scripts/tcg-resolve.mjs scripts/bot-audit.ts",
     "test:e2e": "npm run fetch:official -- --if-missing && vite build && playwright test",
     "fetch:official": "node --import ./scripts/tcg-resolve.mjs scripts/fetch-official.ts",
+    "fetch:field": "node --import ./scripts/tcg-resolve.mjs scripts/fetch-field.ts",
+    "gate:field": "node --import ./scripts/tcg-resolve.mjs scripts/field-gate.ts",
     "draft:cards": "node --import ./scripts/tcg-resolve.mjs scripts/draft-cards.ts",
     "list:effect-gaps": "node --import ./scripts/tcg-resolve.mjs scripts/effect-gaps.ts",
     "check:mods": "node --import ./scripts/tcg-resolve.mjs scripts/check-mods.ts",

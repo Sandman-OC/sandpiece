@@ -7,11 +7,13 @@
 //   npm run arena -- --list                         every bot and deck
 //
 // Games come in pairs with the bots swapping seats and decks; --decks ready
-// deals only TCG Engines' six ready-made decks, mods only the mods' decks.
+// deals only TCG Engines' six ready-made decks, mods only the mods' decks,
+// field every saved tournament list (npm run fetch:field) and gauntlet one
+// list for each of the most played Leaders.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { cpus } from 'node:os';
-import { levelEntrants, modEntrants, playArenaGame, tally, type ArenaGame, type ArenaSetup } from '../src/arena/arena.ts';
-import { arenaDecks } from '../src/arena/decks.ts';
+import { levelEntrants, modEntrants, playArenaGame, tally, type ArenaDeck, type ArenaGame, type ArenaSetup } from '../src/arena/arena.ts';
+import { arenaDecks, fieldDecks, gauntletDecks } from '../src/arena/decks.ts';
 import { loadNodeMods } from '../src/mods/node.ts';
 
 function arg(name: string, fallback: string): string {
@@ -37,7 +39,16 @@ interface Options {
 export async function arenaSetup(options: Options): Promise<ArenaSetup> {
   const set = await loadNodeMods(options.root);
   const all = arenaDecks(set.decks);
-  const decks = options.decks === 'ready' ? all.filter((d) => d.key.startsWith('ready/')) : options.decks === 'mods' ? all.filter((d) => !d.key.startsWith('ready/')) : all;
+  const choices: Record<string, () => ArenaDeck[]> = {
+    all: () => all,
+    ready: () => all.filter((d) => d.key.startsWith('ready/')),
+    mods: () => all.filter((d) => !d.key.startsWith('ready/')),
+    field: () => fieldDecks(),
+    gauntlet: () => gauntletDecks(),
+  };
+  const choice = choices[options.decks];
+  if (!choice) throw new Error(`--decks takes ${Object.keys(choices).join(', ')}.`);
+  const decks = choice();
   return { a: entrantKey(options.a), b: entrantKey(options.b), games: options.games, seed: options.seed, decks, bots: set.bots };
 }
 
@@ -78,7 +89,8 @@ async function main(): Promise<number> {
     console.log('Bots:');
     for (const e of entrants) console.log(`  ${e.key.replace(/^level\//, '').padEnd(28)} ${e.name} (${e.source}): ${e.description}`);
     console.log('Decks:');
-    for (const d of arenaDecks(set.decks)) console.log(`  ${d.key.padEnd(28)} ${d.name}`);
+    for (const d of [...arenaDecks(set.decks), ...gauntletDecks()]) console.log(`  ${d.key.padEnd(28)} ${d.name}`);
+    console.log(`  and ${fieldDecks().length} tournament lists, field/<Leader>/<n> (--decks field).`);
     return 0;
   }
   const options: Options = {

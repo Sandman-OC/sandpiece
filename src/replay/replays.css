@@ -1,0 +1,237 @@
+/* The Replays page and the replay viewer. The viewer is the board (board.css)
+   with a replay bar under the table; its rules sit under .play like the board's. */
+
+.replays .lead {
+  margin-bottom: 12px;
+}
+
+.replays .replay-problem {
+  color: #ff9d94;
+}
+
+.replay-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.replay-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid #2c3d4b;
+  border-radius: 8px;
+  background: #1b2a37;
+}
+
+.replay-open {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.replay-open:hover .replay-leaders {
+  text-decoration: underline;
+}
+
+.replay-leaders {
+  font-weight: 600;
+  color: #7cc4f2;
+}
+
+.replay-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: #a9bac6;
+  font-size: 0.9rem;
+}
+
+.replay-result {
+  color: #eef3f6;
+}
+
+.replay-result.unfinished {
+  color: #e8b64c;
+}
+
+.replay-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.replay-star {
+  min-width: 2.4em;
+}
+
+.replay-star.starred {
+  border-color: #e8b64c;
+  color: #e8b64c;
+}
+
+.play .game.replaying {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.play .game.replaying .table {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.play .game.replaying .sidebar {
+  grid-row: 2 / span 2;
+  grid-column: 2;
+}
+
+.play .replay-back {
+  padding: 6px 12px;
+  border: 1px solid #3a4f60;
+  border-radius: 6px;
+  background: #1c2a36;
+  color: inherit;
+  text-decoration: none;
+}
+
+.play .replay-bar {
+  grid-row: 3;
+  grid-column: 1;
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  background: #101a23;
+}
+
+.play .replay-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.play .replay-step {
+  min-width: 8.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.play .replay-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  color: var(--muted);
+}
+
+.play .replay-stopped {
+  margin: 6px 0 0;
+  color: #ffb3ac;
+  text-align: center;
+}
+
+.play .replay-prompt h2 {
+  margin: 0;
+  font-size: 1em;
+}
+
+/* With all cards shown, the computer's hand stays as tall as when face down,
+   so the board keeps its place beside the bar: each card shows its cost and
+   the start of its name, and pointing at it reads it whole. */
+.play .game.replaying .hand-theirs .card[data-card-id] {
+  --card-w: 64px;
+  --card-h: 39px;
+}
+
+.play .game.replaying .hand-theirs .card[data-card-id] :is(.face-type, .card-power-printed) {
+  display: none;
+}
+
+.play .game.replaying .hand-theirs .card[data-card-id] .card-face {
+  --name-lines: 2;
+}
+
+.play .log li.log-newest {
+  margin-left: -6px;
+  padding-left: 4px;
+  border-left: 2px solid var(--gold);
+  background: rgb(232 182 76 / 12%);
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .play .game.replaying .sidebar {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  /* The bar takes the height the live game gives its strip of moves, so in a
+     replay that strip is one line, as tall at every step, which the battle's
+     step and sentence and the player's question share. */
+  .play .game.replaying .middle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 22px;
+    min-height: 0;
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* With all cards shown, the computer's hand keeps the row's height: each
+     card shows its cost and the start of its name, and holding it reads it. */
+  .play .game.replaying .hand-theirs .card[data-card-id] {
+    --card-w: 44px;
+    --card-h: 22px;
+  }
+
+  .play .game.replaying .hand-theirs .card[data-card-id] .card-face {
+    --name-lines: 1;
+  }
+
+  .play .game.replaying .battle-step {
+    font-size: 1.1em;
+  }
+
+  .play .replay-prompt,
+  .play .replay-prompt h2 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .play .replay-bar {
+    padding: 1px 8px max(1px, env(safe-area-inset-bottom));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+
+  .play .replay-steps {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .play .replay-steps button {
+    padding: 1px 8px;
+    white-space: nowrap;
+  }
+
+  .play .replay-step {
+    min-width: 0;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  .play .replay-switch {
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+
+  .play .replay-back {
+    padding: 3px 10px;
+  }
+}

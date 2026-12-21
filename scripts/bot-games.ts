@@ -5,10 +5,13 @@
 //   npm run test:bots -- --a hard --b medium --games 200     hard against medium
 //   npm run test:bots -- --a pro --b hard --games 100         pro against hard
 //   npm run test:bots -- --mix --games 500 --steps 40         every pairing, legality
+//   npm run test:bots -- --a pro --b hard --decks gauntlet    on the tournament gauntlet
 //
 // Games come in pairs: the same Leaders, decks and seed with the levels
 // swapping seats, so neither level gains from the Leader or seat it was
-// dealt. The searching bots' budgets are counted in simulated engine
+// dealt. Decks are built at random for every Leader in turn, or with
+// --decks gauntlet dealt from the gauntlet's tournament lists
+// (src/arena/decks.ts), every pairing of two of them in turn. The searching bots' budgets are counted in simulated engine
 // commands, never time, so the same arguments play the same games on any
 // computer: each level's default step count, or --steps for both hard and
 // pro.
@@ -22,6 +25,7 @@ import {
   judgePrompts,
   seatsToMove,
   settleJudgePrompts,
+  type DeckList,
   type Match,
   type Seat,
 } from '../src/engine/adapter.ts';
@@ -30,7 +34,8 @@ import { decide } from '../src/bots/decide.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { BOT_LEVELS, DEFAULT_BUDGETS, type BotLevel } from '../src/bots/protocol.ts';
 import { pairing } from './computer-games.ts';
-import { wilson } from '../src/arena/arena.ts';
+import { deckPair, wilson } from '../src/arena/arena.ts';
+import { gauntletDecks } from '../src/arena/decks.ts';
 
 export interface BotGameResult {
   game: number;
@@ -68,18 +73,30 @@ export function gameLevels(game: number, a: BotLevel, b: BotLevel, mix: boolean)
 
 export function playBotGame(
   game: number,
-  options: { seedBase: string; a: BotLevel; b: BotLevel; mix: boolean; steps: Record<BotLevel, number> },
+  options: {
+    seedBase: string;
+    a: BotLevel;
+    b: BotLevel;
+    mix: boolean;
+    steps: Record<BotLevel, number>;
+    decks?: 'random' | 'gauntlet';
+  },
 ): BotGameResult {
   const started = performance.now();
-  const ids = leaders().map((l) => l.id);
   const round = Math.floor(game / 2);
-  const [southLeader, northLeader] = pairing(round, ids);
   const seed = `${options.seedBase}:${round}`;
   const levels = gameLevels(game, options.a, options.b, options.mix);
-  let match: Match = createMatch({
-    seed,
-    players: { south: buildDeck(southLeader, seed), north: buildDeck(northLeader, seed) },
-  });
+  let decks: Record<Seat, DeckList>;
+  if (options.decks === 'gauntlet') {
+    const [south, north] = deckPair(round, gauntletDecks());
+    decks = { south: south.deck, north: north.deck };
+  } else {
+    const [south, north] = pairing(round, leaders().map((l) => l.id));
+    decks = { south: buildDeck(south, seed), north: buildDeck(north, seed) };
+  }
+  const southLeader = decks.south.leader;
+  const northLeader = decks.north.leader;
+  let match: Match = createMatch({ seed, players: decks });
   const illegalMoves: BotGameResult['illegalMoves'] = [];
   const problems: string[] = [];
   let moves = 0;
@@ -183,7 +200,9 @@ async function main(): Promise<number> {
   ) as Record<BotLevel, number>;
   const seedBase = arg('seed', 'sandpiece-bots');
   const out = arg('out', '');
-  const options = { seedBase, a, b, mix, steps };
+  const decks = arg('decks', 'random');
+  if (decks !== 'random' && decks !== 'gauntlet') throw new Error('--decks takes random or gauntlet.');
+  const options = { seedBase, a, b, mix, steps, decks } as const;
   const results: BotGameResult[] = [];
   const started = Date.now();
   // --first continues an earlier run's seeded games where it stopped.
@@ -224,6 +243,7 @@ async function main(): Promise<number> {
   const summary: Record<string, unknown> = {
     games: results.length,
     pairing: mix ? 'mix' : `${a} v ${b}`,
+    decks,
     steps: { hard: steps.hard, pro: steps.pro },
     finished: results.length - unfinished.length,
     illegalMoves: illegal.length,

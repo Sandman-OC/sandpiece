@@ -1,8 +1,8 @@
 // The page's side of a bot: what it sends the bot about a match, and how it
 // checks the bot's answer before the move reaches the engine.
 import { legalMoves, otherSeat, type Match, type Move, type Seat } from '../engine/adapter.ts';
-import { seatView } from '../engine/seat-view.ts';
-import type { EngineCommand } from '@tcg/op-engine';
+import { canSee, seatView } from '../engine/seat-view.ts';
+import type { EngineCommand, MatchState } from '@tcg/op-engine';
 import { publicSignature, type PlanStep } from './plan.ts';
 import { skippedEffect } from './policy.ts';
 import { DEFAULT_BUDGETS, type BotBudget, type BotDecision, type BotLevel, type BotRequest } from './protocol.ts';
@@ -18,16 +18,30 @@ import { DEFAULT_BUDGETS, type BotBudget, type BotDecision, type BotLevel, type 
  *   accepts some activations that change nothing at all, not even marking the
  *   effect used (EB04-016 with nothing to pay), and those are left out too
  *   once the board the seat sees is the same after one as before it;
- * - the plan its last reply left (plan.ts).
+ * - the plan its last reply left (plan.ts);
+ *
+ * and for the whole match, what it saw of the other player's cards: every
+ * card of theirs it could see when it was asked to move (Characters, the
+ * Stage, the trash, so every counter they spent and Event they used), and
+ * every card the game log says they revealed (a search adding a card to
+ * their hand, a [Trigger], a cost paid by revealing). When such a card goes
+ * back to a hand, a deck or face-down Life, the bot still knows what it is,
+ * as a player at the table would. Only public facts are kept: a card
+ * counts only once the seat could see it or the log showed it to both
+ * players.
  */
 export class BotMemory {
   private turn = -1;
+  private matchSeed: MatchState['config']['seed'] | null = null;
+  private readonly seen = new Map<string, string>();
+  private logsRead = 0;
   private readonly skipped = new Set<string>();
   private activated: { key: string; seat: Seat; before: string } | null = null;
   plan: PlanStep[] = [];
 
   movesFor(match: Match, seat: Seat): Move[] {
     this.sync(match);
+    this.observe(match, seat);
     const activated = this.activated;
     this.activated = null;
     if (activated?.seat === seat && publicSignature(match.state, seat) === activated.before) this.skipped.add(activated.key);
@@ -48,6 +62,48 @@ export class BotMemory {
       command.type === 'activateEffect'
         ? { key: `${command.seat}:${command.sourceInstanceId}`, seat: command.seat, before: publicSignature(match.state, command.seat) }
         : null;
+  }
+
+  /**
+   * The other player's cards the seat saw and cannot see now, by instance id.
+   * Instance ids never change as a card moves, and the engine numbers them
+   * before the first shuffle, so they say nothing a player could not track.
+   */
+  revealed(match: Match, seat: Seat): Record<string, string> {
+    this.observe(match, seat);
+    const hidden: Record<string, string> = {};
+    for (const [id, cardId] of this.seen) {
+      const instance = match.state.cards[id];
+      if (instance && !canSee(seat, instance)) hidden[id] = cardId;
+    }
+    return hidden;
+  }
+
+  private observe(match: Match, seat: Seat) {
+    const { state } = match;
+    if (state.config.seed !== this.matchSeed || state.logHistory.length < this.logsRead) {
+      this.matchSeed = state.config.seed;
+      this.seen.clear();
+      this.logsRead = 0;
+    }
+    const other = otherSeat(seat);
+    for (const instance of Object.values(state.cards)) {
+      if (instance.owner === other && instance.zone !== 'leader' && canSee(seat, instance)) {
+        this.seen.set(instance.instanceId, instance.cardId);
+      }
+    }
+    // A card revealed and then hidden between two of the seat's moves, such
+    // as one the other player searched out on their own turn, is seen only
+    // in the log. The engine names a revealed card in a public entry whose
+    // words say "reveals", with the card among its targets.
+    for (const entry of state.logHistory.slice(this.logsRead)) {
+      if (entry.visibility !== 'public' || !/\breveals\b/.test(entry.message)) continue;
+      for (const id of entry.targetIds) {
+        const instance = state.cards[id];
+        if (instance?.owner === other) this.seen.set(id, instance.cardId);
+      }
+    }
+    this.logsRead = state.logHistory.length;
   }
 
   private sync(match: Match) {
@@ -74,6 +130,7 @@ export function botRequest(
     moves: options.memory ? options.memory.movesFor(match, seat) : legalMoves(match, seat),
     ...(options.openDeckLists ? { opponentDeckList: [...match.state.config.players[otherSeat(seat)].mainDeck] } : {}),
     ...(options.memory?.plan.length ? { plan: options.memory.plan } : {}),
+    ...(level === 'pro' && options.memory ? { revealed: options.memory.revealed(match, seat) } : {}),
   };
 }
 

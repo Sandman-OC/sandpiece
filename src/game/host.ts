@@ -12,10 +12,12 @@ import {
   playerView,
   seatsToMove,
   settleJudgePrompts,
+  type DeckList,
   type GameCommand,
   type Match,
   type Seat,
 } from '../engine/adapter.ts';
+import { newRecordId, RECORD_FORMAT, SANDPIECE_VERSION, type GameRecord, type GameResult } from '../replay/record.ts';
 import { computerFor, type ComputerPlayer } from './computer.ts';
 import { deckFor } from './decks.ts';
 import type { BattleOutcome, BoardSnapshot, GameSettings, Snapshot } from './protocol.ts';
@@ -23,26 +25,92 @@ import type { BattleOutcome, BoardSnapshot, GameSettings, Snapshot } from './pro
 export const PLAYER_SEAT: Seat = 'south';
 export const COMPUTER_SEAT: Seat = otherSeat(PLAYER_SEAT);
 
+export interface Decks {
+  player: DeckList;
+  computer: DeckList;
+}
+
+/** Both seats' deck lists for a game's settings, as dealt. */
+export function decksFor(settings: GameSettings): Decks {
+  // The two decks draw from different seeds so a mirror match does not
+  // shuffle both decks the same way.
+  return {
+    player: deckFor(settings.player, `${settings.seed}:player`),
+    computer: deckFor(settings.computer, `${settings.seed}:computer`),
+  };
+}
+
+/** The position a game starts from; the live game and its replay both begin here. */
+export function startMatch(settings: GameSettings, decks: Decks): Match {
+  return settled(
+    createMatch({
+      seed: settings.seed,
+      firstPlayer: settings.order === 'first' ? PLAYER_SEAT : COMPUTER_SEAT,
+      players: {
+        [PLAYER_SEAT]: { ...decks.player, name: 'Player' },
+        [COMPUTER_SEAT]: { ...decks.computer, name: 'Computer' },
+      } as Record<Seat, DeckList>,
+    }),
+  );
+}
+
+/**
+ * Applies one command and settles what the engine leaves to a judge, as the
+ * live game does after every move, so a replay passes the same positions.
+ */
+export function applyAndSettle(match: Match, command: GameCommand): { match: Match; refused: string | null } {
+  const result = applyMove(match, command);
+  if (!result.accepted) return { match, refused: result.reason ?? 'The engine refused that move.' };
+  return { match: settled(result.match), refused: null };
+}
+
+// The engine hands effects it cannot run to a judge; with no judge at the
+// table they are settled at once, as TCG Engines' own bot harness does.
+function settled(match: Match): Match {
+  while (judgePrompts(match).length > 0) {
+    const before = match;
+    match = settleJudgePrompts(match);
+    if (match === before || judgePrompts(match).length === judgePrompts(before).length) break;
+  }
+  return match;
+}
+
+/** How a match ended, from the player's side; null while it goes on. */
+export function resultOf(match: Match): GameResult | null {
+  const { status, winner, finishReason } = match.state;
+  if (status !== 'finished') return null;
+  return { winner: winner === PLAYER_SEAT ? 'player' : winner === COMPUTER_SEAT ? 'computer' : 'draw', reason: finishReason };
+}
+
 export class GameHost {
   readonly settings: GameSettings;
   private match: Match;
   private readonly computer: ComputerPlayer;
   private refusal: string | null = null;
+  /** Every command either seat applied, kept for the game's replay. */
+  readonly record: GameRecord;
 
-  constructor(settings: GameSettings) {
+  constructor(settings: GameSettings, startedAt = new Date()) {
     this.settings = settings;
-    // The two decks draw from different seeds so a mirror match does not
-    // shuffle both decks the same way.
-    this.match = createMatch({
-      seed: settings.seed,
-      firstPlayer: settings.order === 'first' ? PLAYER_SEAT : COMPUTER_SEAT,
-      players: {
-        [PLAYER_SEAT]: { ...deckFor(settings.player, `${settings.seed}:player`), name: 'Player' },
-        [COMPUTER_SEAT]: { ...deckFor(settings.computer, `${settings.seed}:computer`), name: 'Computer' },
-      } as Record<Seat, ReturnType<typeof deckFor>>,
-    });
+    const decks = decksFor(settings);
+    this.match = startMatch(settings, decks);
     this.computer = computerFor(settings.level, settings.seed);
-    this.settle();
+    this.record = {
+      format: RECORD_FORMAT,
+      id: newRecordId(startedAt),
+      version: SANDPIECE_VERSION,
+      startedAt: startedAt.toISOString(),
+      settings,
+      decks,
+      commands: [],
+      turns: this.match.state.turnNumber,
+      result: null,
+    };
+  }
+
+  /** The match as it stands. */
+  get state(): Match['state'] {
+    return this.match.state;
   }
 
   get finished(): boolean {
@@ -60,12 +128,9 @@ export class GameHost {
     const moves = legalMoves(this.match, COMPUTER_SEAT);
     if (moves.length === 0) return false;
     const choice = this.computer.choose(this.match, COMPUTER_SEAT);
-    const result = applyMove(this.match, choice);
-    if (!result.accepted) {
-      throw new Error(`The engine refused the computer's move ${JSON.stringify(choice)}: ${result.reason}`);
-    }
-    this.match = result.match;
-    this.settle();
+    const result = applyAndSettle(this.match, choice);
+    if (result.refused) throw new Error(`The engine refused the computer's move ${JSON.stringify(choice)}: ${result.refused}`);
+    this.advance(result.match, choice);
     return true;
   }
 
@@ -75,14 +140,13 @@ export class GameHost {
       this.refusal = 'That move is not yours to make.';
       return false;
     }
-    const result = applyMove(this.match, command);
-    if (!result.accepted) {
-      this.refusal = result.reason ?? 'The engine refused that move.';
+    const result = applyAndSettle(this.match, command);
+    if (result.refused) {
+      this.refusal = result.refused;
       return false;
     }
     this.refusal = null;
-    this.match = result.match;
-    this.settle();
+    this.advance(result.match, command);
     return true;
   }
 
@@ -90,14 +154,11 @@ export class GameHost {
     return playerSnapshot(this.match, this.settings, this.refusal);
   }
 
-  // The engine hands effects it cannot run to a judge; with no judge at the
-  // table they are settled at once, as TCG Engines' own bot harness does.
-  private settle() {
-    while (judgePrompts(this.match).length > 0) {
-      const before = this.match;
-      this.match = settleJudgePrompts(this.match);
-      if (this.match === before || judgePrompts(this.match).length === judgePrompts(before).length) break;
-    }
+  private advance(match: Match, command: GameCommand) {
+    this.match = match;
+    this.record.commands.push(command);
+    this.record.turns = match.state.turnNumber;
+    this.record.result = resultOf(match);
   }
 }
 
@@ -106,8 +167,11 @@ export function playerSnapshot(match: Match, settings: GameSettings, refusal: st
   return { settings, ...seatSnapshot(match, refusal) };
 }
 
-/** The player's view and moves, for any mode the board plays. */
-export function seatSnapshot(match: Match, refusal: string | null = null): BoardSnapshot {
+/**
+ * The player's view and moves, for any mode the board plays. A replay asks
+ * for no moves: it only shows positions, and listing them costs time.
+ */
+export function seatSnapshot(match: Match, refusal: string | null = null, { withMoves = true } = {}): BoardSnapshot {
   const toMove = seatsToMove(match);
   const computerToMove = toMove.includes(COMPUTER_SEAT);
   const view = playerView(match, PLAYER_SEAT);
@@ -116,7 +180,7 @@ export function seatSnapshot(match: Match, refusal: string | null = null): Board
     view: { ...view, logs: view.logs.map(ownLogLine) },
     // Jo-Ken-Po lets both seats act at once; the computer goes first so the
     // player never answers a position that is about to change.
-    moves: toMove.includes(PLAYER_SEAT) && !computerToMove ? legalMoves(match, PLAYER_SEAT) : [],
+    moves: withMoves && toMove.includes(PLAYER_SEAT) && !computerToMove ? legalMoves(match, PLAYER_SEAT) : [],
     computerToMove,
     turnsStarted: {
       [PLAYER_SEAT]: match.state.players[PLAYER_SEAT].turnsStarted ?? 0,

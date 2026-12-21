@@ -1,0 +1,168 @@
+{
+ "source": "Limitless (play.limitlesstcg.com) public API",
+ "fetched": "2026-12-21",
+ "days": 120,
+ "events": 136,
+ "leaders": [
+  {
+   "leader": "OP17-039",
+   "players": 564
+  },
+  {
+   "leader": "OP14-020",
+   "players": 259
+  },
+  {
+   "leader": "OP13-004",
+   "players": 246
+  },
+  {
+   "leader": "OP09-042",
+   "players": 187
+  },
+  {
+   "leader": "OP17-058",
+   "players": 184
+  },
+  {
+   "leader": "ST30-001",
+   "players": 182
+  },
+  {
+   "leader": "OP09-062",
+   "players": 175
+  },
+  {
+   "leader": "OP17-079",
+   "players": 172
+  },
+  {
+   "leader": "OP15-058",
+   "players": 167
+  },
+  {
+   "leader": "OP13-001",
+   "players": 156
+  },
+  {
+   "leader": "OP18-060",
+   "players": 134
+  },
+  {
+   "leader": "OP18-021",
+   "players": 110
+  },
+  {
+   "leader": "EB05-010",
+   "players": 108
+  },
+  {
+   "leader": "ST10-002",
+   "players": 105
+  },
+  {
+   "leader": "OP12-061",
+   "players": 89
+  },
+  {
+   "leader": "OP05-098",
+   "players": 80
+  },
+  {
+   "leader": "OP14-041",
+   "players": 78
+  },
+  {
+   "leader": "OP16-001",
+   "players": 64
+  },
+  {
+   "leader": "OP14-001",
+   "players": 62
+  },
+  {
+   "leader": "OP18-079",
+   "players": 62
+  },
+  {
+   "leader": "OP08-058",
+   "players": 50
+  },
+  {
+   "leader": "OP17-020",
+   "players": 44
+  },
+  {
+   "leader": "OP16-080",
+   "players": 35
+  },
+  {
+   "leader": "OP16-079",
+   "players": 29
+  },
+  {
+   "leader": "OP17-001",
+   "players": 29
+  },
+  {
+   "leader": "OP18-022",
+   "players": 29
+  },
+  {
+   "leader": "OP16-022",
+   "players": 27
+  },
+  {
+   "leader": "OP13-079",
+   "players": 26
+  },
+  {
+   "leader": "OP11-040",
+   "players": 25
+  },
+  {
+   "leader": "OP10-003",
+   "players": 24
+  },
+  {
+   "leader": "OP09-081",
+   "players": 23
+  },
+  {
+   "leader": "OP12-081",
+   "players": 23
+  },
+  {
+   "leader": "OP14-080",
+   "players": 22
+  },
+  {
+   "leader": "OP18-041",
+   "players": 19
+  },
+  {
+   "leader": "OP11-022",
+   "players": 18
+  },
+  {
+   "leader": "OP17-099",
+   "players": 18
+  },
+  {
+   "leader": "ST38-001",
+   "players": 18
+  },
+  {
+   "leader": "OP08-098",
+   "players": 16
+  },
+  {
+   "leader": "OP11-041",
+   "players": 14
+  },
+  {
+   "leader": "OP18-001",
+   "players": 13
+  }
+ ]
+}

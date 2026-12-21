@@ -1,4 +1,5 @@
-import { cpSync, createReadStream, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, createReadStream, existsSync, readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { isPatchedEngineFile, patchEngineSource } from './scripts/engine-patches.mjs';
@@ -41,7 +42,19 @@ function cardImages(): Plugin {
   };
 }
 
+// The version a game's replay record names (src/replay/record.ts): the
+// package version and the commit the site was built from.
+function sandpieceVersion(): string {
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+  try {
+    return `${version} (${execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim()})`;
+  } catch {
+    return version;
+  }
+}
+
 export default defineConfig({
+  define: { __SANDPIECE_VERSION__: JSON.stringify(sandpieceVersion()) },
   plugins: [enginePatches(), react(), cardImages()],
   // The engine runs in the board's Web Worker, and a build bundles workers
   // with these plugins only, not the ones above. The bots' Web Worker is

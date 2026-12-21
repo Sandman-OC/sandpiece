@@ -156,7 +156,7 @@ function playerFor(key: string, setup: ArenaSetup): Player {
 }
 
 /** The decks of game pair `round`: two different decks from the list, walking every pairing. */
-function deckPair(round: number, decks: readonly ArenaDeck[]): [ArenaDeck, ArenaDeck] {
+export function deckPair(round: number, decks: readonly ArenaDeck[]): [ArenaDeck, ArenaDeck] {
   const n = decks.length;
   if (n === 0) throw new Error('The arena needs at least one deck.');
   if (n === 1) return [decks[0]!, decks[0]!];

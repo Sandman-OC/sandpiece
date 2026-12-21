@@ -45,6 +45,13 @@ export interface BotRequest {
    * open deck lists, as some events play. Otherwise the bot guesses it.
    */
   opponentDeckList?: string[];
+  /**
+   * The other player's cards the seat saw earlier and can no longer see, by
+   * instance id, as the page's memory of the match keeps them (host.ts):
+   * cards revealed by a search, a [Trigger] or a cost, and cards that left
+   * the board or the trash for a hand, deck or Life. Only pro reads it.
+   */
+  revealed?: Record<string, string>;
   /** The plan the bot's last reply this turn left, which only hard and pro make. */
   plan?: PlanStep[];
 }

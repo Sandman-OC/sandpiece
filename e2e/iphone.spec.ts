@@ -226,7 +226,7 @@ for (const screen of [
     const menu = page.getByRole('navigation', { name: 'Sections' });
     const items = [
       page.getByRole('link', { name: 'Sandpiece' }),
-      ...['Play', 'Puzzles', 'Arena', 'Cards', 'Decks'].map((name) => menu.getByRole('link', { name })),
+      ...['Play', 'Puzzles', 'Arena', 'Replays', 'Cards', 'Decks'].map((name) => menu.getByRole('link', { name, exact: true })),
     ];
     for (const item of items) {
       await expectOnScreen(page, item);

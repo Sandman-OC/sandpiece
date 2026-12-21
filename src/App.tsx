@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Play } from './board/Play.tsx';
 import { Puzzles } from './puzzles/Puzzles.tsx';
 import { Arena } from './arena/Arena.tsx';
+import { Replays } from './replay/Replays.tsx';
 import { catalog, cards, countByType } from './catalog/index.ts';
 import type { CatalogCard } from './catalog/catalog.ts';
 import { CardBrowser } from './ui/CardBrowser.tsx';
@@ -17,13 +18,19 @@ const TYPE_LABELS: [string, string][] = [
   ['stage', 'Stages'],
 ];
 
-type View = 'play' | 'puzzles' | 'arena' | 'cards' | 'decks' | 'install';
-const VIEWS: View[] = ['play', 'puzzles', 'arena', 'cards', 'decks', 'install'];
+type View = 'play' | 'puzzles' | 'arena' | 'replays' | 'cards' | 'decks' | 'install';
+const VIEWS: View[] = ['play', 'puzzles', 'arena', 'replays', 'cards', 'decks', 'install'];
 
-// The view lives in the address's hash, so a reload or the back button keeps it.
+// The view lives in the address's hash, so a reload or the back button keeps
+// it; #replays/<id> is one replay open in the viewer.
 function viewFromHash(): View | null {
-  const hash = window.location.hash.slice(1);
+  const hash = window.location.hash.slice(1).split('/')[0];
   return VIEWS.find((v) => v === hash) ?? null;
+}
+
+function replayFromHash(): string | null {
+  const [view, id] = window.location.hash.slice(1).split('/');
+  return view === 'replays' && id ? decodeURIComponent(id) : null;
 }
 
 // The DON!! card is not a card a player looks up or puts in a deck. Cards
@@ -36,17 +43,27 @@ const browsable = catalog
 export function App() {
   const counts = countByType(cards);
   const [view, setView] = useState<View | null>(viewFromHash);
+  const [replay, setReplay] = useState<string | null>(replayFromHash);
   const [open, setOpen] = useState<CatalogCard | null>(null);
 
   useEffect(() => {
-    const onHash = () => setView(viewFromHash());
+    const onHash = () => {
+      setView(viewFromHash());
+      setReplay(replayFromHash());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
   return (
     <div
-      className={view === 'play' || view === 'puzzles' ? 'app play-view' : view && view !== 'install' ? 'app wide' : 'app'}
+      className={
+        view === 'play' || view === 'puzzles' || (view === 'replays' && replay)
+          ? 'app play-view'
+          : view && view !== 'install' && view !== 'replays'
+            ? 'app wide'
+            : 'app'
+      }
     >
       <header className="app-header">
         <a href="#" className="brand">
@@ -62,6 +79,9 @@ export function App() {
           <a href="#arena" aria-current={view === 'arena' ? 'page' : undefined}>
             Arena
           </a>
+          <a href="#replays" aria-current={view === 'replays' ? 'page' : undefined}>
+            Replays
+          </a>
           <a href="#cards" aria-current={view === 'cards' ? 'page' : undefined}>
             Cards
           </a>
@@ -73,6 +93,7 @@ export function App() {
       {view === 'play' && <Play />}
       {view === 'puzzles' && <Puzzles />}
       {view === 'arena' && <Arena />}
+      {view === 'replays' && <Replays id={replay} />}
       {view === 'cards' && (
         <main>
           <CardBrowser cards={browsable} onOpen={setOpen} />

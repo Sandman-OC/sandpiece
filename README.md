@@ -45,6 +45,8 @@ The board:
   deck, one of your saved decks or a deck built for any Leader), the computer's deck and level,
   whether you go first or second, and a seed; restart the same seed to replay the same deal. See
   [The board](#the-board).
+- **Replays** (`#replays`): every game against the computer is kept in the browser, and its replay
+  steps through it on the board, move by move or turn by turn. See [Replays](#replays).
 
 The cards released after the engine pin:
 
@@ -65,6 +67,8 @@ Computer opponents:
 
 - Four levels, easy, medium, hard and pro, that see only what their seat could see and run in
   a Web Worker. The board plays all four. See [Computer opponents](#computer-opponents).
+- Pro guesses your hidden cards from a snapshot of recent tournament deck lists for your
+  Leader. See [The field](#the-field).
 
 Online:
 
@@ -150,7 +154,9 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `npm run list:effect-gaps` | Lists cards whose printed text the engine does not run, newer cards included when the official list is fetched. |
 | `npm run check:mods` | Loads every mod in `mods/` and prints any error with the file it is in. |
 | `npm run solve:puzzles` | Proves each puzzle has a winning line and counts the lines. `-- --puzzles <mod id>/<puzzle id>` solves one. |
-| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. |
+| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. `--decks field` deals from every saved tournament list, `--decks gauntlet` from the gauntlet. |
+| `npm run fetch:field` | Reads the last 120 days of One Piece tournaments from Limitless's public API (about ten minutes, at its limit of 50 requests in 5 minutes) and saves the published deck lists as the field in `src/field/`. `-- --days <n>` reads another span. See [The field](#the-field). |
+| `npm run gate:field` | Plays 100 seeded games between held-out tournament lists and counts how often Pro's guesses at the other hand held the card played next, with the field and with the Leader-colour guess. |
 | `npm run practice` | Runs the checks of the practice ladder against your work in `mods/practice/`. `-- 3` runs one rung. |
 | `npm run test:practice` | Runs every rung of the practice ladder against the worked answers (about 4 minutes). |
 
@@ -161,8 +167,9 @@ release and after moving the engine pin.
 
 `test:bots` takes `--a <level> --b <level> --games <n>` (default hard, medium, 200), `--mix` for
 500 games across every pair of levels, `--steps <n>` to give every searching level a smaller
-budget, `--seed`, `--workers`, `--first <n>` to continue a stopped run, and `--out <file>`, which
-also keeps each game in `<file>.games.jsonl` as it finishes. A hard game takes several minutes and
+budget, `--seed`, `--workers`, `--first <n>` to continue a stopped run, `--decks gauntlet` to
+deal from the gauntlet's tournament lists instead of a random deck for every Leader, and
+`--out <file>`, which also keeps each game in `<file>.games.jsonl` as it finishes. A hard game takes several minutes and
 a pro game about twenty, so give it fewer workers when other work shares the computer.
 
 ## The board
@@ -203,6 +210,7 @@ over the board; the game log is below the card.
 - **Counters:** a Character counter goes to the attacked card unless you pick your Leader or
   another of your Characters for it.
 - **Concede…** in the top bar asks once more, then ends the game as a loss.
+- **Watch replay** on the game-over dialog opens the game's replay; see [Replays](#replays).
 
 How it is built:
 
@@ -220,6 +228,33 @@ How it is built:
 - `?pace=0` in the address (`/?pace=0#play`) plays the computer's moves at once instead of half a
   second apart; the Playwright journey uses it.
 
+## Replays
+
+Sandpiece keeps every game against the computer in the browser's local storage, one entry per
+game under `sandpiece:replay:<id>`, about 8 KB a game. The game worker keeps a record of it
+(`src/replay/record.ts`): a format number, the Sandpiece version that played it, the settings (seed,
+both deck lists as dealt, level, who goes first) and every command both seats applied, in order.
+The page saves it after every move, so a game whose tab closed is kept too, marked unfinished; the
+result is added when the game ends. The computer's moves are kept rather than asked for again,
+because Hard and Pro search against a clock and would not choose the same move twice.
+
+**Replays** (`#replays`, in the top menu) lists the games newest first: the date, both Leaders, the
+level, the result (or Unfinished) and the number of turns. It keeps the newest 50; star a game to
+keep it past them. Each game can be downloaded as a `.json` file and deleted, and **Open a replay
+file** opens a downloaded file, on any device.
+
+The viewer (`#replays/<id>`) makes the match again from the record's settings and applies its
+commands one by one in a Web Worker (`src/replay/rebuild.ts`), keeping your view after each. It
+draws each step on the board with no moves to make; pointing at a card, holding it and opening a
+trash still work. The replay bar under the board has **Start**, **Turn back**, **Move back**,
+**Move on**, **Turn on**, **End** and "Step N of M". The game log shows the lines up to the step,
+the newest marked, and the top line names the turn. The computer's side shows what you saw then;
+**Show all cards** turns its hand face up and opens its Life to read.
+
+If this version of Sandpiece refuses a recorded command (the engine or a card's effect changed
+since the game was played), the replay stops at the step before it and says it came from an older
+version. A record of a newer format than this version reads is refused with a sentence saying so.
+
 ## On an iPhone
 
 Sandpiece is laid out for an iPhone held sideways: any window wider than it is tall and at most
@@ -234,6 +269,9 @@ repeat the same media query).
   a tap anywhere closes it, and holding a card never plays or picks it. A prompt opens over the
   computer's side, so your own side stays in view. **Log** opens the card zoom and the game log
   over the right of the board. Held upright, the board asks you to turn the phone sideways.
+- **Replays:** the replay bar sits under the board on one line, and the middle strip keeps to one
+  line, so every card stays clear of the bar. With all cards shown, the computer's hand shows each
+  card's cost and the start of its name; hold a card to read it whole.
 - **Cards:** the filters fold behind a **Filters** button beside the search box, which counts the
   filters in use. A card's detail shows its picture beside its data.
 - **Decks:** your decks, the open deck and the cards to add sit side by side, each scrolling on its
@@ -547,6 +585,13 @@ Between its moves in one turn a bot keeps two things, both from its own earlier 
 answers: the effects it skipped (below) and, for hard and pro, the plan for the rest of its
 turn.
 
+For the whole match the page also remembers what the seat saw of the other player's cards:
+every card of theirs it could see when asked to move (their Characters, Stage and trash, so
+every counter they spent and Event they used), and every card the game log shows they revealed,
+such as a card a search added to their hand. When such a card goes back to a hand, a deck or
+face-down Life, pro is still told what it is, as a player at the table would remember it. Only
+cards both players saw are kept.
+
 The engine's own `playerView` leaves out data the engine needs to play a move, so bots get the
 masked match instead.
 
@@ -563,16 +608,21 @@ as it was, the bot is not offered it again that turn.
 | Easy | TCG Engines' aggressive style, with one move in four picked at random. |
 | Medium | TCG Engines' balanced style. |
 | Hard | Guesses the other player's hidden cards 4 ways, tries up to 8 moves with 6 ways to play out the rest of its turn, and scores the board at the end of the turn. |
-| Pro | Guesses 12 ways, tries up to 16 moves, and plays on through the other player's next turn before scoring. |
+| Pro | Guesses 12 ways from the tournament lists for the other player's Leader, tries up to 16 moves, and plays on through the other player's next turn before scoring. |
 
 How hard and pro guess and choose:
 
 - **Their own cards:** a bot knows its own deck list, so its own hidden cards are exactly that
   list less every card it has seen.
-- **The other player's cards:** each guess deals the other player's hidden cards from cards
-  their Leader can use, with extra copies of cards already seen, at most 4 of any card. When the
-  other deck list is open, as at a tournament with open lists, `createBot(level, { seed,
-  openDeckLists: true })` deals from that list less what has been seen.
+- **The other player's cards:** hard's guesses deal the other player's hidden cards from cards
+  their Leader can use, with extra copies of cards already seen, at most 4 of any card. Pro's
+  guesses each pick one of the field's lists for their Leader (see [The field](#the-field)),
+  weighted by how well it explains every card of theirs pro has seen, revealed cards included,
+  and deal from that list less those cards; for a Leader the field has no list for, pro guesses
+  as hard does. When the other deck list is open, as at a tournament with open lists,
+  `createBot(level, { seed, openDeckLists: true })` deals from that list less what has been
+  seen. The board does not offer open lists: what pro knows of your deck is what anyone could
+  read of the tournament field.
 - **Choosing:** a bot plays each move it tries, then plays on in every guess, and takes the move
   with the best average score. A move that wins in every guess is taken at once.
 - **Plan:** the engine takes 25 to 100 milliseconds to play one simulated move, so a bot searches
@@ -582,6 +632,38 @@ How hard and pro guess and choose:
 - **Time:** each search stops at its budget (`DEFAULT_BUDGETS` in `src/bots/protocol.ts`: 400
   simulated moves or 10 seconds for hard, 1,500 or 30 seconds for pro), keeping the best move
   from the guesses it finished.
+
+### The field
+
+`src/field/` holds a snapshot of the deck lists players published at recent One Piece
+tournaments, read from [Limitless](https://play.limitlesstcg.com)'s public API by `npm run
+fetch:field`. Each list keeps only its Leader, its card numbers and counts, its event's name,
+date and size, and its placing: no card names, text or pictures, and no player names. Each list
+is its own file, as a deck is, so no file names 100 cards; `src/field/meta.json` counts the
+players of the 40 most played Leaders, lists published or not. The app never calls Limitless
+itself; refresh the snapshot with the command and commit it.
+
+The snapshot of December 2026 covers 120 days: 136 events of 8 or more players in Standard,
+473 lists for 58 Leaders (40 of the 136 events published their lists). 91 more lists
+were left out because the deck builder refuses them: a card the catalog lacks, a banned card or
+a set Standard no longer allows.
+
+Every list is an arena deck (`--decks field`, keyed `field/<Leader>/<n>`). The **gauntlet**
+(`--decks gauntlet`) is one list for each of the 8 most played Leaders with a saved list: its
+best placing by share of its event, so 2nd of 100 ranks above 1st of 8.
+
+How much the field helps, measured by `npm run gate:field`: every fifth event with lists is held
+out, and 100 seeded medium games between held-out lists count, at each card played from a hand,
+how many of pro's 12 guesses at that hand held a copy of it.
+
+| Guess | Guesses holding the card played next | Rate (95% interval) |
+| --- | --- | --- |
+| Leader colours (hard's, and pro's before the field) | 1,115 of 15,216 | 7.3% (6.9% to 7.8%) |
+| Tournament field (pro's) | 6,134 of 15,216 | 40.3% (39.5% to 41.1%) |
+
+From 1,268 cards played in 95 games of the 100. Games 16, 29, 61, 62 and 96 did not finish in 20
+minutes, as game 96 had not in an earlier run, and count no plays; one more stopped early at a
+position where the engine offered no move.
 
 ### Choices no level makes
 

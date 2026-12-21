@@ -4,6 +4,7 @@
 import type { PlayerView } from '@tcg/op-engine';
 import type { GameCommand, Move, Seat } from '../engine/adapter.ts';
 import type { BotLevel } from '../bots/protocol.ts';
+import type { GameRecord } from '../replay/record.ts';
 
 /**
  * A deck to play: one of TCG Engines' ready-made decks, a deck built from the
@@ -57,4 +58,8 @@ export type ToWorker =
   | { type: 'start'; settings: GameSettings; pace: number }
   | { type: 'play'; command: GameCommand };
 
-export type FromWorker = { type: 'snapshot'; snapshot: Snapshot } | { type: 'error'; message: string };
+export type FromWorker =
+  | { type: 'snapshot'; snapshot: Snapshot }
+  /** The game's record so far, sent with every snapshot so the page can save it. */
+  | { type: 'record'; record: GameRecord }
+  | { type: 'error'; message: string };

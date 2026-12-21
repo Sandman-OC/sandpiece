@@ -128,10 +128,12 @@ test('matches differing only in the opponent hidden cards give the same view and
   assert.deepEqual(seatView(b, 'south'), seatView(a, 'south'));
   assert.ok(legalMoves(a, 'south').length > 1);
   for (const level of BOT_LEVELS) {
-    // The plan a reply leaves for the bot's next moves must not differ either.
+    // The plan a reply leaves for the bot's next moves must not differ
+    // either, nor what the seat's memory of the match sends pro.
     const choose = (m: Match) => {
-      const { decision, plan } = decide(botRequest(m, 'south', level, 'same-seed', { budget: BUDGET }));
-      return { decision, plan };
+      const request = botRequest(m, 'south', level, 'same-seed', { budget: BUDGET, memory: new BotMemory() });
+      const { decision, plan } = decide(request);
+      return { decision, plan, revealed: request.revealed };
     };
     assert.deepEqual(choose(b), choose(a), `${level} chose differently`);
   }

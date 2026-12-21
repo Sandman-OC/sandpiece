@@ -48,6 +48,13 @@ export interface BoardChrome {
   controls: ReactNode;
   /** A dialog over the board, in place of the game-over dialog. */
   dialog: { label: string; content: ReactNode } | null;
+  /**
+   * Set for a replay: the board only shows a position. It offers no moves,
+   * shows the player's question without its answers, opens the other side's
+   * Life when its cards are face up, and marks the log lines that are new
+   * since the step before, the snapshot given here.
+   */
+  replay?: { before: BoardSnapshot | null; bar: ReactNode };
 }
 
 interface BoardProps {
@@ -56,14 +63,17 @@ interface BoardProps {
   onPlay: (command: GameCommand) => void;
   onRestart?: () => void;
   onNewGame?: () => void;
+  /** Shown on the game-over dialog when the game's replay is saved. */
+  onWatchReplay?: () => void;
   chrome?: BoardChrome;
 }
 
-export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome }: BoardProps) {
+export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatchReplay, chrome }: BoardProps) {
   const { view, seat, moves } = snapshot;
   const [focused, setFocused] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [openTrash, setOpenTrash] = useState<'mine' | 'theirs' | null>(null);
+  const [openTrash, setOpenTrash] = useState<'mine' | 'theirs' | 'their-life' | null>(null);
+  const replay = chrome?.replay;
   const [held, setHeld] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(false);
   const [conceding, setConceding] = useState(false);
@@ -78,6 +88,18 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
       boardLog(view.logs, snapshot.battles, names, counterFromTrash(view.players, catalogCard)),
     [view.logs, view.players, snapshot.battles, opponent],
   );
+  // A line is new when the step before had no line with its id and words: a
+  // turn's folded start line keeps its id as its draw and DON!! arrive.
+  const before = replay?.before;
+  const newLines = useMemo(() => {
+    if (!before) return undefined;
+    const old = new Set(
+      boardLog(before.view.logs, before.battles, names, counterFromTrash(before.view.players, catalogCard)).map(
+        (line) => `${line.id}\n${line.text}`,
+      ),
+    );
+    return new Set(logLines.filter((line) => !old.has(`${line.id}\n${line.text}`)).map((line) => line.id));
+  }, [before, logLines]);
 
   const bySource = useMemo(() => {
     const map = new Map<string, Move[]>();
@@ -135,14 +157,14 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
   );
 
   const board = (
-    <div className={logOpen ? 'game log-open' : 'game'} data-snapshot={received}>
+    <div className={['game', logOpen && 'log-open', replay && 'replaying'].filter(Boolean).join(' ')} data-snapshot={received}>
       <p className="turn-sideways" role="status">
         Turn your phone sideways to play.
       </p>
       <header className="topbar">
         <p className="status" data-testid="status">
           {view.status === 'setup' ? 'Setup' : finished ? `Turn ${view.turnNumber}` : turnLabel} ·{' '}
-          {finished ? 'Game over' : snapshot.computerToMove ? `${opponent} is playing` : 'Your move'}
+          {finished ? 'Game over' : replay ? 'Replay' : snapshot.computerToMove ? `${opponent} is playing` : 'Your move'}
         </p>
         {chrome ? (
           <>
@@ -211,6 +233,9 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
             interact={interact}
             onFocusCard={setFocused}
             onOpenTrash={() => setOpenTrash(openTrash === 'theirs' ? null : 'theirs')}
+            {...(replay && them.life.some((card) => card.cardId)
+              ? { onOpenLife: () => setOpenTrash(openTrash === 'their-life' ? null : 'their-life') }
+              : {})}
           />
         </section>
 
@@ -222,7 +247,14 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
               <span className="rule-why">: neither player may attack on their own first turn.</span>
             </p>
           )}
-          {prompt ? (
+          {replay ? (
+            prompt && (
+              // Not a .prompt: on a phone that opens over the board, which a replay keeps in sight.
+              <section className="replay-prompt" aria-label="Your decision then">
+                <h2>{say(prompt.label)}</h2>
+              </section>
+            )
+          ) : prompt ? (
             <Prompt prompt={prompt} view={view} moves={moves} seat={seat} say={say} onPlay={play} onFocusCard={setFocused} />
           ) : (
             <div className="actions">
@@ -274,20 +306,22 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
         </section>
       </main>
 
+      {replay?.bar}
+
       <aside className="sidebar" aria-label="Card and game log">
         <button type="button" className="sidebar-close" onClick={() => setLogOpen(false)}>
           Close
         </button>
         <Zoom cardId={focused} />
-        <GameLog lines={logLines} onFocusCard={setFocused} />
+        <GameLog lines={logLines} onFocusCard={setFocused} {...(newLines ? { newLines } : {})} />
       </aside>
 
       {held && <HeldCard cardId={held} onClose={() => setHeld(null)} />}
 
       {openTrash && (
         <Trash
-          player={openTrash === 'mine' ? me : them}
-          title={openTrash === 'mine' ? 'Your trash' : `${opponent}'s trash`}
+          cards={openTrash === 'mine' ? me.trash : openTrash === 'theirs' ? them.trash : them.life}
+          title={openTrash === 'mine' ? 'Your trash' : openTrash === 'theirs' ? `${opponent}'s trash` : `${opponent}'s Life`}
           onFocusCard={setFocused}
           onClose={() => setOpenTrash(null)}
         />
@@ -310,6 +344,11 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
                 <button type="button" onClick={onNewGame}>
                   New game
                 </button>
+                {onWatchReplay && (
+                  <button type="button" onClick={onWatchReplay}>
+                    Watch replay
+                  </button>
+                )}
               </div>
             </>
           )}
@@ -363,9 +402,11 @@ interface FieldProps {
   interact: (card: ProjectedCard | null) => { state?: 'target' | 'selected' | 'playable'; onClick?: () => void };
   onFocusCard: (cardId: string) => void;
   onOpenTrash: () => void;
+  /** Set when the Life cards are face up to read, as in a replay showing all cards. */
+  onOpenLife?: () => void;
 }
 
-function Field({ player, mine, opponent, interact, onFocusCard, onOpenTrash }: FieldProps) {
+function Field({ player, mine, opponent, interact, onFocusCard, onOpenTrash, onOpenLife }: FieldProps) {
   const owner = mine ? 'Your' : `${opponent}'s`;
   const slots: (ProjectedCard | null)[] = Array.from({ length: CHARACTER_SLOTS }, (_, i) => player.characters[i] ?? null);
   const faceUpLife = player.life.filter((c) => !c.hidden);
@@ -373,11 +414,19 @@ function Field({ player, mine, opponent, interact, onFocusCard, onOpenTrash }: F
   return (
     <div className={`field ${mine ? 'field-mine' : 'field-theirs'}`}>
       <div className="piles">
-        <div className="pile" aria-label={`${owner} Life: ${player.lifeCount}`} data-testid={mine ? 'my-life' : 'their-life'}>
-          <span className="pile-name">Life</span>
-          <span className="pile-count">{player.lifeCount}</span>
-          {faceUpLife.length > 0 && <span className="pile-note">{faceUpLife.length} face up</span>}
-        </div>
+        {onOpenLife ? (
+          <button type="button" className="pile" aria-label={`${owner} Life: ${player.lifeCount}, shown`} data-testid="their-life" onClick={onOpenLife}>
+            <span className="pile-name">Life</span>
+            <span className="pile-count">{player.lifeCount}</span>
+            <span className="pile-note">Shown</span>
+          </button>
+        ) : (
+          <div className="pile" aria-label={`${owner} Life: ${player.lifeCount}`} data-testid={mine ? 'my-life' : 'their-life'}>
+            <span className="pile-name">Life</span>
+            <span className="pile-count">{player.lifeCount}</span>
+            {faceUpLife.length > 0 && <span className="pile-note">{faceUpLife.length} face up</span>}
+          </div>
+        )}
         <div className="pile" aria-label={`${owner} deck: ${player.deckCount} cards`}>
           <span className="pile-name">Deck</span>
           <span className="pile-count">{player.deckCount}</span>
@@ -612,12 +661,12 @@ function BattleArrow({ snapshot }: { snapshot: BoardSnapshot }) {
 }
 
 function Trash({
-  player,
+  cards,
   title,
   onFocusCard,
   onClose,
 }: {
-  player: ProjectedPlayerState;
+  cards: ProjectedCard[];
   title: string;
   onFocusCard: (cardId: string) => void;
   onClose: () => void;
@@ -626,15 +675,15 @@ function Trash({
     <div className="trash-view" role="dialog" aria-label={title}>
       <header>
         <h2>
-          {title} ({player.trash.length})
+          {title} ({cards.length})
         </h2>
         <button type="button" onClick={onClose}>
           Close
         </button>
       </header>
       <div className="trash-cards">
-        {player.trash.length === 0 && <p className="muted">Empty.</p>}
-        {player.trash.map((card, i) => (
+        {cards.length === 0 && <p className="muted">Empty.</p>}
+        {cards.map((card, i) => (
           <Card key={card.instanceId ?? i} cardId={card.cardId} size="small" onFocusCard={onFocusCard} />
         ))}
       </div>

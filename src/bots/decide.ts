@@ -7,7 +7,9 @@
 // - hard: searches the rest of its turn across 4 guesses at the hidden cards
 //   (search.ts);
 // - pro: searches through the other player's reply turn too, across 12
-//   guesses, more moves and a longer budget.
+//   guesses, more moves and a longer budget. Its guesses are dealt from the
+//   tournament lists for the other player's Leader (field.ts) and keep the
+//   cards it saw revealed earlier (host.ts's memory).
 //
 // The engine's styles read a whole match state, so every level reads one
 // filled in from the seat view by a guess (sample.ts): none of them ever sees
@@ -16,7 +18,8 @@
 import { createRandomAPI } from '@tcg/engine-core';
 import { AGGRESSIVE, BALANCED, styleCommand, toDecision, withheldEffects } from './policy.ts';
 import type { BotDecision, BotReply, BotRequest } from './protocol.ts';
-import { fillHidden } from './sample.ts';
+import { savedField } from './field.ts';
+import { fillHidden, type GuessGuide } from './sample.ts';
 import { HARD, PRO, searchTurn } from './search.ts';
 import { sensibleMoves } from './sense.ts';
 
@@ -27,14 +30,15 @@ export function decide(request: BotRequest): BotReply {
   const started = performance.now();
   const { level, seed, view } = request;
   if (request.moves.length === 0) throw new Error('A bot was asked to move with no legal moves.');
-  const guess = fillHidden(view, `${seed}:0`, request.opponentDeckList);
+  const guide: GuessGuide = level === 'pro' ? { field: savedField(), ...(request.revealed ? { revealed: request.revealed } : {}) } : {};
+  const guess = fillHidden(view, `${seed}:0`, request.opponentDeckList, guide);
   const moves = sensibleMoves(guess, view.seat, request.moves);
   const stats = { steps: 0, samples: 1, lines: 0, sureWin: false, followedPlan: false };
   let decision: BotDecision;
   let plan: BotReply['plan'];
   if (level === 'hard' || level === 'pro') {
     const profile = level === 'pro' ? PRO : HARD;
-    const result = searchTurn(view, moves, seed, request.budget, profile, request.opponentDeckList, request.plan);
+    const result = searchTurn(view, moves, seed, request.budget, profile, request.opponentDeckList, request.plan, guide);
     decision = result.decision;
     plan = result.plan;
     Object.assign(stats, {

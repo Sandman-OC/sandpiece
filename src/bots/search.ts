@@ -33,7 +33,7 @@ import {
 } from './policy.ts';
 import type { BotBudget, BotDecision } from './protocol.ts';
 import { publicSignature, type PlanStep } from './plan.ts';
-import { fillHidden } from './sample.ts';
+import { fillHidden, type GuessGuide } from './sample.ts';
 
 export interface SearchProfile {
   /** Guesses at the hidden cards each move is weighed across. */
@@ -100,6 +100,7 @@ export function searchTurn(
   profile: SearchProfile,
   opponentDeckList?: readonly string[],
   plan: readonly PlanStep[] = [],
+  guide: GuessGuide = {},
 ): SearchResult {
   const seat = view.seat;
   const planned = plan[0] && plan[0].signature === publicSignature(view.state, seat) ? toDecision(plan[0].command, moves) : null;
@@ -107,7 +108,7 @@ export function searchTurn(
     return { decision: planned, steps: 0, samples: 0, lines: 0, sureWin: false, plan: plan.slice(1), followedPlan: true };
   }
   const samples: MatchState[] = [];
-  const sample = (i: number) => (samples[i] ??= fillHidden(view, `${seed}:${i}`, opponentDeckList));
+  const sample = (i: number) => (samples[i] ??= fillHidden(view, `${seed}:${i}`, opponentDeckList, guide));
   const first = sample(0);
   const withheld = withheldEffects(first, seat, moves);
   const balancedPick = toDecision(styleCommand(first, seat, BALANCED, withheld), moves) ?? { moveId: moves[0]!.id };

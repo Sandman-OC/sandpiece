@@ -15,7 +15,9 @@ function post(message: FromWorker) {
 }
 
 function publish() {
-  if (host) post({ type: 'snapshot', snapshot: host.snapshot() });
+  if (!host) return;
+  post({ type: 'snapshot', snapshot: host.snapshot() });
+  post({ type: 'record', record: host.record });
 }
 
 // The computer plays one move per tick, pace milliseconds apart, so the

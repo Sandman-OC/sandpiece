@@ -63,6 +63,7 @@ export function Play() {
         onPlay={game.play}
         onRestart={() => game.start(settings)}
         onNewGame={() => setChoosing(true)}
+        {...(game.recordId ? { onWatchReplay: () => (location.hash = `#replays/${game.recordId}`) } : {})}
       />
     );
   }

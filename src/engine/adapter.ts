@@ -455,6 +455,15 @@ export function playerView(match: Match, seat: Seat): PlayerView {
   return projectStateForSeat(match.state, seat);
 }
 
+/**
+ * Everything on the table, hands and Life included, as the engine's judge
+ * sees it. Only the replay viewer shows this, when asked to show all cards; a
+ * live game's page and its computer opponent never get it.
+ */
+export function judgeView(match: Match): PlayerView {
+  return projectStateForSeat(match.state, 'judge');
+}
+
 /** Pending prompts only the engine's judge can settle (effects it cannot run). */
 export function judgePrompts(match: Match): PromptState[] {
   return match.state.promptQueue.filter((p) => p.status === 'pending' && p.seat === 'judge');

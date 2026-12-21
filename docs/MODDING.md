@@ -203,7 +203,9 @@ with an optional first comment line naming it:
 
 It must be a legal deck: a Leader, 50 cards, at most 4 of a card, in the
 Leader's colours. The arena deals games from TCG Engines' six ready-made
-decks and every mod's decks.
+decks and every mod's decks; `npm run arena -- --decks field` deals from the
+saved tournament lists instead, and `--decks gauntlet` from one list for each
+of the most played Leaders.
 
 ## Problems
 
