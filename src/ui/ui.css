@@ -1,9 +1,12 @@
-/* App frame: a header with the sections, then the chosen view. */
+/* App frame: a header with the sections, then the chosen view. The Home Screen
+   app draws the status bar over the page (black-translucent in index.html), so
+   the header starts below it, and its background fills the space behind it. */
 .app-header {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px
+    max(16px, env(safe-area-inset-left));
   border-bottom: 1px solid #2c3d4b;
   background: #101a23;
 }

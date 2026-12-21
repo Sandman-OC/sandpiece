@@ -220,7 +220,9 @@ as Web App** on.
 A Home Screen app keeps its own cookies apart from Safari, so the published site asks for its
 password once in Safari and once more the first time the Home Screen icon opens.
 `public/manifest.webmanifest` and the touch icon in `index.html` give it its name and icon, and it
-opens full screen and sideways. The icon is drawn in `public/icons/icon.svg`;
+opens full screen and sideways. Full screen, the status bar is drawn over the page
+(`black-translucent` in `index.html`), so held upright the top bar starts below the status bar.
+The icon is drawn in `public/icons/icon.svg`;
 `node scripts/render-icons.mjs` renders the PNG sizes from it with Playwright's Chromium.
 
 To try a build on a phone on the same network as your computer:

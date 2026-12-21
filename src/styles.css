@@ -13,8 +13,7 @@ body {
 .shell {
   max-width: 720px;
   margin: 0 auto;
-  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-    24px max(24px, env(safe-area-inset-left));
+  padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
 }
 
 h1 {

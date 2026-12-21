@@ -1,8 +1,9 @@
 // The approved plan's iPhone part: the board, the card browser and the deck
 // builder on an iPhone held sideways, played by tapping (pick a card, then
-// its move or its target) and read by pressing and holding a card, and the
-// app installable from Safari's Share menu. Runs in the iphone-webkit project
-// only; the other journeys run there too.
+// its move or its target) and read by pressing and holding a card, the app
+// installable from Safari's Share menu, and its sections menu clear of the
+// status bar once installed. Runs in the iphone-webkit project only; the other
+// journeys run there too.
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { hold, openFilters } from './touch.ts';
 
@@ -199,3 +200,40 @@ test('the app can be added to the home screen from Safari', async ({ page, reque
     expect([png.readUInt32BE(16), png.readUInt32BE(20)], href).toEqual([size, size]);
   }
 });
+
+// The Home Screen app is reported to draw the status bar over the top menu.
+// The app asks for the full screen with the status bar drawn over the page
+// (viewport-fit=cover, black-translucent), so the page must keep its own
+// content out of the safe area. Playwright's WebKit has no status bar or
+// Dynamic Island, so the built stylesheet's env(safe-area-inset-*) values are
+// replaced by those of an iPhone 15 Pro, in points: upright, the status bar
+// takes the top 59; sideways, the Dynamic Island takes 59 on the left.
+for (const screen of [
+  { held: 'upright', width: 393, height: 852, top: 59, right: 0, bottom: 34, left: 0 },
+  { held: 'sideways', width: 852, height: 393, top: 0, right: 59, bottom: 21, left: 59 },
+]) {
+  test(`the sections menu stays clear of the status bar and the Dynamic Island held ${screen.held}`, async ({ page }) => {
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await page.route(/\.css$/, async (route) => {
+      const response = await route.fetch();
+      const css = (await response.text()).replace(
+        /env\(safe-area-inset-(top|right|bottom|left)\)/g,
+        (_, side: 'top' | 'right' | 'bottom' | 'left') => `${screen[side]}px`,
+      );
+      await route.fulfill({ response, body: css });
+    });
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Sections' });
+    const items = [
+      page.getByRole('link', { name: 'Sandpiece' }),
+      ...['Play', 'Cards', 'Decks'].map((name) => menu.getByRole('link', { name })),
+    ];
+    for (const item of items) {
+      await expectOnScreen(page, item);
+      const box = (await item.boundingBox())!;
+      expect(box.y, 'below the status bar').toBeGreaterThanOrEqual(screen.top);
+      expect(box.x, 'right of the Dynamic Island').toBeGreaterThanOrEqual(screen.left);
+      expect(box.x + box.width).toBeLessThanOrEqual(screen.width - screen.right);
+    }
+  });
+}

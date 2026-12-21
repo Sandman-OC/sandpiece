@@ -35,8 +35,7 @@
 .play .play-setup {
   max-width: 640px;
   margin: 0 auto;
-  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 24px
-    max(24px, env(safe-area-inset-left));
+  padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
 }
 
 .play .play-setup form {
