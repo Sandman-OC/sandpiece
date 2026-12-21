@@ -7,6 +7,8 @@ import { catalogCard } from './cards.ts';
 
 export interface CardProps {
   cardId: string | null;
+  /** The card's instance in the match, for what the board draws over it, such as a battle's arrow. */
+  instanceId?: string | null;
   /** Shown instead of the card's printed power, e.g. with DON!! given. */
   power?: number | null;
   rested?: boolean;
@@ -92,6 +94,7 @@ function fitName(element: HTMLElement): () => void {
 
 export function Card({
   cardId,
+  instanceId,
   power,
   rested,
   attachedDon,
@@ -172,6 +175,7 @@ export function Card({
         onMouseEnter={focus}
         onFocus={focus}
         data-card-id={cardId ?? undefined}
+        data-instance-id={instanceId ?? undefined}
         {...hold}
       >
         {inner}
@@ -186,6 +190,7 @@ export function Card({
       onMouseEnter={focus}
       onClick={focus}
       data-card-id={cardId ?? undefined}
+      data-instance-id={instanceId ?? undefined}
       {...hold}
     >
       {inner}

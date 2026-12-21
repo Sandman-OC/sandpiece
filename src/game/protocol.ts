@@ -38,6 +38,15 @@ export interface BoardSnapshot {
   turnsStarted: Record<Seat, number>;
   /** Why the engine refused the player's last command, until the next one. */
   refusal: string | null;
+  /** Each battle whose powers were compared, by the battle id its log lines carry. */
+  battles: Record<string, BattleOutcome>;
+}
+
+/** Both sides' power when a battle's powers were compared, and what came of it. */
+export interface BattleOutcome {
+  attackPower: number;
+  defensePower: number;
+  result: 'hit' | 'ko' | 'blocked' | 'no_damage';
 }
 
 export interface Snapshot extends BoardSnapshot {

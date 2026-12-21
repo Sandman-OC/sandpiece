@@ -2,13 +2,14 @@
 // player's view only: the other seat's side at the top, the player's below, the card zoom
 // and the game log at the side. On a phone held sideways the side panel opens
 // from the Log button instead, and a card pressed and held shows enlarged.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MatchFinishReason, ProjectedCard, ProjectedPlayerState } from '@tcg/op-engine';
 import { otherSeat, type GameCommand, type Move } from '../engine/adapter.ts';
 import type { BoardSnapshot, GameSettings } from '../game/protocol.ts';
 import { Card, HoldCardContext } from './Card.tsx';
 import { catalogCard, moveSource } from './cards.ts';
 import { GameLog } from './GameLog.tsx';
+import { boardLog, counterFromTrash, ordinal, speak, type LogNames } from './logWords.ts';
 import { Prompt } from './Prompt.tsx';
 import { Zoom } from './Zoom.tsx';
 
@@ -35,14 +36,6 @@ const FINISH: Record<MatchFinishReason, (loser: string) => string> = {
   judgeDecision: () => "A judge's decision settled the game.",
   draw: () => 'The game ended in a draw.',
 };
-
-function ordinal(n: number): string {
-  const words = ['first', 'second', 'third', 'fourth', 'fifth'];
-  if (words[n - 1]) return words[n - 1]!;
-  const tens = n % 100;
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th';
-  return `${n}${suffix}`;
-}
 
 /**
  * What a mode other than a game against the computer puts on the board in
@@ -78,6 +71,13 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
   const me = view.players[seat];
   const them = view.players[otherSeat(seat)];
   const prompt = view.prompts.find((p) => p.seat === seat) ?? null;
+  const names: LogNames = { me: me.playerName, them: them.playerName, opponent };
+  const say = (text: string) => speak(text, names);
+  const logLines = useMemo(
+    () =>
+      boardLog(view.logs, snapshot.battles, names, counterFromTrash(view.players, catalogCard)),
+    [view.logs, view.players, snapshot.battles, opponent],
+  );
 
   const bySource = useMemo(() => {
     const map = new Map<string, Move[]>();
@@ -196,6 +196,7 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
       </header>
 
       <main className="table">
+        {view.battle && view.battle.step !== 'complete' && <BattleArrow snapshot={snapshot} />}
         <section className="side theirs" aria-label={`${opponent}'s side`}>
           <div className="hand hand-theirs" aria-label={`${opponent}'s hand: ${them.handCount} cards`}>
             {them.hand.map((card, i) => (
@@ -222,7 +223,7 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
             </p>
           )}
           {prompt ? (
-            <Prompt prompt={prompt} view={view} moves={moves} seat={seat} onPlay={play} onFocusCard={setFocused} />
+            <Prompt prompt={prompt} view={view} moves={moves} seat={seat} say={say} onPlay={play} onFocusCard={setFocused} />
           ) : (
             <div className="actions">
               {selected && selectedMoves.length > 0 && (
@@ -278,7 +279,7 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, chrome
           Close
         </button>
         <Zoom cardId={focused} />
-        <GameLog logs={view.logs} onFocusCard={setFocused} />
+        <GameLog lines={logLines} onFocusCard={setFocused} />
       </aside>
 
       {held && <HeldCard cardId={held} onClose={() => setHeld(null)} />}
@@ -404,6 +405,7 @@ function Field({ player, mine, opponent, interact, onFocusCard, onOpenTrash }: F
       <div className="leader-stage">
         <div className="slot" data-zone="leader">
           <Card
+            instanceId={player.leader.instanceId}
             cardId={player.leader.cardId}
             power={player.leader.power}
             rested={player.leader.rested}
@@ -425,6 +427,7 @@ function Field({ player, mine, opponent, interact, onFocusCard, onOpenTrash }: F
           <div className="slot" key={i} data-zone="character">
             {card ? (
               <Card
+                instanceId={card.instanceId}
                 cardId={card.cardId}
                 power={card.power}
                 rested={card.rested}
@@ -442,21 +445,169 @@ function Field({ player, mine, opponent, interact, onFocusCard, onOpenTrash }: F
   );
 }
 
+// The step a battle is at, named in large type as the battle reaches each one.
+const BATTLE_STEPS: Record<string, string> = {
+  declare: 'Attack',
+  block: 'Block step',
+  counter: 'Counter step',
+  damage: 'Damage step',
+};
+
+/**
+ * The battle's step as the players see it. The engine's own step stays at
+ * block when no Blocker can block, so the step is read first from the
+ * player's open question, then from the battle's newest log line, both of
+ * which name it: a [Trigger], a block or the Counter step.
+ */
+function battleStep(view: BoardSnapshot['view']): string {
+  const named = (text: string) =>
+    text.includes('[Trigger]')
+      ? 'Trigger'
+      : / takes the Counter step\.$/.test(text)
+        ? BATTLE_STEPS.counter!
+        : / may block the attack\.$/.test(text)
+          ? BATTLE_STEPS.block!
+          : null;
+  for (const prompt of view.prompts) {
+    const step = named(prompt.label);
+    if (step) return step;
+  }
+  const battle = view.battle!;
+  const newest = view.logs.findLast((entry) => entry.eventId === battle.id);
+  return (newest && named(newest.message)) ?? BATTLE_STEPS[battle.step] ?? 'Battle';
+}
+
+/** Each side's power now: the attacker's, and the target's with the counters given so far. */
+function battlePowers(snapshot: BoardSnapshot) {
+  const battle = snapshot.view.battle!;
+  const cards = new Map<string, ProjectedCard>();
+  for (const player of Object.values(snapshot.view.players)) {
+    for (const card of [player.leader, ...player.characters]) if (card?.instanceId) cards.set(card.instanceId, card);
+  }
+  const attacker = cards.get(battle.attackerId);
+  const target = cards.get(battle.targetId);
+  return {
+    attacker,
+    target,
+    attack: attacker?.power ?? null,
+    defense: target?.power != null ? target.power + battle.counterTotal : null,
+  };
+}
+
 function Battle({ snapshot }: { snapshot: BoardSnapshot }) {
   const battle = snapshot.view.battle!;
-  const name = (id: string) => {
-    for (const player of Object.values(snapshot.view.players)) {
-      const card = findCard(player, id);
-      if (card) return card.zone === 'leader' ? `${card.name} (Leader)` : (card.name ?? 'a card');
-    }
-    return 'a card';
-  };
+  const { attacker, target, attack, defense } = battlePowers(snapshot);
+  const name = (card: ProjectedCard | undefined) =>
+    !card ? 'a card' : card.zone === 'leader' ? `${card.name} (Leader)` : (card.name ?? 'a card');
   return (
-    <p className="battle" data-testid="battle">
-      <strong>{name(battle.attackerId)}</strong> {battle.attackPower ? `(${battle.attackPower})` : ''} attacks{' '}
-      <strong>{name(battle.targetId)}</strong> {battle.defensePower ? `(${battle.defensePower})` : ''}
-      {battle.counterTotal > 0 && <> · Counter +{battle.counterTotal}</>}
-    </p>
+    <div className="battle" data-testid="battle">
+      <h2 className="battle-step" data-testid="battle-step">
+        {battleStep(snapshot.view)}
+      </h2>
+      <p className="battle-line">
+        <strong>{name(attacker)}</strong> {attack != null && <span className="battle-power">{attack}</span>} attacks{' '}
+        <strong>{name(target)}</strong> {defense != null && <span className="battle-power">{defense}</span>}
+        {battle.counterTotal > 0 && <> · Counter +{battle.counterTotal}</>}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * An arrow over the table from the attacker to the card it attacks, with each
+ * side's power on a badge where the arrow leaves the attacker and where it
+ * meets the target: on the cards' edges, so the names on their faces stay
+ * clear. It is drawn from where the two cards are laid out, and measured again
+ * whenever the table changes size.
+ */
+function BattleArrow({ snapshot }: { snapshot: BoardSnapshot }) {
+  const battle = snapshot.view.battle!;
+  const { attack, defense } = battlePowers(snapshot);
+  const svg = useRef<SVGSVGElement | null>(null);
+  const [ends, setEnds] = useState<{ x1: number; y1: number; x2: number; y2: number; w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const table = svg.current?.parentElement;
+    if (!table) return;
+    const measure = () => {
+      const box = table.getBoundingClientRect();
+      const place = (id: string) => {
+        const card = table.querySelector(`[data-instance-id="${CSS.escape(id)}"]`);
+        if (!card) return null;
+        const r = card.getBoundingClientRect();
+        const x = r.left - box.left + table.scrollLeft + r.width / 2;
+        const y = r.top - box.top + table.scrollTop + r.height / 2;
+        return { x, y, hw: r.width / 2, hh: r.height / 2 };
+      };
+      const from = place(battle.attackerId);
+      const to = place(battle.targetId);
+      if (!from || !to) return setEnds(null);
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      // Where the line between the two centres crosses each card's edge.
+      const edge = (c: { hw: number; hh: number }) => Math.min(c.hw / Math.abs(dx || 1e-9), c.hh / Math.abs(dy || 1e-9), 0.5);
+      const f = edge(from);
+      const t = edge(to);
+      setEnds({
+        x1: from.x + dx * f,
+        y1: from.y + dy * f,
+        x2: to.x - dx * t,
+        y2: to.y - dy * t,
+        w: table.scrollWidth,
+        h: table.scrollHeight,
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [battle.attackerId, battle.targetId, snapshot]);
+  const badge = (x: number, y: number, power: number | null, kind: string) =>
+    power == null ? null : (
+      <g className={`arrow-badge ${kind}`} transform={`translate(${x} ${y})`}>
+        <rect x={-27} y={-12} width={54} height={24} rx={12} />
+        <text textAnchor="middle" dominantBaseline="central">
+          {power}
+        </text>
+      </g>
+    );
+  let drawn = null;
+  if (ends) {
+    const dx = ends.x2 - ends.x1;
+    const dy = ends.y2 - ends.y1;
+    const length = Math.hypot(dx, dy) || 1;
+    // The head stops short of the target's badge, so both stay in sight.
+    const stop = Math.min(24, length / 3);
+    drawn = (
+      <>
+        <line
+          x1={ends.x1}
+          y1={ends.y1}
+          x2={ends.x2 - (dx / length) * stop}
+          y2={ends.y2 - (dy / length) * stop}
+          markerEnd="url(#battle-arrow-head)"
+        />
+        {badge(ends.x1, ends.y1, attack, 'attack')}
+        {badge(ends.x2, ends.y2, defense, 'defense')}
+      </>
+    );
+  }
+  return (
+    <svg
+      ref={svg}
+      className="battle-arrow"
+      data-testid="battle-arrow"
+      role="img"
+      aria-label={attack != null && defense != null ? `Attack: ${attack} against ${defense}` : 'Attack'}
+      width={ends?.w ?? 0}
+      height={ends?.h ?? 0}
+    >
+      <defs>
+        <marker id="battle-arrow-head" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3" markerHeight="3" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" />
+        </marker>
+      </defs>
+      {drawn}
+    </svg>
   );
 }
 

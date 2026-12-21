@@ -137,6 +137,7 @@
 }
 
 .play .table {
+  position: relative;
   display: grid;
   grid-template-rows: 1fr auto 1fr;
   gap: 6px;
@@ -421,7 +422,10 @@
   background: #5b3a8a;
 }
 
+/* Above the battle arrow, which passes behind the strip. */
 .play .middle {
+  position: relative;
+  z-index: 4;
   display: grid;
   gap: 6px;
   padding: 8px 10px;
@@ -440,7 +444,65 @@
 }
 
 .play .battle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.play .battle-step {
   margin: 0;
+  font-size: 1.6em;
+  line-height: 1.1;
+  color: var(--target);
+}
+
+.play .battle-line {
+  margin: 0;
+}
+
+.play .battle-power {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Drawn over both sides' cards and under the middle strip, which takes clicks as before. */
+.play .battle-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.play .battle-arrow line {
+  stroke: var(--target);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.play .battle-arrow marker path {
+  fill: var(--target);
+}
+
+.play .arrow-badge rect {
+  fill: #2a0f0d;
+  stroke: var(--target);
+  stroke-width: 2;
+}
+
+.play .arrow-badge.defense rect {
+  fill: #0f2030;
+  stroke: #8fc3ff;
+}
+
+.play .arrow-badge text {
+  fill: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .play .actions,
@@ -679,6 +741,11 @@
 .play .log-entry {
   all: unset;
   display: block;
+}
+
+.play .log-result {
+  font-weight: 600;
+  color: #ffd2cc;
 }
 
 .play button.log-entry {
@@ -1040,6 +1107,39 @@
   .play .actions button,
   .play .prompt-options button {
     padding: 4px 10px;
+  }
+
+  /* A battle's step and sentence share the strip's one line with the moves;
+     the sentence gives way first, as the arrow's badges carry the powers. */
+  .play .middle:has(.battle):not(:has(.prompt)) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .play .battle {
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .play .battle-step {
+    font-size: 1.25em;
+  }
+
+  .play .battle-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .play .middle:has(.battle):not(:has(.prompt)) .actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  .play .arrow-badge text {
+    font-size: 12px;
   }
 
   .play .middle:has(.prompt) {

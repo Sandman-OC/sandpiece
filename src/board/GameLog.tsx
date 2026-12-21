@@ -1,34 +1,29 @@
 // The game log as the player's view has it: public lines, and private lines
-// only where they are the player's own.
+// only where they are the player's own, in the board's words (logWords.ts).
 import { useEffect, useRef } from 'react';
-import type { ProjectedLogEntry } from '@tcg/op-engine';
+import type { LogLine } from './logWords.ts';
 
-export function GameLog({ logs, onFocusCard }: { logs: ProjectedLogEntry[]; onFocusCard: (cardId: string) => void }) {
+export function GameLog({ lines, onFocusCard }: { lines: LogLine[]; onFocusCard: (cardId: string) => void }) {
   const list = useRef<HTMLOListElement | null>(null);
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [logs.length]);
-  let lastTurn = -1;
+  }, [lines.length]);
   return (
     <section className="log" aria-label="Game log">
       <h2>Game log</h2>
       <ol ref={list}>
-        {logs.map((entry) => {
-          const turnHeading = entry.turn !== lastTurn && entry.turn > 0;
-          lastTurn = entry.turn;
-          return (
-            <li key={entry.id} className={turnHeading ? 'new-turn' : undefined}>
-              {turnHeading && <span className="log-turn">Turn {entry.turn}</span>}
-              {entry.sourceCardId ? (
-                <button type="button" className="log-entry" onClick={() => onFocusCard(entry.sourceCardId!)}>
-                  {entry.message}
-                </button>
-              ) : (
-                <span className="log-entry">{entry.message}</span>
-              )}
-            </li>
-          );
-        })}
+        {lines.map((line) => (
+          <li key={line.id} className={line.heading ? 'new-turn' : undefined}>
+            {line.heading && <span className="log-turn">{line.heading}</span>}
+            {line.sourceCardId ? (
+              <button type="button" className="log-entry" onClick={() => onFocusCard(line.sourceCardId!)}>
+                {line.text}
+              </button>
+            ) : (
+              <span className={line.id.endsWith(':result') ? 'log-entry log-result' : 'log-entry'}>{line.text}</span>
+            )}
+          </li>
+        ))}
       </ol>
     </section>
   );

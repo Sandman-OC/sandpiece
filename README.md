@@ -189,6 +189,16 @@ over the board; the game log is below the card.
 
 - **Turns:** the top line names the game turn and whose own turn it is ("Turn 2 · Your first
   turn"). On each player's own first turn the board says that neither player may attack then.
+- **Battles:** while an attack is open, a red arrow runs from the attacker to its target with
+  each side's power on a badge (the target's with the counters given so far), and the middle
+  strip names the step in large type: Attack, Block step, Counter step, Damage step or Trigger.
+- **Game log:** it names the players "You" and "The computer" ("The opponent" in a puzzle), heads
+  each turn with whose turn it is ("Turn 3 · Your second turn"), and gives each turn's start one
+  line ("The computer draws 1 card and adds 2 DON!!."). Each battle ends with a line giving both
+  powers and the result ("Nami 5000 vs Roronoa Zoro 7000 · attack fails", "· 1 damage" or
+  "· K.O."), and a Character's counter line gives the counter it added. The engine's own words
+  are rewritten on the page (`src/board/logWords.ts`); the powers come from the engine's
+  public record of each battle, which the game worker adds to the snapshot.
 - **Counters:** a Character counter goes to the attacked card unless you pick your Leader or
   another of your Characters for it.
 - **Concede…** in the top bar asks once more, then ends the game as a loss.

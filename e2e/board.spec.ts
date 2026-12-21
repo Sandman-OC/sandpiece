@@ -17,8 +17,8 @@ const PROMPT_KINDS = [
   /^selectTargets: .* chooses its target/,
   /^selectCards: .* looks at the top/,
   /^orderCards: /,
-  /^selectCards: Player may block/,
-  /^selectCards: Player takes the Counter step/,
+  /^selectCards: You may block/,
+  /^selectCards: You take the Counter step/,
   /^confirm: .*\[Trigger\]/,
 ];
 // A game against the easy computer takes under a hundred clicks; this is a hang guard.
@@ -157,6 +157,11 @@ async function playGame(page: Page, isMobile: boolean, seed: string) {
   await expect(gameOver).toBeVisible();
   await expect(gameOver.getByRole('heading')).toHaveText(/^(You win|The computer wins)$/);
   await expect(gameOver.getByTestId('finish-reason')).toHaveText(/^(You|The computer) took damage with no Life left\.$/);
+  // The log names the players "You" and "The computer", and logs each battle's result.
+  // The phone hides the sidebar log, so it is read by class; textContent reads hidden text too.
+  const log = page.locator('.log');
+  expect(await log.textContent()).not.toMatch(/\b(Player|Computer)\b/);
+  expect(await log.locator('.log-result').count()).toBeGreaterThan(0);
   console.log(`${seed} finished in ${steps} steps: ${await gameOver.getByRole('heading').textContent()}`);
   return { answered: [...answered], openingHand };
 }
@@ -215,4 +220,42 @@ test("going second, the player's first turn is labelled and explains why it has 
   const gameOver = page.getByRole('dialog', { name: 'Game over' });
   await expect(gameOver.getByRole('heading')).toHaveText('The computer wins');
   await expect(gameOver.getByTestId('finish-reason')).toHaveText('You conceded.');
+});
+
+// The battle display picked after studying how OPTCGSim shows an attack: an
+// arrow from the attacker to its target with both powers on badges, the step
+// named in large type, and the battle's result in the log once it is over.
+test("the computer's attack draws an arrow with both powers and names the step, and the log gives its result", async ({ page }) => {
+  await page.goto('/?pace=0#play');
+  await page.getByLabel('Seed').fill('s1');
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await send(page, page.locator('button[data-move="keepHand"]'));
+  const prompt = page.getByRole('region', { name: 'Your decision' });
+  // End each turn until the computer attacks and asks for the player's counter.
+  // After a turn ends, either the computer's attack prompt or the next turn's button appears.
+  const next = page.locator('button[data-move="endTurn"], button[data-move="startGame"]');
+  for (let turn = 0; turn < 10; turn++) {
+    await expect(prompt.or(next.first())).toBeVisible();
+    if (await visible(prompt)) break;
+    await send(page, next.first());
+  }
+  await expect(prompt.getByRole('heading')).toHaveText(/^You (take the Counter step|may block the attack)\.$/);
+  const step = page.getByTestId('battle-step');
+  await expect(step).toHaveText(/^(Counter step|Block step)$/);
+  expect(await step.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThan(
+    await prompt.getByRole('heading').evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
+  );
+  const powers = await page.getByTestId('battle').locator('.battle-power').allTextContents();
+  expect(powers).toHaveLength(2);
+  const arrow = page.getByTestId('battle-arrow');
+  await expect(arrow.locator('line')).toHaveCount(1);
+  expect(await arrow.locator('.arrow-badge text').allTextContents()).toEqual(powers);
+
+  const results = page.locator('.log .log-result');
+  const before = await results.count();
+  while (await visible(prompt)) await send(page, prompt.getByRole('button', { name: /choose none|no block/i }).first());
+  await expect(results).toHaveCount(before + 1);
+  await expect(results.last()).toHaveText(
+    new RegExp(`^.+ ${powers[0]} vs .+ ${powers[1]} · (attack fails|\\d damage|K\\.O\\.|no K\\.O\\.)$`),
+  );
 });

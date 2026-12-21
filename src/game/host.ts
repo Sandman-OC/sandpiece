@@ -18,7 +18,7 @@ import {
 } from '../engine/adapter.ts';
 import { computerFor, type ComputerPlayer } from './computer.ts';
 import { deckFor } from './decks.ts';
-import type { BoardSnapshot, GameSettings, Snapshot } from './protocol.ts';
+import type { BattleOutcome, BoardSnapshot, GameSettings, Snapshot } from './protocol.ts';
 
 export const PLAYER_SEAT: Seat = 'south';
 export const COMPUTER_SEAT: Seat = otherSeat(PLAYER_SEAT);
@@ -123,7 +123,23 @@ export function seatSnapshot(match: Match, refusal: string | null = null): Board
       [COMPUTER_SEAT]: match.state.players[COMPUTER_SEAT].turnsStarted ?? 0,
     } as Record<Seat, number>,
     refusal,
+    battles: battleOutcomes(match),
   };
+}
+
+// The engine records each battle's compared powers on a public battleResolved
+// event, which the player's view leaves out. A battle whose attacker or target
+// left the field before the powers were compared has no result to show.
+function battleOutcomes(match: Match): Record<string, BattleOutcome> {
+  const outcomes: Record<string, BattleOutcome> = {};
+  for (const event of match.state.eventHistory) {
+    if (event.type !== 'battleResolved' || event.visibility !== 'public' || !event.eventId) continue;
+    const { attackPower, defensePower, result } = event.payload;
+    if (typeof attackPower !== 'number' || typeof defensePower !== 'number') continue;
+    if (result !== 'hit' && result !== 'ko' && result !== 'blocked' && result !== 'no_damage') continue;
+    outcomes[event.eventId] = { attackPower, defensePower, result };
+  }
+  return outcomes;
 }
 
 // A log line that is not public keeps the computer's private message out

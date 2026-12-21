@@ -12,18 +12,20 @@ interface PromptProps {
   view: PlayerView;
   moves: Move[];
   seat: Seat;
+  /** Puts the engine's words in the board's names for the players. */
+  say: (text: string) => string;
   onPlay: (command: GameCommand) => void;
   onFocusCard: (cardId: string) => void;
 }
 
-export function Prompt({ prompt, view, moves, seat, onPlay, onFocusCard }: PromptProps) {
+export function Prompt({ prompt, view, moves, seat, say, onPlay, onFocusCard }: PromptProps) {
   const promptMoves = moves.filter((m) => m.command.type === 'resolvePrompt' && m.command.promptId === prompt.id);
   const kind = prompt.choiceKind;
   const picking = kind === 'selectTargets' || kind === 'selectCards' || kind === 'costPayment';
   return (
     <section className="prompt" aria-label="Your decision" data-prompt-kind={kind ?? 'none'}>
-      <h2>{prompt.label}</h2>
-      {prompt.details && prompt.details !== prompt.label && <p className="prompt-details">{prompt.details}</p>}
+      <h2>{say(prompt.label)}</h2>
+      {prompt.details && prompt.details !== prompt.label && <p className="prompt-details">{say(prompt.details)}</p>}
       {picking ? (
         <Pick
           key={prompt.id}
