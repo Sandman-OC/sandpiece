@@ -9,9 +9,11 @@
 //   check reads it so their text cannot be committed either.
 //
 // - .cache/card-images/<printing>.png: the picture of each printing of the
-//   cards newer than the engine pin and of their later reprints, which the app
-//   serves itself (see cardImageUrl in src/sets/define.ts). Only pictures not
-//   saved yet are downloaded, on every run.
+//   cards newer than the engine pin, of their later reprints, and of every
+//   printing the catalog adds from the official list (src/catalog/
+//   official-printings.ts), which the app serves itself (see cardImageUrl in
+//   src/sets/define.ts). Only pictures not saved yet are downloaded, on every
+//   run.
 //
 //   npm run fetch:official                 read the list again
 //   npm run fetch:official -- --if-missing  only when a file is missing (the build does this)
@@ -19,10 +21,12 @@
 //
 // The lists name thousands of cards, the second holds Bandai's card text and
 // the pictures are Bandai's art, so .cache/ is never committed.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 import { OTHER_PRODUCT_SERIES, SETS } from '../src/catalog/sets.ts';
 import type { OfficialCardList, OfficialEntry } from '../src/catalog/official.ts';
+import { officialPrintings } from '../src/catalog/official-printings.ts';
+import { cards as pool } from '../src/catalog/pool.ts';
 import { parseCardEntries, type OfficialCards } from '../src/sets/official-cards.ts';
 import { definitions } from '../src/sets/cards/index.ts';
 import { officialImageUrl } from '../src/sets/define.ts';
@@ -48,7 +52,12 @@ const IMAGES = '.cache/card-images';
 /** Saves the pictures of newer printings not saved yet; false when one could not be read. */
 async function saveImages(): Promise<boolean> {
   if (process.argv.includes('--no-images')) return true;
-  const printings = [...definitions.flatMap((d) => d.printings.map((p) => p.id)), ...reprints.map((r) => r.printing)];
+  const list = JSON.parse(readFileSync('.cache/official-cards.json', 'utf8')) as OfficialCards;
+  const printings = [
+    ...definitions.flatMap((d) => d.printings.map((p) => p.id)),
+    ...reprints.map((r) => r.printing),
+    ...[...officialPrintings(pool, list).values()].flat().map((p) => p.id),
+  ];
   const missing = printings.filter((id) => !existsSync(`${IMAGES}/${id}.png`));
   if (missing.length === 0) return true;
   mkdirSync(IMAGES, { recursive: true });

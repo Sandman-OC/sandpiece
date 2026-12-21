@@ -9,6 +9,8 @@ import { cards, engineCards } from '../src/catalog/pool.ts';
 import { NO_FILTERS, filterCards } from '../src/catalog/filter.ts';
 import { SETS, SETS_BY_RELEASE } from '../src/catalog/sets.ts';
 import { parseSeriesPage } from '../scripts/fetch-official.ts';
+import { indexCards } from '../src/deck/card-index.ts';
+import type { OfficialCard } from '../src/sets/official-cards.ts';
 
 const catalog = buildCatalog(cards);
 const byId = new Map(catalog.map((c) => [c.id, c]));
@@ -136,4 +138,43 @@ test('cards whose text the engine does not run are listed, placeholder text left
     effectGaps(engineCards).map((c) => c.id),
     ['EVENT-LEADER-MONKEY-D-LUFFY'],
   );
+});
+
+// Asked: the Tournament Pack Vol. 3 art of ST01-007 Nami was missing from the
+// card list, as were the other official printings TCG Engines does not list.
+test('printings on the official card list that the engine lacks are added, named by product', () => {
+  // ST01-007's six printings as the official list's series pages give them,
+  // text left out. The engine holds only ST01-007 and ST01-007_p3.
+  const nami = (id: string, obtainedFrom: string, rarity = 'C'): OfficialCard => ({
+    id, cardId: 'ST01-007', name: 'Nami', rarity, category: 'CHARACTER', cost: 1, life: null, power: 1000,
+    counter: 1000, colors: ['Red'], attributes: ['Special'], types: ['Straw Hat Crew'], effect: null, trigger: null,
+    imageUrl: `https://en.onepiece-cardgame.com/images/cardlist/card/${id}.png`, obtainedFrom,
+  });
+  const withPrintings = buildCatalog(cards, null, {
+    fetchedAt: '2026-12-21',
+    series: {
+      569001: [nami('ST01-007', '-Straw Hat Crew-[ST-01]')],
+      569106: [nami('ST01-007_p3', '-WINGS OF THE CAPTAIN-[OP06]', 'TR')],
+      569801: [nami('ST01-007_p1', 'Premium Card Collection -FILM RED Edition-')],
+      569901: [nami('ST01-007_p2', 'Tournament Pack Vol.3'), nami('ST01-007_p4', '2025 NEW YEAR EVENT'), nami('ST01-007_p5', '2025 NEW YEAR EVENT')],
+    },
+  });
+  const card = withPrintings.find((c) => c.id === 'ST01-007')!;
+  assert.deepEqual(
+    card.printings.map((p) => p.id),
+    ['ST01-007', 'ST01-007_p3', 'ST01-007_p1', 'ST01-007_p2', 'ST01-007_p4', 'ST01-007_p5'],
+  );
+  const p2 = card.printings.find((p) => p.id === 'ST01-007_p2')!;
+  assert.deepEqual(
+    { setId: p2.setId, rarity: p2.rarity, variant: p2.variant, imageUrl: p2.imageUrl },
+    { setId: 'P', rarity: 'C', variant: 'Tournament Pack Vol.3', imageUrl: '/card-images/ST01-007_p2.png' },
+  );
+  // A printing in another product, with no set of its own, keeps the card's set.
+  assert.deepEqual(
+    card.printings.filter((p) => p.id === 'ST01-007_p1').map((p) => [p.setId, p.variant]),
+    [['ST01', 'Premium Card Collection -FILM RED Edition-']],
+  );
+  // A deck list naming the Tournament Pack art lands on the card.
+  assert.equal(indexCards(withPrintings).get('ST01-007_p2')?.id, 'ST01-007');
+  assert.equal(byId.get('ST01-007')!.printings.length, 2, "without the official list, only the engine's printings");
 });

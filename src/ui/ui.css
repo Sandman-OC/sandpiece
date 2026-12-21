@@ -460,10 +460,25 @@ legend,
 
 .printings button {
   display: grid;
+  align-content: start;
   gap: 2px;
   justify-items: center;
+  width: 78px;
   padding: 3px;
   font-size: 0.7rem;
+}
+
+/* Promotion printings are named by their product, which can run to
+   "Premium Card Collection -FILM RED Edition-": two lines keep every
+   button the same size, and the title and This printing give the rest. */
+.printings button span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .printings button[aria-pressed='true'] {

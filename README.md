@@ -121,8 +121,9 @@ npm run dev
 `npm run fetch:official` reads the official English card list (about a minute) and saves it to
 `.cache/`, which is never committed. The card content check, `npm test` and the catalog's text,
 block icons and newer cards' text need it; `npm run build` fetches it when it is missing. It also
-saves the pictures of the cards newer than the engine pin in `.cache/card-images/` (about 75 MB,
-four minutes the first time), fetching only the ones not saved yet.
+saves the pictures of the cards newer than the engine pin and of the printings the catalog adds
+from the official list in `.cache/card-images/` (about 345 MB, 15 minutes the first time),
+fetching only the ones not saved yet.
 
 TCG Engines holds paths longer than Windows' usual 260-character limit, so on Windows the
 submodule needs `core.longpaths`. To keep it on for later updates, run
@@ -142,7 +143,7 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `npm run test:games` | Plays 500 seeded computer games, every Leader taking part, and fails unless all finish with no illegal move (about 40 minutes on 8 threads). |
 | `npm run audit:bots` | Plays the board's 40 seeded audit games (seeds `rules-0` to `rules-39`) for each level and counts five poor choices; see [Choices no level makes](#choices-no-level-makes). |
 | `npm run test:bots` | Plays seeded games between two bot levels, seats swapped every other game, and fails on any illegal move, any game that does not finish, or when the first level wins half or fewer. |
-| `npm run fetch:official` | Saves the official card list to `.cache/`: block icons, every printing's data and text, and the newer cards' pictures. `-- --if-missing` only reads the list again when a file is missing; pictures are always fetched only when missing. `-- --no-images` leaves the pictures out, as CI does. |
+| `npm run fetch:official` | Saves the official card list to `.cache/`: block icons, every printing's data and text, and the pictures of the newer cards and of the printings the engine lacks. `-- --if-missing` only reads the list again when a file is missing; pictures are always fetched only when missing. `-- --no-images` leaves the pictures out, as CI does. |
 | `scripts/publish-github.sh` | Copies `main` to the public GitHub repository as one commit under the account's no-reply address, after the card content check and a scan for personal details and keys (`--dry-run` to check only). |
 | `scripts/deploy-cloudflare.sh` | Builds the site and uploads it, with the password screen, to the Cloudflare Pages project `sandpiece`. |
 | `npm run draft:cards` | Drafts a definition file for each card on the official list that the engine and `src/sets/` lack. See [Adding a new set](#adding-a-new-set). |
@@ -414,6 +415,15 @@ block icon and ban status.
 - **Block icons** are printed on each printing, and only the official card list gives them.
   `npm run fetch:official` saves them to `.cache/official-cardlist.json`, which is never committed
   because it names thousands of cards. Without it the catalog builds with block icons empty.
+- **Printings the engine lacks:** TCG Engines lists only some printings of each card, so the
+  catalog adds every other printing the official card list has for a card in the pool
+  (`src/catalog/official-printings.ts`), such as the Tournament Pack Vol.3 art of ST01-007 Nami
+  (`ST01-007_p2`). Each counts for the set of the product it is listed under (`P` for promotion
+  cards, the card's own set for other products) and is named by that product when its set does
+  not say it, as in "Tournament Pack Vol.3". They are read from `.cache/official-cards.json` when
+  the app builds, never written to a file: hundreds of them in one file would be a copied card
+  list. Their pictures are saved and served like the newer cards' (see
+  [Adding a new set](#adding-a-new-set)). Without the official list only the engine's printings show.
 - **Bans:** `src/catalog/banlist.ts` holds the official banned cards and banned pairs, with the
   date each took effect and its source page.
 - **Regulations:** `src/catalog/regulation.ts` holds which sets each official regulation allows,

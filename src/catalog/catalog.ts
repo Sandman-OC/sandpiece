@@ -2,12 +2,14 @@
 // with its printed data, set and release date, block icon and ban status.
 // Built when the app or a script loads, from the submodule's cards, the
 // official product list in sets.ts, the ban list in banlist.ts and, when it
-// has been fetched, the official card list's block icons.
+// has been fetched, the official card list's block icons and the printings
+// the engine lacks (official-printings.ts).
 import type { OPCard } from '@tcg/op-types';
 import { BANNED, BANNED_PAIRS } from './banlist.ts';
 import type { OfficialCardList, OfficialEntry } from './official.ts';
-import { TRIGGER_MARKER } from '../sets/define.ts';
+import { cardImageUrl, TRIGGER_MARKER } from '../sets/define.ts';
 import type { OfficialCard, OfficialCards } from '../sets/official-cards.ts';
+import { officialPrintings } from './official-printings.ts';
 import { setById, type CardSet } from './sets.ts';
 
 export interface CatalogPrinting {
@@ -147,6 +149,7 @@ export function buildCatalog(
   const index = indexOfficial(officialList);
   const texts = new Map(Object.values(officialCards?.series ?? {}).flat().map((c) => [c.id, c]));
   const bans = new Map(BANNED.map((b) => [b.cardId, b]));
+  const added = officialPrintings(cards, officialCards);
   const official = (printingId: string, set: CardSet | undefined) => {
     const listing = officialListing(index, printingId, set);
     return {
@@ -167,6 +170,9 @@ export function buildCatalog(
       imageUrl: p.imageUrl,
       ...official(p.id, setById(p.setCode)),
     }));
+    for (const p of added.get(card.id) ?? []) {
+      printings.push({ id: p.id, setId: p.setId, rarity: p.rarity, variant: p.variant, imageUrl: cardImageUrl(p.id), ...official(p.id, setById(p.setId)) });
+    }
     return {
       id: card.id,
       name: card.i18n.en.name ?? card.name,
