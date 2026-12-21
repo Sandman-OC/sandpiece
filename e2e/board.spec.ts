@@ -259,3 +259,76 @@ test("the computer's attack draws an arrow with both powers and names the step, 
     new RegExp(`^.+ ${powers[0]} vs .+ ${powers[1]} · (attack fails|\\d damage|K\\.O\\.|no K\\.O\\.)$`),
   );
 });
+
+// Pro splits its guesses across bot workers that the page starts, because
+// Safari cannot start a worker inside a worker (WebKit bug 322883); with one
+// processor it searches in the game's worker. Either way its moves arrive.
+// Returns the scripts of the workers the page started and, for each bot
+// worker, how many answers it sent on its port during the computer's turn.
+async function playProFirstTurn(page: Page, processors?: number) {
+  await page.addInitScript((processors) => {
+    if (processors !== undefined) Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => processors });
+    const started: string[] = [];
+    (window as unknown as { workersStarted: string[] }).workersStarted = started;
+    const Native = window.Worker;
+    window.Worker = class extends Native {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        started.push(new URL(url, location.href).href);
+      }
+    };
+  }, processors);
+  await page.goto('/?pace=0#play');
+  await page.getByLabel('Seed').fill('s1');
+  await page.getByLabel('Computer level').selectOption('pro');
+  await page.getByRole('radio', { name: 'Second' }).check();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await expect(page.locator('button[data-move="keepHand"]')).toBeVisible();
+  const started = await page.evaluate(() => (window as unknown as { workersStarted: string[] }).workersStarted);
+  await expect.poll(() => page.workers().length).toBe(started.length);
+  // A bot worker answers the game's worker only through its port.
+  const bots = page.workers().filter((w) => started.indexOf(w.url()) > 0);
+  for (const bot of bots) {
+    await bot.evaluate(() => {
+      const scope = self as unknown as { answers: number };
+      scope.answers = 0;
+      const send = MessagePort.prototype.postMessage;
+      MessagePort.prototype.postMessage = function (this: MessagePort, ...args: Parameters<MessagePort['postMessage']>) {
+        scope.answers++;
+        return send.apply(this, args);
+      } as MessagePort['postMessage'];
+    });
+  }
+  await send(page, page.locator('button[data-move="keepHand"]'));
+  // The computer goes first: its turn is over once the player's turn starts.
+  await expect(page.getByTestId('status')).toHaveText(/^Turn 2 · Your first turn/, { timeout: 5 * 60_000 });
+  await expect(page.locator('.log li')).not.toHaveCount(0);
+  return {
+    processors: await page.evaluate(() => navigator.hardwareConcurrency),
+    started,
+    answers: await Promise.all(bots.map((bot) => bot.evaluate(() => (self as unknown as { answers: number }).answers))),
+  };
+}
+
+test('pro splits its search across one bot worker per spare processor, all started by the page, and plays its turn', async ({ page }) => {
+  test.setTimeout(6 * 60_000);
+  const { processors, started, answers } = await playProFirstTurn(page);
+  test.skip(processors < 3, 'This device has too few processors to split the search.');
+  const bots = Math.min(12, processors - 1);
+  // The game's worker first, then the bot workers, all from one script.
+  expect(started).toHaveLength(bots + 1);
+  expect(new Set(started.slice(1)).size).toBe(1);
+  expect(started[1]).not.toBe(started[0]);
+  expect(page.workers()).toHaveLength(bots + 1);
+  // Every bot worker answered its share of the computer's search.
+  expect(answers).toHaveLength(bots);
+  for (const n of answers) expect(n).toBeGreaterThan(0);
+});
+
+test('pro on a device with one processor starts no bot workers and plays its turn', async ({ page }) => {
+  test.setTimeout(6 * 60_000);
+  const { processors, started } = await playProFirstTurn(page, 1);
+  expect(processors).toBe(1);
+  expect(started).toHaveLength(1);
+  expect(page.workers()).toHaveLength(1);
+});

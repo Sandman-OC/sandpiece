@@ -219,7 +219,9 @@ How it is built:
   the counts, never the computer's hand, either deck's order or face-down Life. Log lines that are
   not public keep their card ids only when they are yours.
 - The computer is one of the bots below, run in the game's worker (`src/game/computer.ts`). It
-  gets its own seat's view and its legal moves, nothing more.
+  gets its own seat's view and its legal moves, nothing more. For pro, the page also starts one
+  bot worker per spare processor and hands the game worker a message port to each, which splits
+  pro's search across them; the page never sees what passes through the ports.
 - Effects the engine cannot run are settled at once, as TCG Engines' own bot games do.
 - Card pictures load from each card's image link; the newer cards' pictures come from the app
   itself (see [Adding a new set](#adding-a-new-set)). `public/sw.js`, a service worker, keeps every
@@ -388,8 +390,8 @@ The engine's own dependencies (`immer`, `mutative`, `zod`) are installed in this
 
 ### Engine fixes
 
-`scripts/engine-patches.mjs` holds fixes for engine defects that freeze a game and are not fixed
-upstream yet. Each replaces one exact passage of an engine file as the file is read: Node applies
+`scripts/engine-patches.mjs` holds fixes for engine defects that freeze or badly slow a game and
+are not fixed upstream yet. Each replaces one exact passage of an engine file as the file is read: Node applies
 them in `scripts/tcg-resolve.mjs`, and Vite in `vite.config.ts`, for the page and the board's
 worker. The submodule itself stays as pinned, and type checking reads it unpatched.
 
@@ -399,6 +401,11 @@ worker. The submodule itself stays as pinned, and type checking reads it unpatch
   whose conditions read cost (OP17-082 Sanji) the two lookups started each other again for every
   Character out: playing Thatch beside Sanji ran for minutes. It now returns in under a second
   (`test/engine-patches.test.ts`).
+- **One fingerprint per settling pass** (`engine/continuous-cost.ts`): every read of a settled cost
+  or power checks the settlement against a JSON copy of the game. Working out base powers for one
+  settling pass read every card, so it copied the whole game once per card; the copy is now kept
+  for that read-only pass. In a 40-card position, declaring an attack made 137 copies before and 20
+  after (`test/engine-patches.test.ts`).
 
 If a patch's passage is no longer in its file, loading the engine stops with the patch's name.
 
@@ -563,8 +570,19 @@ keep their tests: they then check the engine's own version of the card.
 
 `src/bots/` holds the computer opponents. The page asks a bot for a move with `createBot(level,
 { seed })` from `src/bots/client.ts`, then `bot.choose(match, seat)`, which returns a command the
-page applies with `applyMove`. The board's game already runs in a worker, so it calls the same
-`decide` there directly (`src/game/computer.ts`), with the same request and the same check.
+page applies with `applyMove`. The board's game already runs in a worker, so for easy, medium
+and hard it calls the same `decide` there directly (`src/game/computer.ts`), with the same request
+and the same check. For pro it sends that request over its ports to the bot workers the page
+started (`src/game/worker.ts`) and checks the merged answer the same way.
+
+Pro can split its search across several workers: `createBot('pro', { seed, workers: 4 })`, or on
+the board one worker per processor the device reports, less one, up to 12. Each worker gets the
+same request and every n-th of pro's 12 guesses (`splitRequest` in `src/bots/decide.ts`), and the
+replies are merged into one choice (`mergeReplies`). The page starts every bot worker itself,
+because Safari cannot start a worker from inside a worker
+([WebKit bug 322883](https://bugs.webkit.org/show_bug.cgi?id=322883)), and shows an error if one
+fails to load or stops. With one worker the search is not split, and on the board the game's
+worker searches itself.
 
 ### What a bot is shown
 
@@ -608,7 +626,7 @@ as it was, the bot is not offered it again that turn.
 | Easy | TCG Engines' aggressive style, with one move in four picked at random. |
 | Medium | TCG Engines' balanced style. |
 | Hard | Guesses the other player's hidden cards 4 ways, tries up to 8 moves with 6 ways to play out the rest of its turn, and scores the board at the end of the turn. |
-| Pro | Guesses 12 ways from the tournament lists for the other player's Leader, tries up to 16 moves, and plays on through the other player's next turn before scoring. |
+| Pro | Guesses 12 ways from the tournament lists for the other player's Leader, tries up to 16 moves, and plays on through the other player's next turn before scoring; it compares every move one guess at a time and can split its guesses across one worker per spare processor. |
 
 How hard and pro guess and choose:
 
@@ -624,14 +642,22 @@ How hard and pro guess and choose:
   seen. The board does not offer open lists: what pro knows of your deck is what anyone could
   read of the tournament field.
 - **Choosing:** a bot plays each move it tries, then plays on in every guess, and takes the move
-  with the best average score. A move that wins in every guess is taken at once.
+  with the best average score. A move that wins in every guess is taken over any other: hard
+  and an unsplit pro stop searching there, and a pro split across workers takes it once every
+  worker has answered. Both go guess by guess, playing every move they try in each guess.
+  Hard plays each move straight to the end of its turn. Pro plays every move to the end of its
+  own turn before playing any on through the reply, so when its time runs out it has compared all
+  of them: over the guesses it finished through the reply, else at the end of its own turn, else
+  in the guess it was part way through. Hard, cut short before it has played every move in its
+  first guess, plays the first move it tried.
 - **Plan:** the engine takes 25 to 100 milliseconds to play one simulated move, so a bot searches
   once and keeps the rest of the chosen line as its plan. It plays the plan while the board,
   as far as it can see it, is the one the line foresaw, and searches again when it is not, such
   as after a counter it did not expect.
 - **Time:** each search stops at its budget (`DEFAULT_BUDGETS` in `src/bots/protocol.ts`: 400
-  simulated moves or 10 seconds for hard, 1,500 or 30 seconds for pro), keeping the best move
-  from the guesses it finished.
+  simulated moves or 10 seconds for hard, 3,600 or 30 seconds for pro), keeping the best move
+  from the guesses it finished. Pro's moves are shared out across its workers, so on a desktop
+  with 12 workers each plays 300 of them on its own guess.
 
 ### The field
 
@@ -704,13 +730,14 @@ guesses at them, and the number of possible hands and decks is far too large to 
 them. Pro searches the most, but it is not optimal: it tries a few moves and lines of play, not
 every one, and scores where they end with a hand-made score, not by playing every game to its
 end. The engine is the limit: at 25 to 100 milliseconds a simulated move, pro's 30 seconds cover
-a few hundred moves on a desktop and fewer on a phone. A move that wins in every guess is still
-not certain to win in every hand the other player could hold.
+a few hundred moves in each worker on a desktop and fewer on a phone. A move that wins in every
+guess is still not certain to win in every hand the other player could hold.
 
 ### Strength
 
 Measured with `npm run test:bots` at the default budgets, every Leader taking part, seats
-swapped every other game. A win rate comes with its 95% Wilson interval.
+swapped every other game. The pro rows were measured before pro's anytime search, with its
+earlier budget of 1,500 simulated moves in one worker. A win rate comes with its 95% Wilson interval.
 
 | Pairing | Games | Won by the first | Win rate (95% interval) |
 | --- | --- | --- | --- |

@@ -6,11 +6,16 @@ import type { EngineCommand } from '@tcg/op-engine';
 import type { Match, Seat } from '../engine/adapter.ts';
 import { decide } from '../bots/decide.ts';
 import { BotMemory, botRequest, checkDecision } from '../bots/host.ts';
+import type { BotReply, BotRequest } from '../bots/protocol.ts';
 import type { Level } from './protocol.ts';
 
 export interface ComputerPlayer {
   readonly level: Level;
   choose(match: Match, seat: Seat): EngineCommand;
+  /** The request for the seat's move, for a page that asks its own bot workers. */
+  request(match: Match, seat: Seat): BotRequest;
+  /** The command a reply to request's request stands for, checked against its moves. */
+  answer(match: Match, request: BotRequest, reply: BotReply): EngineCommand;
 }
 
 export const LEVELS: readonly { id: Level; name: string; description: string }[] = [
@@ -24,15 +29,21 @@ export const LEVELS: readonly { id: Level; name: string; description: string }[]
 export function computerFor(level: Level, seed: string): ComputerPlayer {
   const memory = new BotMemory();
   let move = 0;
-  return {
+  const player: ComputerPlayer = {
     level,
-    choose(match, seat) {
-      const request = botRequest(match, seat, level, `computer:${level}:${seed}:${move++}`, { memory });
-      const reply = decide(request);
+    request(match, seat) {
+      return botRequest(match, seat, level, `computer:${level}:${seed}:${move++}`, { memory });
+    },
+    answer(match, request, reply) {
       const checked = checkDecision(reply.decision, request.moves);
       if (!checked.ok) throw new Error(`The ${level} computer chose a move it may not make: ${checked.reason}`);
       memory.record(match, checked.command, reply.plan);
       return checked.command;
     },
+    choose(match, seat) {
+      const request = player.request(match, seat);
+      return player.answer(match, request, decide(request));
+    },
   };
+  return player;
 }

@@ -58,7 +58,7 @@ export default defineConfig({
   plugins: [enginePatches(), react(), cardImages()],
   // The engine runs in the board's Web Worker, and a build bundles workers
   // with these plugins only, not the ones above. The bots' Web Worker is
-  // started as a module worker (src/bots/client.ts); Vite would otherwise
+  // started as a module worker (src/bots/pool.ts); Vite would otherwise
   // build workers as classic scripts.
   worker: { format: 'es', plugins: () => [enginePatches()] },
   resolve: {

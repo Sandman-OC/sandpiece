@@ -9,7 +9,9 @@
 // - pro: searches through the other player's reply turn too, across 12
 //   guesses, more moves and a longer budget. Its guesses are dealt from the
 //   tournament lists for the other player's Leader (field.ts) and keep the
-//   cards it saw revealed earlier (host.ts's memory).
+//   cards it saw revealed earlier (host.ts's memory). The page may split its
+//   guesses across several workers (splitRequest) and merge their replies
+//   (mergeReplies).
 //
 // The engine's styles read a whole match state, so every level reads one
 // filled in from the seat view by a guess (sample.ts): none of them ever sees
@@ -17,10 +19,10 @@
 // moves sense.ts leaves.
 import { createRandomAPI } from '@tcg/engine-core';
 import { AGGRESSIVE, BALANCED, styleCommand, toDecision, withheldEffects } from './policy.ts';
-import type { BotDecision, BotReply, BotRequest } from './protocol.ts';
+import { PRO_GUESSES, type BotDecision, type BotReply, type BotRequest } from './protocol.ts';
 import { savedField } from './field.ts';
 import { fillHidden, type GuessGuide } from './sample.ts';
-import { HARD, PRO, searchTurn } from './search.ts';
+import { HARD, mergeParts, PRO, searchShare, searchTurn, type SearchResult } from './search.ts';
 import { sensibleMoves } from './sense.ts';
 
 // How often the easy bot plays a random legal move in place of its style's.
@@ -33,29 +35,62 @@ export function decide(request: BotRequest): BotReply {
   const guide: GuessGuide = level === 'pro' ? { field: savedField(), ...(request.revealed ? { revealed: request.revealed } : {}) } : {};
   const guess = fillHidden(view, `${seed}:0`, request.opponentDeckList, guide);
   const moves = sensibleMoves(guess, view.seat, request.moves);
-  const stats = { steps: 0, samples: 1, lines: 0, sureWin: false, followedPlan: false };
-  let decision: BotDecision;
-  let plan: BotReply['plan'];
+  if (level === 'pro' && request.guesses) {
+    const found = searchShare(view, moves, seed, request.budget, PRO, request.opponentDeckList, request.plan ?? [], request.guesses, guide);
+    if (!('rounds' in found)) return searchReply(found, started);
+    // The balanced style's pick stands as the decision should the page not merge this part.
+    const stats = { steps: found.steps, samples: request.guesses.length, lines: 0, sureWin: false, followedPlan: false };
+    return { decision: found.candidates[0]!, stats: { ...stats, ms: Math.round(performance.now() - started) }, part: found };
+  }
   if (level === 'hard' || level === 'pro') {
     const profile = level === 'pro' ? PRO : HARD;
-    const result = searchTurn(view, moves, seed, request.budget, profile, request.opponentDeckList, request.plan, guide);
-    decision = result.decision;
-    plan = result.plan;
-    Object.assign(stats, {
-      steps: result.steps,
-      samples: result.samples,
-      lines: result.lines,
-      sureWin: result.sureWin,
-      followedPlan: result.followedPlan,
-    });
-  } else {
-    const random = createRandomAPI(`${seed}:${level}`);
-    if (level === 'easy' && random.random() < EASY_RANDOM_MOVE) {
-      decision = { moveId: moves[Math.floor(random.random() * moves.length)]!.id };
-    } else {
-      const command = styleCommand(guess, view.seat, level === 'easy' ? AGGRESSIVE : BALANCED, withheldEffects(guess, view.seat, moves));
-      decision = toDecision(command, moves) ?? { moveId: moves[0]!.id };
-    }
+    return searchReply(searchTurn(view, moves, seed, request.budget, profile, request.opponentDeckList, request.plan, guide), started);
   }
-  return { decision, stats: { ...stats, ms: Math.round(performance.now() - started) }, ...(plan?.length ? { plan } : {}) };
+  const random = createRandomAPI(`${seed}:${level}`);
+  let decision: BotDecision;
+  if (level === 'easy' && random.random() < EASY_RANDOM_MOVE) {
+    decision = { moveId: moves[Math.floor(random.random() * moves.length)]!.id };
+  } else {
+    const command = styleCommand(guess, view.seat, level === 'easy' ? AGGRESSIVE : BALANCED, withheldEffects(guess, view.seat, moves));
+    decision = toDecision(command, moves) ?? { moveId: moves[0]!.id };
+  }
+  const stats = { steps: 0, samples: 1, lines: 0, sureWin: false, followedPlan: false };
+  return { decision, stats: { ...stats, ms: Math.round(performance.now() - started) } };
+}
+
+function searchReply(result: SearchResult, started: number): BotReply {
+  const stats = {
+    steps: result.steps,
+    samples: result.samples,
+    lines: result.lines,
+    ...(result.ownTurnLines === undefined ? {} : { ownTurnLines: result.ownTurnLines }),
+    sureWin: result.sureWin,
+    followedPlan: result.followedPlan,
+    ms: Math.round(performance.now() - started),
+  };
+  return { decision: result.decision, stats, ...(result.plan.length ? { plan: result.plan } : {}) };
+}
+
+/**
+ * A pro request as the requests for up to `workers` workers, each weighing
+ * every workers-th guess of the same view, moves and seed. Any other level,
+ * or one worker, is not split.
+ */
+export function splitRequest(request: BotRequest, workers: number): BotRequest[] {
+  const parts = Math.min(workers, PRO_GUESSES);
+  if (request.level !== 'pro' || parts <= 1) return [request];
+  return Array.from({ length: parts }, (_, k) => ({
+    ...request,
+    guesses: Array.from({ length: PRO_GUESSES }, (_, s) => s).filter((s) => s % parts === k),
+  }));
+}
+
+/** One reply from the replies to splitRequest's requests, in any order. */
+export function mergeReplies(replies: readonly BotReply[]): BotReply {
+  const ms = Math.max(...replies.map((r) => r.stats.ms));
+  const parts = replies.flatMap((r) => (r.part ? [r.part] : []));
+  // A position with nothing to search gives every worker the same decision.
+  if (parts.length < replies.length) return replies.find((r) => !r.part)!;
+  const reply = searchReply(mergeParts(parts, PRO), performance.now());
+  return { ...reply, stats: { ...reply.stats, ms } };
 }

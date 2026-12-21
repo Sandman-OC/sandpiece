@@ -6,9 +6,13 @@ import type { EngineCommand } from '@tcg/op-engine';
 import type { Move } from '../engine/adapter.ts';
 import type { SeatView } from '../engine/seat-view.ts';
 import type { PlanStep } from './plan.ts';
+import type { SearchPart } from './search.ts';
 
 export type BotLevel = 'easy' | 'medium' | 'hard' | 'pro';
 export const BOT_LEVELS: readonly BotLevel[] = ['easy', 'medium', 'hard', 'pro'];
+
+/** Guesses at the hidden cards pro weighs each move across. */
+export const PRO_GUESSES = 12;
 
 export interface BotBudget {
   /** Wall-clock time a searching bot (hard, pro) may think about one move. */
@@ -25,12 +29,15 @@ export interface BotBudget {
 // when the game leaves it (plan.ts), so these are mostly spent once or twice
 // a turn. A desktop simulates 10 to 40 commands a second, depending on the
 // cards in play, and may stop at the time before the steps; a phone, several
-// times slower, stops at the time with fewer lines weighed.
+// times slower, stops at the time with fewer lines weighed. Pro's steps are
+// shared out across the bot workers it splits its guesses over: on a desktop
+// with 12 workers each gets 300, which the slowest positions measured (about
+// 10 commands a second) still finish within the 30 seconds.
 export const DEFAULT_BUDGETS: Record<BotLevel, BotBudget> = {
   easy: { ms: 0, steps: 0 },
   medium: { ms: 0, steps: 0 },
   hard: { ms: 10000, steps: 400 },
-  pro: { ms: 30000, steps: 1500 },
+  pro: { ms: 30000, steps: 3600 },
 };
 
 export interface BotRequest {
@@ -54,6 +61,11 @@ export interface BotRequest {
   revealed?: Record<string, string>;
   /** The plan the bot's last reply this turn left, which only hard and pro make. */
   plan?: PlanStep[];
+  /**
+   * The guesses this worker weighs when the page splits one pro search
+   * across several workers (splitRequest); the reply then carries a part.
+   */
+  guesses?: number[];
 }
 
 export type BotDecision =
@@ -68,6 +80,8 @@ export interface BotStats {
   samples: number;
   /** Lines of play the hard bot finished and scored. */
   lines: number;
+  /** Lines pro scored at the end of its own turn, before playing on through the reply. */
+  ownTurnLines?: number;
   /** True when a line won in every guess. */
   sureWin: boolean;
   /** True when the move came from the plan, with no search. */
@@ -79,4 +93,6 @@ export interface BotReply {
   decision: BotDecision;
   stats: BotStats;
   plan?: PlanStep[];
+  /** What one worker of a split search found, which mergeReplies turns into the decision. */
+  part?: SearchPart;
 }

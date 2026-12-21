@@ -55,7 +55,15 @@ export interface Snapshot extends BoardSnapshot {
 }
 
 export type ToWorker =
-  | { type: 'start'; settings: GameSettings; pace: number }
+  /**
+   * botPorts: one message port to each bot worker the page started for a
+   * pro game. With two or more the game worker splits pro's search across
+   * them; otherwise it searches itself. The page starts the bot workers
+   * because Safari cannot start a worker inside a worker (WebKit bug
+   * 322883), and the requests go through the ports, so the computer's view
+   * never reaches the page.
+   */
+  | { type: 'start'; settings: GameSettings; pace: number; botPorts?: MessagePort[] }
   | { type: 'play'; command: GameCommand };
 
 export type FromWorker =

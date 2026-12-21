@@ -1,22 +1,20 @@
-// A computer opponent for the board: it asks its Web Worker for each move and
-// checks the answer before handing back an engine command.
+// A computer opponent: it asks its Web Workers for each move and checks the
+// answer before handing back an engine command. With several workers, pro's
+// guesses are split across them. (The board's game runs in a worker of its
+// own and asks bot workers the page started through message ports.)
 //
 //   const bot = createBot('hard', { seed: 'game-1' });
 //   const { command } = await bot.choose(match, 'north');
 //   match = applyMove(match, command).match;
 //   bot.dispose();
 import type { Match, Seat } from '../engine/adapter.ts';
+import { mergeReplies, splitRequest } from './decide.ts';
 import { BotMemory, botRequest, checkDecision } from './host.ts';
+import { BotPool, browserWorker, type BotWorker } from './pool.ts';
 import type { BotBudget, BotLevel, BotStats } from './protocol.ts';
-import type { WorkerReply, WorkerRequest } from './worker.ts';
 import type { EngineCommand } from '@tcg/op-engine';
 
-/** The part of a Web Worker a bot uses; tests stand in their own. */
-export interface BotWorker {
-  postMessage(message: WorkerRequest): void;
-  addEventListener(type: 'message', listener: (event: MessageEvent<WorkerReply>) => void): void;
-  terminate(): void;
-}
+export type { BotWorker } from './pool.ts';
 
 export interface BotOptions {
   /** Each move's seed is this, the seat and the move number. */
@@ -25,6 +23,8 @@ export interface BotOptions {
   budget?: BotBudget;
   /** Lets the bot see the other player's deck list, for matches played with open lists. */
   openDeckLists?: boolean;
+  /** Workers to split pro's guesses across; 1 by default, which does not split. */
+  workers?: number;
   createWorker?: () => BotWorker;
 }
 
@@ -34,21 +34,11 @@ export interface Bot {
   dispose(): void;
 }
 
-function browserWorker(): BotWorker {
-  return new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'sandpiece-bot' }) as BotWorker;
-}
-
 export function createBot(level: BotLevel, options: BotOptions): Bot {
-  const worker = (options.createWorker ?? browserWorker)();
-  const waiting = new Map<number, { resolve: (r: WorkerReply) => void }>();
-  let nextId = 0;
+  const createWorker = options.createWorker ?? (() => browserWorker() as BotWorker);
+  const pool = new BotPool(Array.from({ length: Math.max(1, options.workers ?? 1) }, createWorker), level);
   let moveNumber = 0;
   const memory = new BotMemory();
-  worker.addEventListener('message', (event) => {
-    const entry = waiting.get(event.data.id);
-    waiting.delete(event.data.id);
-    entry?.resolve(event.data);
-  });
   return {
     level,
     async choose(match, seat) {
@@ -57,19 +47,16 @@ export function createBot(level: BotLevel, options: BotOptions): Bot {
         ...(options.openDeckLists ? { openDeckLists: true } : {}),
         memory,
       });
-      const id = nextId++;
-      const answer = await new Promise<WorkerReply>((resolve) => {
-        waiting.set(id, { resolve });
-        worker.postMessage({ id, request });
-      });
-      if ('error' in answer) throw new Error(`The ${level} bot failed: ${answer.error}`);
-      const checked = checkDecision(answer.reply.decision, request.moves);
+      const parts = splitRequest(request, pool.size);
+      const replies = await pool.ask(parts);
+      const reply = parts.length === 1 ? replies[0]! : mergeReplies(replies);
+      const checked = checkDecision(reply.decision, request.moves);
       if (!checked.ok) throw new Error(`The ${level} bot chose an illegal move, ${checked.reason}`);
-      memory.record(match, checked.command, answer.reply.plan);
-      return { command: checked.command, stats: answer.reply.stats };
+      memory.record(match, checked.command, reply.plan);
+      return { command: checked.command, stats: reply.stats };
     },
     dispose() {
-      worker.terminate();
+      pool.dispose();
     },
   };
 }

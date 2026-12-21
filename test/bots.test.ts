@@ -22,8 +22,11 @@ import { canSee, HIDDEN_CARD, seatView } from '../src/engine/seat-view.ts';
 import { decide } from '../src/bots/decide.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { createBot, type BotWorker } from '../src/bots/client.ts';
+import { BotPool } from '../src/bots/pool.ts';
 import { fillHidden } from '../src/bots/sample.ts';
-import { BOT_LEVELS, type BotLevel } from '../src/bots/protocol.ts';
+import { mergeParts, PRO, searchShare } from '../src/bots/search.ts';
+import { sensibleMoves } from '../src/bots/sense.ts';
+import { BOT_LEVELS, type BotBudget, type BotLevel } from '../src/bots/protocol.ts';
 import type { WorkerReply, WorkerRequest } from '../src/bots/worker.ts';
 
 // Zoro (red) against Crocodile (blue), the adapter tests' starter Leaders.
@@ -31,6 +34,35 @@ const SOUTH_LEADER = 'ST01-001';
 const NORTH_LEADER = 'ST03-001';
 // Small fixed budgets keep the searching levels quick and the same on any computer.
 const BUDGET = { ms: Infinity, steps: 16 };
+
+/**
+ * Stands in for a browser's Web Worker: each message crosses a structured
+ * clone, as postMessage does, and worker.ts's decide answers it.
+ */
+function standInWorker(posted: WorkerRequest[] = []): BotWorker {
+  let listener: ((event: MessageEvent<WorkerReply>) => void) | null = null;
+  return {
+    postMessage(message) {
+      const copy = structuredClone(message);
+      posted.push(copy);
+      queueMicrotask(() => listener?.({ data: structuredClone({ id: copy.id, reply: decide(copy.request) }) } as MessageEvent<WorkerReply>));
+    },
+    addEventListener(_type, l) {
+      listener = l;
+    },
+    terminate() {},
+  };
+}
+
+/** Pro's move with its guesses split across stand-in workers, as the board's page splits them. */
+async function splitPro(match: Match, workers: number, budget: BotBudget, posted: WorkerRequest[] = []) {
+  const bot = createBot('pro', { seed: 'same-seed', budget, workers, createWorker: () => standInWorker(posted) });
+  try {
+    return await bot.choose(match, 'south');
+  } finally {
+    bot.dispose();
+  }
+}
 
 function northHidden(match: Match): string[] {
   return Object.values(match.state.cards)
@@ -292,20 +324,7 @@ test('the page refuses a bot answer that is not one of the legal moves', () => {
 
 test('a bot asks its worker with only the seat view and legal moves, and returns a checked command', async () => {
   const posted: WorkerRequest[] = [];
-  let listener: ((event: MessageEvent<WorkerReply>) => void) | null = null;
-  // Stands in for the browser's Web Worker: the message crosses a structured
-  // clone, as postMessage does, and worker.ts's decide answers it.
-  const worker: BotWorker = {
-    postMessage(message) {
-      const copy = structuredClone(message);
-      posted.push(copy);
-      queueMicrotask(() => listener?.({ data: { id: copy.id, reply: decide(copy.request) } } as MessageEvent<WorkerReply>));
-    },
-    addEventListener(_type, l) {
-      listener = l;
-    },
-    terminate() {},
-  };
+  const worker = standInWorker(posted);
   const m = createMatch({
     seed: 'client',
     firstPlayer: 'north',
@@ -318,4 +337,77 @@ test('a bot asks its worker with only the seat view and legal moves, and returns
   assert.deepEqual(Object.keys(posted[0]!.request).sort(), ['budget', 'level', 'moves', 'seed', 'view']);
   for (const id of m.state.players.south.hand) assert.equal(posted[0]!.request.view.state.cards[id]!.cardId, HIDDEN_CARD);
   assert.ok(applyMove(m, command).accepted);
+});
+
+// Source: the approved plan splits pro's guesses across workers the page
+// starts, and keeps the twin-match rule for the split search: each worker
+// gets the same seat view, moves and seed and only its own guesses.
+test('pro split across workers sends each the seat view and its own guesses, and chooses the same in twin matches', async () => {
+  const { a, b } = twinMatches();
+  const budget = { ms: Infinity, steps: 240 };
+  const posted: WorkerRequest[] = [];
+  const fromA = await splitPro(a, 4, budget, posted);
+  const fromB = await splitPro(b, 4, budget);
+  assert.deepEqual(fromB.command, fromA.command);
+  assert.ok(applyMove(a, fromA.command).accepted);
+  assert.equal(posted.length, 4);
+  const view = seatView(a, 'south');
+  for (const { request } of posted) assert.deepEqual(request.view, view);
+  // Each of the 12 guesses goes to exactly one worker.
+  assert.deepEqual(posted.flatMap(({ request }) => request.guesses ?? []).sort((x, y) => x - y), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+});
+
+test('pro split across workers still takes a line that wins in every guess', async () => {
+  // The position of the sure-win test above: an attack on the Leader wins whatever north holds.
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, character: [{ cardId: 'OP01-018' }], life: 3, hand: 2 },
+    { leaderCardId: NORTH_LEADER, life: 0, hand: 0 },
+    { activeSeat: 'south', seed: 'lethal' },
+  );
+  const { command, stats } = await splitPro({ state }, 3, { ms: Infinity, steps: 400 });
+  assert.equal(stats.sureWin, true);
+  assert.equal(command.type === 'declareAttack' && command.targetId, state.players.north.leaderInstanceId);
+});
+
+// Source: the approved plan asks that a pro search cut short never falls
+// back to the balanced style's move. Before, pro weighed nothing until every
+// candidate had played through the reply in a whole guess, so a short budget
+// played the balanced style's pick, the first candidate.
+test('pro cut short before any line reaches the reply takes the candidate that scored best at the end of its turn', () => {
+  // South's third turn in the seeded game the test above plays: there,
+  // another candidate scores above the balanced style's pick by the end of the turn.
+  const start = createMatch({
+    seed: 'levels',
+    players: { south: buildDeck(SOUTH_LEADER, 'levels'), north: buildDeck(NORTH_LEADER, 'levels') },
+  });
+  const game = playOut(start, { seed: 'levels', maxMoves: 160 });
+  const match = game.history.slice(0, 12).reduce((m, move) => applyMove(m, move).match, start);
+  assert.equal(match.state.activeSeat, 'south');
+  const request = botRequest(match, 'south', 'pro', 'short', { budget: { ms: Infinity, steps: 60 } });
+  const moves = sensibleMoves(fillHidden(request.view, 'short:0'), 'south', request.moves);
+  const guesses = Array.from({ length: PRO.samples }, (_, i) => i);
+  const part = searchShare(request.view, moves, 'short', request.budget, PRO, undefined, [], guesses);
+  assert.ok('rounds' in part, 'the position was searched');
+  const [round] = part.rounds;
+  assert.equal(part.rounds.length, 1, 'the budget ran out in the first guess');
+  assert.equal(round!.reply.length, 0, 'no line reached the reply');
+  assert.ok(round!.own.length > 1, `${round!.own.length} candidates scored`);
+  const best = round!.own.reduce((b, s, c) => (s.score > round!.own[b]!.score ? c : b), 0);
+  assert.notEqual(best, 0, 'a candidate scored above the balanced pick');
+  assert.deepEqual(mergeParts([part], PRO).decision, part.candidates[best]);
+});
+
+// Review finding on the board's bot workers: restarting a game while pro
+// thinks stops its workers, and the ask waiting on them must end rather than
+// keep the old game waiting forever.
+test('stopping a bot pool ends the asks still waiting on its workers', { timeout: 5000 }, async () => {
+  const silent: BotWorker = { postMessage() {}, addEventListener() {}, terminate() {} };
+  const pool = new BotPool([silent], 'pro');
+  const match = createMatch({
+    seed: 'stopped',
+    players: { south: buildDeck(SOUTH_LEADER, 'stopped'), north: buildDeck(NORTH_LEADER, 'stopped') },
+  });
+  const asked = pool.ask([botRequest(match, seatsToMove(match)[0]!, 'pro', 'stopped')]);
+  pool.dispose();
+  await assert.rejects(asked, /The pro bot failed: its workers were stopped/);
 });

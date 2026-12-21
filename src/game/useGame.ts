@@ -2,6 +2,7 @@
 // commands, and receive snapshots of the player's view. The game's record
 // comes with each snapshot and is saved here, as the worker has no local storage.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { botWorkerCount, startBotWorkers } from '../bots/pool.ts';
 import type { GameCommand } from '../engine/adapter.ts';
 import { saveReplay } from '../replay/storage.ts';
 import type { FromWorker, GameSettings, Snapshot, ToWorker } from './protocol.ts';
@@ -26,6 +27,7 @@ export interface Game {
 
 export function useGame(): Game {
   const worker = useRef<Worker | null>(null);
+  const bots = useRef<{ terminate(): void } | null>(null);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [received, setReceived] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +56,8 @@ export function useGame(): Game {
     return () => {
       w.terminate();
       worker.current = null;
+      bots.current?.terminate();
+      bots.current = null;
     };
   }, []);
 
@@ -63,7 +67,20 @@ export function useGame(): Game {
       setError(null);
       setSnapshot(null);
       setRecordId(null);
-      send({ type: 'start', settings, pace: paceFromAddress() });
+      bots.current?.terminate();
+      bots.current = null;
+      // Pro's search is split across bot workers the page starts, one per
+      // spare processor; with one, the game worker searches itself.
+      const count = settings.level === 'pro' ? botWorkerCount(navigator.hardwareConcurrency || 1) : 1;
+      if (count > 1) {
+        const started = startBotWorkers(count, (message) => {
+          if (bots.current === started) setError(message);
+        });
+        bots.current = started;
+        worker.current?.postMessage({ type: 'start', settings, pace: paceFromAddress(), botPorts: started.ports } satisfies ToWorker, started.ports);
+      } else {
+        send({ type: 'start', settings, pace: paceFromAddress() });
+      }
     },
     [send],
   );

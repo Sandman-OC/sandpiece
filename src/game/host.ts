@@ -17,6 +17,7 @@ import {
   type Match,
   type Seat,
 } from '../engine/adapter.ts';
+import type { BotReply, BotRequest } from '../bots/protocol.ts';
 import { newRecordId, RECORD_FORMAT, SANDPIECE_VERSION, type GameRecord, type GameResult } from '../replay/record.ts';
 import { computerFor, type ComputerPlayer } from './computer.ts';
 import { deckFor } from './decks.ts';
@@ -127,11 +128,28 @@ export class GameHost {
     if (!this.computerToMove()) return false;
     const moves = legalMoves(this.match, COMPUTER_SEAT);
     if (moves.length === 0) return false;
-    const choice = this.computer.choose(this.match, COMPUTER_SEAT);
+    this.playComputer(this.computer.choose(this.match, COMPUTER_SEAT));
+    return true;
+  }
+
+  /**
+   * The request for the computer's next move, for the page's bot workers to
+   * answer (answerComputer), or null when it has none to make.
+   */
+  computerRequest(): BotRequest | null {
+    if (!this.computerToMove() || legalMoves(this.match, COMPUTER_SEAT).length === 0) return null;
+    return this.computer.request(this.match, COMPUTER_SEAT);
+  }
+
+  /** Plays the computer's move from the reply to computerRequest's request. */
+  answerComputer(request: BotRequest, reply: BotReply): void {
+    this.playComputer(this.computer.answer(this.match, request, reply));
+  }
+
+  private playComputer(choice: GameCommand) {
     const result = applyAndSettle(this.match, choice);
     if (result.refused) throw new Error(`The engine refused the computer's move ${JSON.stringify(choice)}: ${result.refused}`);
     this.advance(result.match, choice);
-    return true;
   }
 
   /** Applies a command from the player. Only commands for the player's seat are taken. */
