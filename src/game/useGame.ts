@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { botWorkerCount, startBotWorkers } from '../bots/pool.ts';
 import type { GameCommand } from '../engine/adapter.ts';
+import type { DealtList } from '../field/deal.ts';
 import { saveReplay } from '../replay/storage.ts';
 import type { FromWorker, GameSettings, Snapshot, ToWorker } from './protocol.ts';
 
@@ -21,6 +22,8 @@ export interface Game {
   error: string | null;
   /** The saved replay of the game being played; null until it is saved. */
   recordId: string | null;
+  /** The tournament list the computer was dealt, when its deck is one; for the game-over dialog. */
+  computerList: DealtList | null;
   start(settings: GameSettings): void;
   play(command: GameCommand): void;
 }
@@ -32,6 +35,7 @@ export function useGame(): Game {
   const [received, setReceived] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [recordId, setRecordId] = useState<string | null>(null);
+  const [computerList, setComputerList] = useState<DealtList | null>(null);
 
   useEffect(() => {
     const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -41,6 +45,7 @@ export function useGame(): Game {
         setSnapshot(message.snapshot);
         setReceived((n) => n + 1);
       } else if (message.type === 'record') {
+        setComputerList(message.record.computerList ?? null);
         // Storage can refuse a save, as in a private window; the game plays
         // on, and the game-over dialog then offers no replay.
         try {
@@ -67,6 +72,7 @@ export function useGame(): Game {
       setError(null);
       setSnapshot(null);
       setRecordId(null);
+      setComputerList(null);
       bots.current?.terminate();
       bots.current = null;
       // Pro's search is split across bot workers the page starts, one per
@@ -86,5 +92,5 @@ export function useGame(): Game {
   );
   const play = useCallback((command: GameCommand) => send({ type: 'play', command }), [send]);
 
-  return { snapshot, received, error, recordId, start, play };
+  return { snapshot, received, error, recordId, computerList, start, play };
 }

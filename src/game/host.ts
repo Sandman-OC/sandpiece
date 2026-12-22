@@ -20,7 +20,8 @@ import {
 import type { BotReply, BotRequest } from '../bots/protocol.ts';
 import { newRecordId, RECORD_FORMAT, SANDPIECE_VERSION, type GameRecord, type GameResult } from '../replay/record.ts';
 import { computerFor, type ComputerPlayer } from './computer.ts';
-import { deckFor } from './decks.ts';
+import type { DealtList } from '../field/deal.ts';
+import { dealFor, deckFor } from './decks.ts';
 import type { BattleOutcome, BoardSnapshot, GameSettings, Snapshot } from './protocol.ts';
 
 export const PLAYER_SEAT: Seat = 'south';
@@ -31,13 +32,15 @@ export interface Decks {
   computer: DeckList;
 }
 
-/** Both seats' deck lists for a game's settings, as dealt. */
-export function decksFor(settings: GameSettings): Decks {
+/** Both seats' deck lists for a game's settings, as dealt, and the computer's tournament list when its deck is one. */
+export function decksFor(settings: GameSettings): Decks & { computerList: DealtList | null } {
   // The two decks draw from different seeds so a mirror match does not
   // shuffle both decks the same way.
+  const computer = dealFor(settings.computer, `${settings.seed}:computer`);
   return {
     player: deckFor(settings.player, `${settings.seed}:player`),
-    computer: deckFor(settings.computer, `${settings.seed}:computer`),
+    computer: computer.deck,
+    computerList: computer.dealt,
   };
 }
 
@@ -93,7 +96,7 @@ export class GameHost {
 
   constructor(settings: GameSettings, startedAt = new Date()) {
     this.settings = settings;
-    const decks = decksFor(settings);
+    const { computerList, ...decks } = decksFor(settings);
     this.match = startMatch(settings, decks);
     this.computer = computerFor(settings.level, settings.seed);
     this.record = {
@@ -103,6 +106,7 @@ export class GameHost {
       startedAt: startedAt.toISOString(),
       settings,
       decks,
+      ...(computerList ? { computerList } : {}),
       commands: [],
       turns: this.match.state.turnNumber,
       result: null,

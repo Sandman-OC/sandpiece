@@ -1,5 +1,6 @@
 // Playing against the computer: the setup screen, then the board.
 import { useState } from 'react';
+import { fieldLeaders } from '../field/deal.ts';
 import type { GameSettings } from '../game/protocol.ts';
 import { useGame } from '../game/useGame.ts';
 import { Board } from './Board.tsx';
@@ -12,7 +13,10 @@ const SAVED = 'sandpiece:last-game';
 function savedSettings(): GameSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVED) ?? 'null') as GameSettings | null;
-    if (saved?.player && saved.computer) return { ...defaultSettings(), ...saved, seed: randomSeed() };
+    // A Leader whose lists a field refresh dropped has nothing to deal.
+    const computer = saved?.computer;
+    const dealable = computer?.kind !== 'field' || fieldLeaders().some((l) => l.leader === computer.leaderId);
+    if (saved?.player && saved.computer && dealable) return { ...defaultSettings(), ...saved, seed: randomSeed() };
   } catch {
     // A damaged entry is replaced by the next game's choices.
   }
@@ -63,6 +67,7 @@ export function Play() {
         onPlay={game.play}
         onRestart={() => game.start(settings)}
         onNewGame={() => setChoosing(true)}
+        computerList={game.computerList}
         {...(game.recordId ? { onWatchReplay: () => (location.hash = `#replays/${game.recordId}`) } : {})}
       />
     );

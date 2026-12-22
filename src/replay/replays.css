@@ -9,6 +9,28 @@
   color: #ff9d94;
 }
 
+.replays .replay-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+/* A file held over the page, about to be dropped. */
+.replays.dropping {
+  outline: 2px dashed #7cc4f2;
+  outline-offset: -6px;
+}
+
+.replays .sim-file {
+  margin: 16px 0 20px;
+}
+
+.replays .sim-file h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
 .replay-list {
   display: grid;
   gap: 8px;
@@ -234,4 +256,47 @@
   .play .replay-back {
     padding: 3px 10px;
   }
+}
+
+.replays .mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}
+
+.replays .matchups {
+  margin: 16px 0 20px;
+}
+
+.replays .matchups h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.replays .matchups table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.replays .matchups .help {
+  margin: 6px 0 0;
+  font-size: 0.85em;
+}
+
+.replays .matchups th,
+.replays .matchups td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid #2c3e4e;
+  text-align: left;
+}
+
+.replays .matchups td {
+  text-align: right;
+}
+
+.replays .matchups thead th:not(:first-child) {
+  text-align: right;
+}
+
+.play .replay-bar .dealt-list {
+  margin: 6px 0 0;
+  text-align: center;
 }

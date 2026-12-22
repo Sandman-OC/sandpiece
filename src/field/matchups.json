@@ -1,0 +1,10170 @@
+{
+ "source": "Limitless (play.limitlesstcg.com) public API",
+ "fetched": "2026-12-21",
+ "days": 120,
+ "events": 137,
+ "matches": 8812,
+ "unknown": 1597,
+ "pairs": [
+  {
+   "leaders": [
+    "EB01-001",
+    "OP09-062"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "OP13-004"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-001",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP05-098"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP08-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP09-062"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP13-100"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP14-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP17-039"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB01-021",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "EB05-010"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP05-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP08-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP09-042"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP09-062"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP10-003"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP12-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP13-004"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP13-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP14-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP14-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP17-039"
+   ],
+   "wins": 2,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP18-021"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP18-060"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "ST10-002"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB02-010",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "EB05-010"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP05-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP09-042"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP13-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP14-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB03-001",
+    "ST38-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "EB05-010"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP05-098"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP09-042"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP09-062"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP10-003"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP12-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP14-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP14-020"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP15-058"
+   ],
+   "wins": 3,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP17-039"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP17-099"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP18-060"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB04-001",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP05-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP05-098"
+   ],
+   "wins": 3,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP08-098"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP09-042"
+   ],
+   "wins": 27,
+   "losses": 29,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP09-062"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP09-081"
+   ],
+   "wins": 3,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP10-003"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP11-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP11-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP12-061"
+   ],
+   "wins": 6,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP12-081"
+   ],
+   "wins": 2,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP13-001"
+   ],
+   "wins": 7,
+   "losses": 14,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP13-004"
+   ],
+   "wins": 4,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP13-079"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP14-001"
+   ],
+   "wins": 5,
+   "losses": 13,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP14-041"
+   ],
+   "wins": 3,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP15-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP15-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP15-058"
+   ],
+   "wins": 12,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP16-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP16-080"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP17-020"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP17-039"
+   ],
+   "wins": 51,
+   "losses": 44,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP17-058"
+   ],
+   "wins": 4,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP18-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP18-021"
+   ],
+   "wins": 21,
+   "losses": 27,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP18-022"
+   ],
+   "wins": 7,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP18-060"
+   ],
+   "wins": 18,
+   "losses": 33,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "OP18-079"
+   ],
+   "wins": 17,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "ST10-002"
+   ],
+   "wins": 8,
+   "losses": 19,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "ST30-001"
+   ],
+   "wins": 12,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "ST37-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "EB05-010",
+    "ST38-001"
+   ],
+   "wins": 3,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP05-098"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP08-098"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP09-042"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP11-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP12-061"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP13-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP15-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-002",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-041",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-041",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-060",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-060",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-060",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP06-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP07-019"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP07-059"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP08-058"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP08-098"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP09-042"
+   ],
+   "wins": 1,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP09-062"
+   ],
+   "wins": 2,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP09-081"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP10-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP10-003"
+   ],
+   "wins": 1,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP11-001"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP11-021"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP11-022"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP11-040"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP12-020"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP12-061"
+   ],
+   "wins": 10,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP13-001"
+   ],
+   "wins": 21,
+   "losses": 14,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP13-004"
+   ],
+   "wins": 11,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP13-079"
+   ],
+   "wins": 3,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP14-001"
+   ],
+   "wins": 7,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP14-020"
+   ],
+   "wins": 4,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP14-041"
+   ],
+   "wins": 5,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP14-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP15-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP15-039"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP15-058"
+   ],
+   "wins": 6,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP15-098"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP16-001"
+   ],
+   "wins": 4,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP16-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP16-079"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP17-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP17-020"
+   ],
+   "wins": 2,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP17-039"
+   ],
+   "wins": 34,
+   "losses": 24,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP17-058"
+   ],
+   "wins": 10,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP17-079"
+   ],
+   "wins": 16,
+   "losses": 13,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP17-099"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP18-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP18-060"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "ST10-002"
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "ST30-001"
+   ],
+   "wins": 8,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP05-098",
+    "ST37-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-021",
+    "OP09-062"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-021",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-021",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-021",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-022",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-022",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-022",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-022",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-022",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-042",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-042",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP06-042",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP09-042"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP12-061"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP17-039"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-019",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP09-042"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP09-062"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP10-003"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP13-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP14-020"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-059",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP07-079",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-002",
+    "OP09-042"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-002",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-002",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP08-098"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP09-042"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP09-061"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP09-062"
+   ],
+   "wins": 8,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP09-081"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP10-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP10-003"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP11-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP12-061"
+   ],
+   "wins": 3,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP13-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP13-002"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP13-004"
+   ],
+   "wins": 9,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP13-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP14-020"
+   ],
+   "wins": 4,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP14-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP14-080"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP15-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP15-058"
+   ],
+   "wins": 5,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP16-022"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP16-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP16-080"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP17-020"
+   ],
+   "wins": 3,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP17-039"
+   ],
+   "wins": 25,
+   "losses": 13,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP17-058"
+   ],
+   "wins": 5,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP17-079"
+   ],
+   "wins": 10,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-058",
+    "ST30-001"
+   ],
+   "wins": 6,
+   "losses": 26,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP09-042"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP09-062"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP10-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP11-022"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP12-061"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP13-004"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP14-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP14-041"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP15-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP15-058"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP17-039"
+   ],
+   "wins": 3,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP17-079"
+   ],
+   "wins": 8,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP08-098",
+    "ST30-001"
+   ],
+   "wins": 10,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-001",
+    "OP11-040"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-001",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-022",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-022",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP09-081"
+   ],
+   "wins": 2,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP10-003"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP11-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP11-022"
+   ],
+   "wins": 1,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP11-040"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP11-041"
+   ],
+   "wins": 4,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP12-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP12-020"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP12-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP12-061"
+   ],
+   "wins": 11,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP12-081"
+   ],
+   "wins": 5,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP13-001"
+   ],
+   "wins": 15,
+   "losses": 34,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP13-003"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP13-004"
+   ],
+   "wins": 14,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP13-079"
+   ],
+   "wins": 5,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP14-001"
+   ],
+   "wins": 22,
+   "losses": 16,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP14-041"
+   ],
+   "wins": 12,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP15-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP15-022"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP15-058"
+   ],
+   "wins": 12,
+   "losses": 18,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP15-098"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP16-022"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP16-041"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP17-001"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP17-020"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP17-039"
+   ],
+   "wins": 80,
+   "losses": 58,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP17-058"
+   ],
+   "wins": 9,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP17-079"
+   ],
+   "wins": 8,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP18-001"
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP18-021"
+   ],
+   "wins": 13,
+   "losses": 30,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP18-022"
+   ],
+   "wins": 15,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP18-041"
+   ],
+   "wins": 6,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP18-060"
+   ],
+   "wins": 52,
+   "losses": 37,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "OP18-079"
+   ],
+   "wins": 28,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST10-002"
+   ],
+   "wins": 22,
+   "losses": 37,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST29-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST30-001"
+   ],
+   "wins": 15,
+   "losses": 26,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST37-001"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-042",
+    "ST38-001"
+   ],
+   "wins": 10,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-061",
+    "OP11-040"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-061",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-061",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-061",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-061",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP09-081"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP10-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP10-003"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP10-042"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP11-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP11-040"
+   ],
+   "wins": 3,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP11-062"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP12-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP12-061"
+   ],
+   "wins": 1,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP12-081"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP13-001"
+   ],
+   "wins": 5,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP13-002"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP13-004"
+   ],
+   "wins": 47,
+   "losses": 45,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP13-079"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP13-100"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP14-020"
+   ],
+   "wins": 70,
+   "losses": 59,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP14-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP14-041"
+   ],
+   "wins": 13,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP14-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP14-080"
+   ],
+   "wins": 3,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP15-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP15-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP15-058"
+   ],
+   "wins": 27,
+   "losses": 22,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP16-001"
+   ],
+   "wins": 12,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP16-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP16-079"
+   ],
+   "wins": 7,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP17-001"
+   ],
+   "wins": 6,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP17-039"
+   ],
+   "wins": 35,
+   "losses": 49,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP17-058"
+   ],
+   "wins": 27,
+   "losses": 34,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP17-079"
+   ],
+   "wins": 34,
+   "losses": 41,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP17-099"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP18-021"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "ST13-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "ST21-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-062",
+    "ST30-001"
+   ],
+   "wins": 17,
+   "losses": 29,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP10-003"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP12-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP12-061"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP12-081"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP13-001"
+   ],
+   "wins": 15,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP13-004"
+   ],
+   "wins": 5,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP13-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP14-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP14-020"
+   ],
+   "wins": 8,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP15-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP17-039"
+   ],
+   "wins": 3,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP17-079"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP17-099"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP18-021"
+   ],
+   "wins": 4,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP18-060"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "ST10-002"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP09-081",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP14-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP18-021"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-001",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP11-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP13-001"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP13-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP13-100"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP14-001"
+   ],
+   "wins": 0,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP14-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP16-080"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP17-039"
+   ],
+   "wins": 8,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP18-021"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP18-060"
+   ],
+   "wins": 7,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "ST37-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-003",
+    "ST38-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-042",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-042",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-099",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-099",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-099",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP10-099",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP11-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP13-004"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP14-020"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP15-058"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP17-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-001",
+    "ST29-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP12-061"
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP12-081"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP13-004"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP13-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP14-001"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP14-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP16-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP17-039"
+   ],
+   "wins": 5,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "ST10-002"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-022",
+    "ST30-001"
+   ],
+   "wins": 6,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP13-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP13-004"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP13-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP14-020"
+   ],
+   "wins": 8,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP15-058"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP16-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP17-039"
+   ],
+   "wins": 2,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP17-058"
+   ],
+   "wins": 2,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP17-079"
+   ],
+   "wins": 5,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP18-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP18-021"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP18-060"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "OP18-079"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "ST10-002"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-040",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP12-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP12-061"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP13-003"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP13-004"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP14-001"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP14-020"
+   ],
+   "wins": 3,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP15-058"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP17-058"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP18-021"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-041",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP11-062",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP12-061"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP13-004"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP14-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP16-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "ST10-002"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-001",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP12-061"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP13-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP13-004"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-020",
+    "ST21-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP12-061"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP13-004"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP14-020"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP14-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP17-039"
+   ],
+   "wins": 2,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP17-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-040",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-041",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-041",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-041",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP12-081"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP13-001"
+   ],
+   "wins": 6,
+   "losses": 14,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP13-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP13-004"
+   ],
+   "wins": 9,
+   "losses": 14,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP13-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP13-100"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-001"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-020"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-041"
+   ],
+   "wins": 9,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP14-080"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP15-001"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP15-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP15-058"
+   ],
+   "wins": 10,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP15-098"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP16-022"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP16-079"
+   ],
+   "wins": 3,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP16-080"
+   ],
+   "wins": 4,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP17-001"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP17-020"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP17-039"
+   ],
+   "wins": 43,
+   "losses": 37,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP17-058"
+   ],
+   "wins": 17,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP17-079"
+   ],
+   "wins": 9,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP17-099"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP18-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP18-021"
+   ],
+   "wins": 3,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP18-022"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP18-060"
+   ],
+   "wins": 9,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "ST10-002"
+   ],
+   "wins": 3,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "ST21-001"
+   ],
+   "wins": 0,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-061",
+    "ST30-001"
+   ],
+   "wins": 11,
+   "losses": 15,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP13-001"
+   ],
+   "wins": 0,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP13-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP13-004"
+   ],
+   "wins": 2,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP13-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP14-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP14-020"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP16-080"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP17-039"
+   ],
+   "wins": 4,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP17-058"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP18-021"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP18-060"
+   ],
+   "wins": 2,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "OP18-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "ST10-002"
+   ],
+   "wins": 2,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP12-081",
+    "ST38-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP13-002"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP13-004"
+   ],
+   "wins": 13,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP13-079"
+   ],
+   "wins": 2,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP13-100"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP14-001"
+   ],
+   "wins": 7,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP14-020"
+   ],
+   "wins": 2,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP14-041"
+   ],
+   "wins": 10,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP14-060"
+   ],
+   "wins": 0,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP14-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP14-080"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP15-002"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP15-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP15-058"
+   ],
+   "wins": 12,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP15-098"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP16-001"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP16-022"
+   ],
+   "wins": 7,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP16-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP16-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP16-080"
+   ],
+   "wins": 6,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP17-001"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP17-020"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP17-039"
+   ],
+   "wins": 71,
+   "losses": 60,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP17-058"
+   ],
+   "wins": 16,
+   "losses": 16,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP17-079"
+   ],
+   "wins": 17,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP18-001"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP18-021"
+   ],
+   "wins": 11,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP18-060"
+   ],
+   "wins": 10,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "OP18-079"
+   ],
+   "wins": 2,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "ST10-002"
+   ],
+   "wins": 10,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "ST30-001"
+   ],
+   "wins": 17,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "ST37-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-001",
+    "ST38-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP13-004"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP14-040"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP14-080"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP15-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP15-058"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP15-098"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP17-039"
+   ],
+   "wins": 4,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "OP17-079"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-002",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-003",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-003",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-003",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP13-079"
+   ],
+   "wins": 3,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP13-100"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP14-001"
+   ],
+   "wins": 3,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP14-020"
+   ],
+   "wins": 81,
+   "losses": 82,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP14-040"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP14-041"
+   ],
+   "wins": 10,
+   "losses": 13,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP14-079"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP14-080"
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP15-001"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP15-058"
+   ],
+   "wins": 11,
+   "losses": 31,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP16-001"
+   ],
+   "wins": 16,
+   "losses": 19,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP16-022"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP16-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP16-079"
+   ],
+   "wins": 5,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP16-080"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP17-001"
+   ],
+   "wins": 2,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP17-020"
+   ],
+   "wins": 3,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP17-039"
+   ],
+   "wins": 51,
+   "losses": 85,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP17-058"
+   ],
+   "wins": 31,
+   "losses": 37,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP17-079"
+   ],
+   "wins": 38,
+   "losses": 29,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP18-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP18-021"
+   ],
+   "wins": 6,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP18-060"
+   ],
+   "wins": 5,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "OP18-079"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "ST10-002"
+   ],
+   "wins": 5,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "ST29-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "ST30-001"
+   ],
+   "wins": 41,
+   "losses": 27,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-004",
+    "ST38-001"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP14-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP15-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP15-058"
+   ],
+   "wins": 3,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP17-039"
+   ],
+   "wins": 14,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP17-058"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP18-021"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "OP18-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "ST10-002"
+   ],
+   "wins": 4,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "ST21-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-079",
+    "ST38-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP14-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP15-058"
+   ],
+   "wins": 3,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP18-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP18-021"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP13-100",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP14-041"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP14-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP15-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP15-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP15-022"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP15-058"
+   ],
+   "wins": 8,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP16-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP16-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP17-039"
+   ],
+   "wins": 16,
+   "losses": 27,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP17-058"
+   ],
+   "wins": 4,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP17-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP18-021"
+   ],
+   "wins": 11,
+   "losses": 13,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP18-022"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP18-060"
+   ],
+   "wins": 8,
+   "losses": 16,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "OP18-079"
+   ],
+   "wins": 3,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "ST10-002"
+   ],
+   "wins": 12,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "ST30-001"
+   ],
+   "wins": 5,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-001",
+    "ST38-001"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP14-041"
+   ],
+   "wins": 8,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP14-060"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP14-080"
+   ],
+   "wins": 7,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP15-002"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP15-058"
+   ],
+   "wins": 27,
+   "losses": 22,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP16-001"
+   ],
+   "wins": 30,
+   "losses": 28,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP16-079"
+   ],
+   "wins": 4,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP16-080"
+   ],
+   "wins": 6,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP17-001"
+   ],
+   "wins": 4,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP17-020"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP17-039"
+   ],
+   "wins": 105,
+   "losses": 32,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP17-058"
+   ],
+   "wins": 61,
+   "losses": 47,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP17-079"
+   ],
+   "wins": 45,
+   "losses": 33,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "OP17-099"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "ST13-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "ST21-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-020",
+    "ST30-001"
+   ],
+   "wins": 20,
+   "losses": 24,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP14-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP14-080"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP15-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP15-058"
+   ],
+   "wins": 5,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP16-001"
+   ],
+   "wins": 5,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP16-079"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP17-020"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP17-039"
+   ],
+   "wins": 17,
+   "losses": 31,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP17-058"
+   ],
+   "wins": 16,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP17-079"
+   ],
+   "wins": 6,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP17-099"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP18-021"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP18-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP18-060"
+   ],
+   "wins": 2,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "OP18-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "ST10-002"
+   ],
+   "wins": 7,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "ST30-001"
+   ],
+   "wins": 13,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-041",
+    "ST38-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "OP15-039"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "OP15-058"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-060",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP16-022"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP17-039"
+   ],
+   "wins": 4,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP17-058"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "OP17-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-079",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP15-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP15-058"
+   ],
+   "wins": 5,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP16-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP17-039"
+   ],
+   "wins": 8,
+   "losses": 18,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP17-058"
+   ],
+   "wins": 4,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP17-079"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP14-080",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "OP15-058"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "OP17-020"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "OP17-058"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "OP17-079"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-001",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-002",
+    "OP16-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-002",
+    "OP16-080"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-022",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-022",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-022",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-039",
+    "OP16-080"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP16-001"
+   ],
+   "wins": 7,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP16-022"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP16-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP16-079"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP16-080"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP17-020"
+   ],
+   "wins": 8,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP17-039"
+   ],
+   "wins": 52,
+   "losses": 56,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP17-058"
+   ],
+   "wins": 19,
+   "losses": 16,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP17-079"
+   ],
+   "wins": 11,
+   "losses": 19,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP18-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP18-021"
+   ],
+   "wins": 12,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP18-022"
+   ],
+   "wins": 6,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP18-060"
+   ],
+   "wins": 18,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "OP18-079"
+   ],
+   "wins": 7,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "ST10-002"
+   ],
+   "wins": 18,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "ST30-001"
+   ],
+   "wins": 18,
+   "losses": 25,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "ST37-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-058",
+    "ST38-001"
+   ],
+   "wins": 1,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-098",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-098",
+    "OP17-039"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-098",
+    "OP17-058"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-098",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-098",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP15-098",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP16-022"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP16-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP16-080"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP17-039"
+   ],
+   "wins": 13,
+   "losses": 33,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP17-058"
+   ],
+   "wins": 7,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP17-079"
+   ],
+   "wins": 13,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP17-099"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP18-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-001",
+    "ST30-001"
+   ],
+   "wins": 5,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP17-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP17-020"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP17-039"
+   ],
+   "wins": 3,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP17-058"
+   ],
+   "wins": 5,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP17-079"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "OP18-060"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "ST13-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-022",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-041",
+    "OP17-039"
+   ],
+   "wins": 2,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-041",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-041",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-041",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-060",
+    "OP17-039"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP16-080"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP17-020"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP17-039"
+   ],
+   "wins": 7,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP17-058"
+   ],
+   "wins": 5,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP17-079"
+   ],
+   "wins": 4,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "ST21-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-079",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP17-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP17-020"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP17-039"
+   ],
+   "wins": 6,
+   "losses": 11,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP17-058"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP17-079"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP17-099"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP16-080",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP17-020"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP17-039"
+   ],
+   "wins": 7,
+   "losses": 17,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP17-058"
+   ],
+   "wins": 4,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP17-079"
+   ],
+   "wins": 4,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP18-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP18-021"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP18-022"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP18-060"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "ST10-002"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "ST30-001"
+   ],
+   "wins": 5,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-001",
+    "ST38-001"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP17-039"
+   ],
+   "wins": 9,
+   "losses": 17,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP17-058"
+   ],
+   "wins": 5,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP17-079"
+   ],
+   "wins": 3,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP18-022"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP18-060"
+   ],
+   "wins": 3,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "OP18-079"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "ST21-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "ST29-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-020",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 15,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP17-058"
+   ],
+   "wins": 59,
+   "losses": 62,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP17-079"
+   ],
+   "wins": 38,
+   "losses": 84,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP17-099"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP18-001"
+   ],
+   "wins": 5,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP18-021"
+   ],
+   "wins": 37,
+   "losses": 35,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP18-022"
+   ],
+   "wins": 15,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP18-041"
+   ],
+   "wins": 8,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP18-060"
+   ],
+   "wins": 38,
+   "losses": 56,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "OP18-079"
+   ],
+   "wins": 27,
+   "losses": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST10-002"
+   ],
+   "wins": 34,
+   "losses": 58,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST13-001"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST21-001"
+   ],
+   "wins": 6,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST29-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST30-001"
+   ],
+   "wins": 74,
+   "losses": 59,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST37-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-039",
+    "ST38-001"
+   ],
+   "wins": 16,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "OP17-079"
+   ],
+   "wins": 21,
+   "losses": 34,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "OP17-099"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "OP18-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "ST13-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "ST21-001"
+   ],
+   "wins": 4,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-058",
+    "ST30-001"
+   ],
+   "wins": 9,
+   "losses": 22,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-079",
+    "OP17-099"
+   ],
+   "wins": 3,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-079",
+    "OP18-021"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-079",
+    "OP18-041"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-079",
+    "ST10-002"
+   ],
+   "wins": 1,
+   "losses": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-079",
+    "ST21-001"
+   ],
+   "wins": 4,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-079",
+    "ST30-001"
+   ],
+   "wins": 18,
+   "losses": 42,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leaders": [
+    "OP17-099",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-099",
+    "ST21-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP17-099",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-001",
+    "OP18-021"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-001",
+    "OP18-041"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-001",
+    "OP18-060"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-001",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-001",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-001",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "OP18-022"
+   ],
+   "wins": 4,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "OP18-060"
+   ],
+   "wins": 28,
+   "losses": 18,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "OP18-079"
+   ],
+   "wins": 10,
+   "losses": 18,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "ST10-002"
+   ],
+   "wins": 13,
+   "losses": 16,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "ST37-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-021",
+    "ST38-001"
+   ],
+   "wins": 5,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-022",
+    "OP18-041"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-022",
+    "OP18-060"
+   ],
+   "wins": 10,
+   "losses": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-022",
+    "OP18-079"
+   ],
+   "wins": 0,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-022",
+    "ST10-002"
+   ],
+   "wins": 5,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-022",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-041",
+    "OP18-060"
+   ],
+   "wins": 6,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-041",
+    "OP18-079"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-041",
+    "ST10-002"
+   ],
+   "wins": 0,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-041",
+    "ST29-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-060",
+    "OP18-079"
+   ],
+   "wins": 18,
+   "losses": 6,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-060",
+    "ST10-002"
+   ],
+   "wins": 13,
+   "losses": 25,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-060",
+    "ST29-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-060",
+    "ST30-001"
+   ],
+   "wins": 8,
+   "losses": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-060",
+    "ST37-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-060",
+    "ST38-001"
+   ],
+   "wins": 3,
+   "losses": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-079",
+    "ST10-002"
+   ],
+   "wins": 8,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-079",
+    "ST30-001"
+   ],
+   "wins": 3,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-079",
+    "ST37-001"
+   ],
+   "wins": 1,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "OP18-079",
+    "ST38-001"
+   ],
+   "wins": 2,
+   "losses": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST10-002",
+    "ST30-001"
+   ],
+   "wins": 12,
+   "losses": 10,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST10-002",
+    "ST37-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST10-002",
+    "ST38-001"
+   ],
+   "wins": 4,
+   "losses": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST13-001",
+    "ST30-001"
+   ],
+   "wins": 1,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST21-001",
+    "ST30-001"
+   ],
+   "wins": 2,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST29-001",
+    "ST30-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST29-001",
+    "ST37-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST30-001",
+    "ST37-001"
+   ],
+   "wins": 2,
+   "losses": 0,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST30-001",
+    "ST38-001"
+   ],
+   "wins": 2,
+   "losses": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leaders": [
+    "ST37-001",
+    "ST38-001"
+   ],
+   "wins": 0,
+   "losses": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  }
+ ],
+ "mirrors": [
+  {
+   "leader": "EB05-010",
+   "matches": 12,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP05-098",
+   "matches": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP08-058",
+   "matches": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP09-042",
+   "matches": 39,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP09-062",
+   "matches": 41,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP10-003",
+   "matches": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP11-040",
+   "matches": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP12-061",
+   "matches": 7,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP13-001",
+   "matches": 55,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP13-004",
+   "matches": 51,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP14-001",
+   "matches": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP14-020",
+   "matches": 161,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP14-041",
+   "matches": 2,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP15-058",
+   "matches": 25,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP16-001",
+   "matches": 4,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP17-020",
+   "matches": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP17-039",
+   "matches": 195,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leader": "OP17-058",
+   "matches": 25,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP17-079",
+   "matches": 18,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP18-001",
+   "matches": 3,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP18-021",
+   "matches": 30,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP18-022",
+   "matches": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP18-041",
+   "matches": 1,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP18-060",
+   "matches": 27,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "OP18-079",
+   "matches": 5,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "ST10-002",
+   "matches": 8,
+   "ties": 0,
+   "doubleLosses": 0
+  },
+  {
+   "leader": "ST30-001",
+   "matches": 39,
+   "ties": 0,
+   "doubleLosses": 1
+  },
+  {
+   "leader": "ST38-001",
+   "matches": 9,
+   "ties": 0,
+   "doubleLosses": 0
+  }
+ ]
+}

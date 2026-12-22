@@ -4,17 +4,20 @@
 import type { PlayerView } from '@tcg/op-engine';
 import type { GameCommand, Move, Seat } from '../engine/adapter.ts';
 import type { BotLevel } from '../bots/protocol.ts';
+import type { FieldChoice } from '../field/deal.ts';
 import type { GameRecord } from '../replay/record.ts';
 
 /**
  * A deck to play: one of TCG Engines' ready-made decks, a deck built from the
- * pool for a Leader, or a list from the deck builder (a starter deck or a
- * saved deck), carried whole so a restart replays it even if it is edited.
+ * pool for a Leader, a list from the deck builder (a starter deck or a saved
+ * deck), carried whole so a restart replays it even if it is edited, or one
+ * of a Leader's tournament lists, dealt from the seed (src/field/deal.ts).
  */
 export type DeckChoice =
   | { kind: 'ready'; id: string }
   | { kind: 'leader'; leaderId: string }
-  | { kind: 'list'; id: string; name: string; leader: string; main: string[] };
+  | { kind: 'list'; id: string; name: string; leader: string; main: string[] }
+  | ({ kind: 'field' } & FieldChoice);
 
 export type Level = BotLevel;
 

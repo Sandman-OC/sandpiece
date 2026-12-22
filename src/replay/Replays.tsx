@@ -1,27 +1,70 @@
 // The Replays page (#replays): every kept game against the computer, newest
-// first, and the viewer (#replays/<id>) that steps through one on the board.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// first, the games of an OPTCGSim log opened here, and the viewer
+// (#replays/<id>) that steps through one on the board.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Board } from '../board/Board.tsx';
 import { catalogCard } from '../board/cards.ts';
 import { COMPUTER_SEAT } from '../game/host.ts';
 import { LEVELS } from '../game/computer.ts';
 import type { BoardSnapshot } from '../game/protocol.ts';
+import type { LogLine } from '../board/logWords.ts';
+import { readOptcgsimLog, type SimGame, type SimLog } from './optcgsim.ts';
+import { OPPONENT, simReplay } from './optcgsim-board.ts';
 import type { ReplayStep } from './rebuild.ts';
+import { DealtListText } from '../board/DealtList.tsx';
+import { yourMatchups, type WonLost } from './matchups.ts';
 import { parseRecord, type GameRecord } from './record.ts';
 import { deleteReplay, getReplay, KEPT, listReplays, saveReplay, starReplay } from './storage.ts';
 import type { FromReplayWorker } from './worker.ts';
 import '../board/board.css';
 import './replays.css';
 
+/** The viewer's address for a game of the open OPTCGSim log: #replays/optcgsim-<game number>. */
+const SIM_PREFIX = 'optcgsim-';
+// The open OPTCGSim log is kept for this tab only, so a reload keeps it open
+// but it is never saved with the replays.
+const SIM_KEY = 'sandpiece:optcgsim-log';
+
+interface SimFile {
+  name: string;
+  log: SimLog;
+}
+
+function keptSimFile(): SimFile | null {
+  try {
+    const kept = sessionStorage.getItem(SIM_KEY);
+    if (!kept) return null;
+    const { name, text } = JSON.parse(kept) as { name: string; text: string };
+    return { name, log: readOptcgsimLog(text) };
+  } catch {
+    return null;
+  }
+}
+
 export function Replays({ id }: { id: string | null }) {
   // A file opened here is watched even when the browser cannot keep it.
   const [opened, setOpened] = useState<GameRecord | null>(null);
-  const record = useMemo(() => (id === null ? null : opened?.id === id ? opened : getReplay(id)), [id, opened]);
+  const [simFile, setSimFile] = useState<SimFile | null>(keptSimFile);
+  const simGame = id?.startsWith(SIM_PREFIX) ? (simFile?.log.games[Number(id.slice(SIM_PREFIX.length)) - 1] ?? null) : undefined;
+  const record = useMemo(
+    () => (id === null || simGame !== undefined ? null : opened?.id === id ? opened : getReplay(id)),
+    [id, opened, simGame],
+  );
   const open = (next: GameRecord) => {
     setOpened(next);
     location.hash = `#replays/${next.id}`;
   };
-  if (id === null) return <ReplayList onOpen={open} />;
+  const openSim = (name: string, text: string) => {
+    const log = readOptcgsimLog(text);
+    try {
+      sessionStorage.setItem(SIM_KEY, JSON.stringify({ name, text }));
+    } catch {
+      // Still open in this page when the tab cannot keep it.
+    }
+    setSimFile({ name, log });
+  };
+  if (id === null) return <ReplayList onOpen={open} simFile={simFile} onOpenSim={openSim} />;
+  if (simGame) return <SimViewer key={id} game={simGame} />;
   if (!record) {
     return (
       <main className="shell replays">
@@ -57,12 +100,36 @@ function download(record: GameRecord) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-function ReplayList({ onOpen }: { onOpen: (record: GameRecord) => void }) {
+const simLeader = (game: SimGame, player: 1 | 2) => {
+  const id = game.leaders[player];
+  return (id && catalogCard(id)?.name) ?? id ?? 'Leader not named';
+};
+
+interface ReplayListProps {
+  onOpen: (record: GameRecord) => void;
+  simFile: SimFile | null;
+  /** Reads an OPTCGSim log's text; throws with a sentence when it is not one. */
+  onOpenSim: (name: string, text: string) => void;
+}
+
+function ReplayList({ onOpen, simFile, onOpenSim }: ReplayListProps) {
   const [records, setRecords] = useState(() => listReplays());
   const [deleting, setDeleting] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [dropping, setDropping] = useState(false);
   const file = useRef<HTMLInputElement | null>(null);
+  const simInput = useRef<HTMLInputElement | null>(null);
   const reload = () => setRecords(listReplays());
+
+  const readSim = async (chosen: File | undefined) => {
+    if (!chosen) return;
+    try {
+      onOpenSim(chosen.name, await chosen.text());
+      setProblem(null);
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+  };
 
   const openFile = async (input: HTMLInputElement) => {
     const chosen = input.files?.[0];
@@ -86,7 +153,22 @@ function ReplayList({ onOpen }: { onOpen: (record: GameRecord) => void }) {
   };
 
   return (
-    <main className="shell replays">
+    <main
+      className={dropping ? 'shell replays dropping' : 'shell replays'}
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes('Files')) return;
+        event.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDropping(false);
+        void readSim(event.dataTransfer.files[0]);
+      }}
+    >
       <h1>Replays</h1>
       <p className="lead">
         Every game against the computer is kept in this browser: the newest {KEPT}, and any you star.
@@ -106,11 +188,62 @@ function ReplayList({ onOpen }: { onOpen: (record: GameRecord) => void }) {
           }}
         />
       </p>
+      <p className="replay-file">
+        <button type="button" onClick={() => simInput.current?.click()}>
+          Open an OPTCGSim log
+        </button>
+        <input
+          ref={simInput}
+          type="file"
+          accept=".log,.txt,text/plain"
+          hidden
+          aria-label="OPTCGSim log"
+          onChange={(event) => {
+            const input = event.target;
+            void readSim(input.files?.[0]).finally(() => {
+              input.value = '';
+            });
+          }}
+        />
+        <span className="muted">
+          Or drop one on this page. OPTCGSim saves them in its <span className="mono">{'CombatLogs\\AutoSaved'}</span> folder;
+          this browser reads the file and sends it nowhere.
+        </span>
+      </p>
       {problem && (
         <p className="replay-problem" role="alert">
           {problem}
         </p>
       )}
+      {simFile && (
+        <section className="sim-file">
+          <h2>
+            OPTCGSim log <span className="mono">{simFile.name}</span>
+          </h2>
+          <ul className="replay-list" aria-label="Games in the OPTCGSim log">
+            {simFile.log.games.map((game) => (
+              <li key={game.number} className="replay-row" data-sim-game={game.number}>
+                <a className="replay-open" href={`#replays/${SIM_PREFIX}${game.number}`}>
+                  <span className="replay-leaders">
+                    {simLeader(game, 1)} vs {simLeader(game, 2)}
+                  </span>
+                  <span className="replay-facts">
+                    <span>
+                      Game {game.number} of {simFile.log.games.length}
+                    </span>
+                    <span>OPTCGSim {game.version}</span>
+                    <span className={game.ending.winner ? 'replay-result' : 'replay-result unfinished'}>{game.ending.text}</span>
+                    <span>
+                      {game.turns} turn{game.turns === 1 ? '' : 's'}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <MatchupTable records={records} />
       {records.length === 0 ? (
         <p className="muted">No replays yet. Play a game against the computer and it is kept here.</p>
       ) : (
@@ -182,7 +315,47 @@ function ReplayList({ onOpen }: { onOpen: (record: GameRecord) => void }) {
   );
 }
 
-type Rebuilt = { steps: ReplayStep[]; stopped: string | null } | { error: string };
+/** Your won and lost against each Leader the computer played in the kept replays, level by level. */
+function MatchupTable({ records }: { records: readonly GameRecord[] }) {
+  const rows = useMemo(() => yourMatchups(records), [records]);
+  if (rows.length === 0) return null;
+  const levels = LEVELS.filter((level) => rows.some((row) => row.levels[level.id]));
+  const cell = (wl: WonLost | undefined) => (wl ? `${wl.won}–${wl.lost}` : '');
+  return (
+    <section className="matchups">
+      <h2>Your matchups</h2>
+      <table aria-label="Your matchups">
+        <thead>
+          <tr>
+            <th scope="col">Computer's Leader</th>
+            {levels.map((level) => (
+              <th key={level.id} scope="col">
+                {level.name}
+              </th>
+            ))}
+            <th scope="col">All</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.leader} data-leader={row.leader}>
+              <th scope="row">
+                {catalogCard(row.leader)?.name ?? row.leader} <span className="mono muted">{row.leader}</span>
+              </th>
+              {levels.map((level) => (
+                <td key={level.id}>{cell(row.levels[level.id])}</td>
+              ))}
+              <td>{cell(row.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="help muted">Won–lost against each Leader the computer played, from these replays. Draws and unfinished games are left out.</p>
+    </section>
+  );
+}
+
+type Rebuilt ={ steps: ReplayStep[]; stopped: string | null } | { error: string };
 
 /** Rebuilds the record in a worker of its own. */
 function useRebuilt(record: GameRecord): Rebuilt | null {
@@ -215,8 +388,6 @@ function turnStart(steps: ReplayStep[], at: number): number {
 
 function ReplayViewer({ record }: { record: GameRecord }) {
   const rebuilt = useRebuilt(record);
-  const [at, setAt] = useState(0);
-  const [showAll, setShowAll] = useState(false);
 
   if (!rebuilt) {
     return (
@@ -238,7 +409,44 @@ function ReplayViewer({ record }: { record: GameRecord }) {
       </main>
     );
   }
+  return (
+    <StepViewer
+      steps={steps}
+      stopped={stopped}
+      opponent="The computer"
+      {...(record.computerList ? { note: <DealtListText dealt={record.computerList} /> } : {})}
+    />
+  );
+}
 
+/** A game read from an OPTCGSim log, on the same board and replay bar. */
+function SimViewer({ game }: { game: SimGame }) {
+  const { steps, lines } = useMemo(() => simReplay(game, catalogCard), [game]);
+  if (steps.length === 0) {
+    return (
+      <main className="shell replays">
+        <h1>Replays</h1>
+        <p role="alert">{game.stopped ?? 'This game of the log has nothing to show.'}</p>
+        <a href="#replays">All replays</a>
+      </main>
+    );
+  }
+  return <StepViewer steps={steps} stopped={game.stopped} opponent={OPPONENT} lines={lines} />;
+}
+
+interface StepViewerProps {
+  steps: ReplayStep[];
+  stopped: string | null;
+  opponent: string;
+  /** Each step's game log line, for a replay whose log is not the engine's. */
+  lines?: LogLine[];
+  /** Shown under the replay controls, such as which tournament list the computer played. */
+  note?: ReactNode;
+}
+
+function StepViewer({ steps, stopped, opponent, lines, note }: StepViewerProps) {
+  const [at, setAt] = useState(0);
+  const [showAll, setShowAll] = useState(false);
   const last = steps.length - 1;
   const go = (to: number) => setAt(Math.max(0, Math.min(last, to)));
   const shown = (i: number): BoardSnapshot => {
@@ -286,6 +494,7 @@ function ReplayViewer({ record }: { record: GameRecord }) {
           Show all cards
         </label>
       </div>
+      {note}
       {stopped && (
         <p className="replay-stopped" role="alert">
           {stopped}
@@ -301,14 +510,18 @@ function ReplayViewer({ record }: { record: GameRecord }) {
         received={at}
         onPlay={() => {}}
         chrome={{
-          opponent: 'The computer',
+          opponent,
           controls: (
             <a className="replay-back" href="#replays">
               All replays
             </a>
           ),
           dialog: null,
-          replay: { before: at > 0 ? steps[at - 1]!.snapshot : null, bar },
+          replay: {
+            before: at > 0 ? steps[at - 1]!.snapshot : null,
+            bar,
+            ...(lines ? { log: { lines: lines.slice(0, at + 1), newLines: new Set([lines[at]!.id]) } } : {}),
+          },
         }}
       />
     </div>

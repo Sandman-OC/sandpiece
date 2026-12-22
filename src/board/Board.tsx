@@ -8,8 +8,10 @@ import { otherSeat, type GameCommand, type Move } from '../engine/adapter.ts';
 import type { BoardSnapshot, GameSettings } from '../game/protocol.ts';
 import { Card, HoldCardContext } from './Card.tsx';
 import { catalogCard, moveSource } from './cards.ts';
+import type { DealtList } from '../field/deal.ts';
+import { DealtListText } from './DealtList.tsx';
 import { GameLog } from './GameLog.tsx';
-import { boardLog, counterFromTrash, ordinal, speak, type LogNames } from './logWords.ts';
+import { boardLog, counterFromTrash, ordinal, speak, type LogLine, type LogNames } from './logWords.ts';
 import { Prompt } from './Prompt.tsx';
 import { Zoom } from './Zoom.tsx';
 
@@ -54,7 +56,12 @@ export interface BoardChrome {
    * Life when its cards are face up, and marks the log lines that are new
    * since the step before, the snapshot given here.
    */
-  replay?: { before: BoardSnapshot | null; bar: ReactNode };
+  replay?: {
+    before: BoardSnapshot | null;
+    bar: ReactNode;
+    /** The game log to show, for a replay read from elsewhere whose log is not the engine's. */
+    log?: { lines: LogLine[]; newLines: ReadonlySet<string> };
+  };
 }
 
 interface BoardProps {
@@ -65,10 +72,12 @@ interface BoardProps {
   onNewGame?: () => void;
   /** Shown on the game-over dialog when the game's replay is saved. */
   onWatchReplay?: () => void;
+  /** The tournament list the computer was dealt, named on the game-over dialog only. */
+  computerList?: DealtList | null;
   chrome?: BoardChrome;
 }
 
-export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatchReplay, chrome }: BoardProps) {
+export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatchReplay, computerList, chrome }: BoardProps) {
   const { view, seat, moves } = snapshot;
   const [focused, setFocused] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -83,15 +92,17 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
   const prompt = view.prompts.find((p) => p.seat === seat) ?? null;
   const names: LogNames = { me: me.playerName, them: them.playerName, opponent };
   const say = (text: string) => speak(text, names);
-  const logLines = useMemo(
+  const engineLog = useMemo(
     () =>
       boardLog(view.logs, snapshot.battles, names, counterFromTrash(view.players, catalogCard)),
     [view.logs, view.players, snapshot.battles, opponent],
   );
+  const logLines = replay?.log?.lines ?? engineLog;
   // A line is new when the step before had no line with its id and words: a
   // turn's folded start line keeps its id as its draw and DON!! arrive.
   const before = replay?.before;
   const newLines = useMemo(() => {
+    if (replay?.log) return replay.log.newLines;
     if (!before) return undefined;
     const old = new Set(
       boardLog(before.view.logs, before.battles, names, counterFromTrash(before.view.players, catalogCard)).map(
@@ -99,7 +110,7 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
       ),
     );
     return new Set(logLines.filter((line) => !old.has(`${line.id}\n${line.text}`)).map((line) => line.id));
-  }, [before, logLines]);
+  }, [before, logLines, replay?.log]);
 
   const bySource = useMemo(() => {
     const map = new Map<string, Move[]>();
@@ -337,6 +348,7 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
               {view.finishReason && (
                 <p data-testid="finish-reason">{FINISH[view.finishReason](view.winner === seat ? opponent : 'You')}</p>
               )}
+              {computerList && <DealtListText dealt={computerList} />}
               <div className="prompt-options">
                 <button type="button" className="primary" onClick={onRestart}>
                   Restart this seed

@@ -21,3 +21,33 @@ export interface FieldMeta {
   /** The most played Leaders, by players who chose them, lists published or not. */
   leaders: { leader: string; players: number }[];
 }
+
+/** Two Leaders' record against each other; wins and losses are the first Leader's. */
+export interface PairResult {
+  /** Sorted, so each pair appears once. */
+  leaders: [string, string];
+  wins: number;
+  losses: number;
+  ties: number;
+  doubleLosses: number;
+}
+
+/**
+ * Leader-against-Leader match results at the snapshot's events
+ * (src/field/matchups.json): counts only, no players.
+ */
+export interface FieldMatchups {
+  source: string;
+  /** The snapshot's window, as in meta.json: events of `days` days back from `fetched`. */
+  fetched: string;
+  days: number;
+  /** Events whose pairings were read. */
+  events: number;
+  /** Matches counted, mirrors included; byes are not matches. */
+  matches: number;
+  /** Matches left out: a player with no Leader in the standings, or no result. */
+  unknown: number;
+  pairs: PairResult[];
+  /** Matches between two players of the same Leader. */
+  mirrors: { leader: string; matches: number; ties: number; doubleLosses: number }[];
+}

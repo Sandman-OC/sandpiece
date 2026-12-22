@@ -1,0 +1,173 @@
+[
+ {
+  "player": "1",
+  "placing": 1,
+  "record": {
+   "wins": 3,
+   "losses": 0,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP09-062"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP09",
+    "number": "062"
+   }
+  }
+ },
+ {
+  "player": "2",
+  "placing": 2,
+  "record": {
+   "wins": 2,
+   "losses": 1,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP09-062"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP09",
+    "number": "062"
+   }
+  }
+ },
+ {
+  "player": "3",
+  "placing": 3,
+  "record": {
+   "wins": 2,
+   "losses": 1,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP15-058"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP15",
+    "number": "058"
+   }
+  }
+ },
+ {
+  "player": "4",
+  "placing": 4,
+  "record": {
+   "wins": 2,
+   "losses": 1,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP13-004"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP13",
+    "number": "004"
+   }
+  }
+ },
+ {
+  "player": "5",
+  "placing": 5,
+  "record": {
+   "wins": 2,
+   "losses": 1,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP17-058"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP17",
+    "number": "058"
+   }
+  }
+ },
+ {
+  "player": "6",
+  "placing": 6,
+  "record": {
+   "wins": 1,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP14-020"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP14",
+    "number": "020"
+   }
+  }
+ },
+ {
+  "player": "7",
+  "placing": 7,
+  "record": {
+   "wins": 1,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP14-020"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP14",
+    "number": "020"
+   }
+  }
+ },
+ {
+  "player": "8",
+  "placing": 8,
+  "record": {
+   "wins": 1,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP10-003"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP10",
+    "number": "003"
+   }
+  }
+ },
+ {
+  "player": "9",
+  "placing": 9,
+  "record": {
+   "wins": 1,
+   "losses": 2,
+   "ties": 0
+  },
+  "drop": null,
+  "deck": {
+   "id": "OP17-039"
+  },
+  "decklist": {
+   "leader": {
+    "set": "OP17",
+    "number": "039"
+   }
+  }
+ }
+]

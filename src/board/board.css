@@ -302,6 +302,13 @@
   border-color: #3a5266;
 }
 
+/* A card id Sandpiece's catalog does not hold: a blank face naming its number. */
+.play .card.unknown .face-name {
+  align-self: center;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
 .play .card.playable {
   border-color: var(--gold);
   cursor: pointer;
@@ -1211,4 +1218,10 @@
   .play .game-over {
     min-width: 0;
   }
+}
+
+/* The tournament list the computer was dealt, named once the game is over. */
+.play .game-over .dealt-list {
+  max-width: 420px;
+  margin: 0 auto 10px;
 }

@@ -117,14 +117,22 @@ export function Card({
   const classes = ['card', `card-${size}`];
   if (rested) classes.push('rested');
   if (state) classes.push(state);
-  if (!card) classes.push('face-down');
-  const name = card?.name ?? 'Face-down card';
+  // A card id the catalog does not hold, such as one from another simulator's
+  // log, is drawn as a blank face with its number rather than as a card back.
+  const unknown = !card && !!cardId;
+  if (!card) classes.push(unknown ? 'unknown' : 'face-down');
+  const name = card?.name ?? (unknown ? `${cardId}, not in Sandpiece's cards` : 'Face-down card');
   const accessible = label ?? (card ? `${card.name} (${card.id})${rested ? ', rested' : ''}` : name);
   const image = card?.imageUrl;
   const showImage = image && failed !== image;
   const badge = (power != null && card?.power != null) || !!attachedDon;
   const inner = (
     <>
+      {unknown && (
+        <span className="card-face" aria-hidden="true">
+          <span className="face-name">{cardId}</span>
+        </span>
+      )}
       {card && (
         <span
           className={badge ? 'card-face with-badge' : 'card-face'}

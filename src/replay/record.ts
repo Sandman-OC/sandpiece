@@ -6,6 +6,7 @@
 // against a clock and would not choose the same move twice.
 import type { MatchFinishReason } from '@tcg/op-engine';
 import type { DeckList, GameCommand } from '../engine/adapter.ts';
+import type { DealtList } from '../field/deal.ts';
 import type { GameSettings } from '../game/protocol.ts';
 
 /** Raised when a record's shape changes in a way an older viewer cannot read. */
@@ -33,6 +34,8 @@ export interface GameRecord {
    * the seed only by the same version, so the list itself is kept.
    */
   decks: { player: DeckList; computer: DeckList };
+  /** Which tournament list the computer was dealt, when its deck was one (src/field/deal.ts). */
+  computerList?: DealtList;
   commands: GameCommand[];
   /** The game's turn number when it was last saved. */
   turns: number;

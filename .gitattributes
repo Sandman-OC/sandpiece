@@ -2,3 +2,5 @@
 # with core.autocrlf on: bash stops at a carriage return.
 *.sh text eol=lf
 .githooks/* text eol=lf
+# An OPTCGSim combat log kept byte for byte as OPTCGSim writes it, line endings included.
+test/fixtures/*.log -text

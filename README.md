@@ -43,10 +43,13 @@ The board:
 
 - **Play** (`#play`): a game against the computer. Choose your deck (a ready-made deck, a starter
   deck, one of your saved decks or a deck built for any Leader), the computer's deck and level,
-  whether you go first or second, and a seed; restart the same seed to replay the same deal. See
+  whether you go first or second, and a seed; restart the same seed to replay the same deal. The
+  computer can also play a Leader's tournament lists, a different one each game. See
   [The board](#the-board).
 - **Replays** (`#replays`): every game against the computer is kept in the browser, and its replay
-  steps through it on the board, move by move or turn by turn. See [Replays](#replays).
+  steps through it on the board, move by move or turn by turn. Your matchups counts your wins and
+  losses against each Leader the computer played. It also opens OPTCGSim combat logs. See
+  [Replays](#replays).
 
 The cards released after the engine pin:
 
@@ -155,7 +158,7 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `npm run check:mods` | Loads every mod in `mods/` and prints any error with the file it is in. |
 | `npm run solve:puzzles` | Proves each puzzle has a winning line and counts the lines. `-- --puzzles <mod id>/<puzzle id>` solves one. |
 | `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. `--decks field` deals from every saved tournament list, `--decks gauntlet` from the gauntlet. |
-| `npm run fetch:field` | Reads the last 120 days of One Piece tournaments from Limitless's public API (about ten minutes, at its limit of 50 requests in 5 minutes) and saves the published deck lists as the field in `src/field/`. `-- --days <n>` reads another span. See [The field](#the-field). |
+| `npm run fetch:field` | Reads the last 120 days of One Piece tournaments from Limitless's public API (about half an hour, at its limit of 50 requests in 5 minutes) and saves the published deck lists as the field in `src/field/`, with each event's match results counted Leader against Leader in `src/field/matchups.json`. `-- --days <n>` reads another span; `-- --results-only` reads only the match results for the saved snapshot's own window and leaves the lists as they are. See [The field](#the-field). |
 | `npm run gate:field` | Plays 100 seeded games between held-out tournament lists and counts how often Pro's guesses at the other hand held the card played next, with the field and with the Leader-colour guess. |
 | `npm run practice` | Runs the checks of the practice ladder against your work in `mods/practice/`. `-- 3` runs one rung. |
 | `npm run test:practice` | Runs every rung of the practice ladder against the worked answers (about 4 minutes). |
@@ -180,6 +183,18 @@ a pro game about twenty, so give it fewer workers when other work shares the com
   your saved decks once they have a Leader and 50 cards; or a deck built from the card pool for any
   standard Leader (the same deck for the same seed). A game keeps its own copy of each list, so
   restarting it replays the same decks even after a saved deck is edited.
+- **Tournament lists for a Leader** (the computer's deck only): a Leader from the saved field
+  (see [The field](#the-field)), the most lists first with each one's list count, and, for a
+  Leader whose lists split into deck types, one of its types or any. Each game deals the
+  computer one of those lists, picked from the seed, so **Restart this seed** deals the same list
+  (`src/field/deal.ts`). **Each game** sets the variants: a real list as played, or a real list
+  with 2 to 4 of its flex cards swapped. A flex card is one fewer than 90% of the Leader's lists
+  run; each is swapped, all its copies, for a card the Leader's other lists run, more likely the
+  more lists run it, or for a Leader with one list a card the lists of Leaders of its colours
+  run. The swap is seeded and a swap the deck builder would refuse is not made. The list (its
+  event, date and placing) and any swaps are named on the game-over dialog and in the replay,
+  never while the game is played. These are ordinary games against the computer, kept as
+  replays like any other.
 - **Computer level:** easy, medium, hard or pro; see [The levels](#the-levels). Hard takes up to
   10 seconds over a move it has to think about and pro up to 30.
 - **You go:** first or second.
@@ -251,11 +266,37 @@ draws each step on the board with no moves to make; pointing at a card, holding 
 trash still work. The replay bar under the board has **Start**, **Turn back**, **Move back**,
 **Move on**, **Turn on**, **End** and "Step N of M". The game log shows the lines up to the step,
 the newest marked, and the top line names the turn. The computer's side shows what you saw then;
-**Show all cards** turns its hand face up and opens its Life to read.
+**Show all cards** turns its hand face up and opens its Life to read. When the computer played a
+tournament list, the bar names it.
+
+**Your matchups**, above the list, counts your games won and lost against each Leader the
+computer played, by level, from the replays kept (`src/replay/matchups.ts`); draws and
+unfinished games are left out.
 
 If this version of Sandpiece refuses a recorded command (the engine or a card's effect changed
 since the game was played), the replay stops at the step before it and says it came from an older
 version. A record of a newer format than this version reads is refused with a sentence saying so.
+
+### OPTCGSim logs
+
+**Open an OPTCGSim log** on the Replays page (or a `.log` file dropped on the page) reads a combat
+log saved by the OPTCGSim desktop simulator, which keeps them in its `CombatLogs\AutoSaved` folder.
+The browser reads the file; nothing is sent anywhere. The page keeps the open file for the tab
+only, so it is gone when the tab closes. The reader (`src/replay/optcgsim.ts`) reads the format of
+OPTCGSim 1.42c (zone set 2) and refuses another zone set with a sentence naming it.
+
+A file holds each game played since the simulator started; the reader splits it at each
+`Version is` line and lists every game with both Leaders, the number of turns and how it ended.
+When the file says nobody won, conceded or quit, the result is worked out from Life (a hit landing
+with no Life left), or the list says the file ends unfinished in that turn.
+
+The viewer (`#replays/optcgsim-<n>`, `src/replay/optcgsim-board.ts`) draws one step per readable
+line of the log with the card moves that go with it, on the same board and replay bar. Player 1 is
+you (the south side). Cards come from Sandpiece's own catalog by card number; a number Sandpiece
+does not know shows on a blank card face. After every card move the log writes the ten zone counts
+of that player; the reader checks each one against its own moves, and at the first that disagrees
+the replay stops before that move and says which count it was. The test file
+`test/fixtures/optcgsim-solo-1.42c.log` is a real log of two games (393 count lines, 52 turn ends).
 
 ## On an iPhone
 
@@ -677,6 +718,34 @@ a set Standard no longer allows.
 Every list is an arena deck (`--decks field`, keyed `field/<Leader>/<n>`). The **gauntlet**
 (`--decks gauntlet`) is one list for each of the 8 most played Leaders with a saved list: its
 best placing by share of its event, so 2nd of 100 ranks above 1st of 8.
+
+**Match results.** `src/field/matchups.json` counts how each Leader did against each other
+Leader at the snapshot's events, from the pairings Limitless publishes. Pairings name players,
+not decks, so each match is joined to its two Leaders through that event's standings (the
+published list's Leader, else the deck Limitless filed the player under); the player names
+and ids are read only to make that join and are never written or printed. Each pair of Leaders
+appears once, its Leaders in sorted order, with the first Leader's wins and losses and the
+pair's ties and double losses. Mirror matches are counted apart by Leader, byes are not
+matches, and a match whose player or result is missing is counted as unknown, not guessed.
+`npm run fetch:field -- --results-only` refreshes only this file, for the events of the saved
+snapshot's own window (meta.json's `fetched`, back its `days`, the same 8-player and Standard
+filters), and leaves the lists, `meta.json` and so the gauntlet as they are; a full refresh
+writes both. For the snapshot of December 2026 it read 137 events, one more than the snapshot
+counted, since the snapshot keeps the day it was read but not the hour: 8,812 matches, 999
+Leader pairs among 85 Leaders, 784 mirror matches, no ties and 10 double losses. 1,597 more
+matches were left out for a Leader or result missing; some events record no player's deck.
+
+**Deck types.** `src/field/deck-types.ts` groups one Leader's lists into deck types: k-medoids
+on the copies that differ between two lists, starting from the Leader's best-placed list as
+the gauntlet picks it, into up to 3 types of at least 5 lists each (fewer types when a type
+would be smaller, so a Leader with under 10 lists has one). Each type is named by the one or
+two cards whose average copies in its lists most exceed those in the Leader's other lists.
+Rocks.D.Xebec (OP17-039) splits its 66 lists into 48 (Streusen and Kaido), 12 (Wang Zhi and Don
+Marlon) and 6 (Wang Zhi and Buckin). `typeShares()` gives each type's share of an opponent from the copies of their
+cards seen so far, weighing every list as pro does (`explains()` in `src/bots/field.ts`): the
+Rocks shares go from 73/18/9 to 99/1/0 once Kaido, Don Marlon and Streusen are seen, and to
+1/26/74 after two Wang Zhi and EB02-030. When no list holds every copy seen it also says the
+deck fits no saved list well.
 
 How much the field helps, measured by `npm run gate:field`: every fifth event with lists is held
 out, and 100 seeded medium games between held-out lists count, at each card played from a hand,
