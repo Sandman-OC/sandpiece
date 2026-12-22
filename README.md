@@ -46,6 +46,9 @@ The board:
   whether you go first or second, and a seed; restart the same seed to replay the same deal. The
   computer can also play a Leader's tournament lists, a different one each game. See
   [The board](#the-board).
+- **Deck guide** (`#guide`): one deck read against its Leader's tournament lists, its cost curve
+  and counters, its opening odds and its Leader's real matchups, opened by the Guide button in the
+  deck builder or on Play's setup. See [The deck guide](#the-deck-guide).
 - **Replays** (`#replays`): every game against the computer is kept in the browser, and its replay
   steps through it on the board, move by move or turn by turn. Your matchups counts your wins and
   losses against each Leader the computer played. It also opens OPTCGSim combat logs. See
@@ -556,6 +559,30 @@ the 44 cards the updates move.
   [Limitless](https://onepiece.limitlesstcg.com/cards), with ST-02 as the official notice corrected
   its packaging.
 - `storage.ts` keeps saved decks in the browser's local storage under `sandpiece.decks.v1`.
+
+## The deck guide
+
+`src/guide/` reads one deck against the saved field ([The field](#the-field)) and the catalog's
+printed numbers, with no card text. The Guide button in the deck builder opens the deck on screen,
+and Play's setup opens your chosen deck (a deck built for any Leader is the one the seed deals).
+The address holds the Leader and the deck, as in `#guide/OP17-039/4xOP17-040,...`, so a reload or a
+shared link brings it back; `#guide/<Leader>` shows a Leader's lists with no deck. It shows:
+
+- **Against the tournament lists:** how many lists the Leader has, the cards every list runs, the
+  cards at least half the lists run that the deck lacks, and the cards it runs that a quarter of the
+  lists or fewer do, each with how many lists run it, their copies where they do, and the deck's
+  copies. It names the deck type ([deck types](#the-field)) whose lists are nearest the deck, by
+  the copies that differ.
+- **Cost curve and counters:** cards at each cost, 10 and above together, and the counter total
+  (the sum of printed counter values, with how many cards carry one), beside the lists' average.
+- **Opening odds:** the chance a 5-card hand holds at least one 1-cost or 2-cost Character, by the
+  hypergeometric law, and the same with the redraw, which deals 5 fresh cards from the whole deck.
+- **Matchups:** the Leader's wins and losses against the 8 most played other Leaders from
+  `src/field/matchups.json`, with the rate and its 95% Wilson interval over decided matches; ties
+  and double losses are left out, and fewer than 20 decided matches is marked as few.
+
+A Leader with no saved list shows the deck's curve, counters and odds, and says no tournament list
+is saved.
 
 ## Adding a new set
 

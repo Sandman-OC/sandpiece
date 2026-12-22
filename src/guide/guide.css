@@ -1,0 +1,103 @@
+.guide {
+  max-width: 1100px;
+}
+
+.guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.guide-head h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.guide-what {
+  margin: 4px 0 12px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.guide-side {
+  display: grid;
+  gap: 12px;
+}
+
+.guide-grid .panel {
+  margin: 0;
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.guide-table caption {
+  padding: 4px 0;
+  text-align: left;
+  font-weight: 600;
+}
+
+.guide-table th,
+.guide-table td {
+  padding: 3px 6px 3px 0;
+  border-bottom: 1px solid #22323f;
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-table tbody th {
+  font-weight: normal;
+}
+
+.guide-table td {
+  white-space: nowrap;
+}
+
+.guide-table .mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.guide-table tr.lack td:last-child {
+  color: #f0b45a;
+}
+
+.guide-table tr.few td,
+.guide-table tr.few th {
+  color: #8ea1ae;
+}
+
+.guide-table.curve th,
+.guide-table.curve td {
+  text-align: center;
+}
+
+.guide-table.curve th:first-child {
+  text-align: left;
+}
+
+@media (max-width: 700px) {
+  .guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .guide-head h1 {
+    font-size: 1.2rem;
+  }
+
+  .guide-table {
+    font-size: 0.8rem;
+  }
+}

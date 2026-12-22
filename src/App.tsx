@@ -9,6 +9,8 @@ import { CardBrowser } from './ui/CardBrowser.tsx';
 import { CardDetail } from './ui/CardDetail.tsx';
 import { DeckBuilder } from './ui/DeckBuilder.tsx';
 import { InstallGuide } from './ui/InstallGuide.tsx';
+import { Guide } from './guide/Guide.tsx';
+import { readGuideHash } from './guide/guide.ts';
 import './ui/ui.css';
 
 const TYPE_LABELS: [string, string][] = [
@@ -18,11 +20,12 @@ const TYPE_LABELS: [string, string][] = [
   ['stage', 'Stages'],
 ];
 
-type View = 'play' | 'puzzles' | 'arena' | 'replays' | 'cards' | 'decks' | 'install';
-const VIEWS: View[] = ['play', 'puzzles', 'arena', 'replays', 'cards', 'decks', 'install'];
+type View = 'play' | 'puzzles' | 'arena' | 'replays' | 'cards' | 'decks' | 'guide' | 'install';
+const VIEWS: View[] = ['play', 'puzzles', 'arena', 'replays', 'cards', 'decks', 'guide', 'install'];
 
 // The view lives in the address's hash, so a reload or the back button keeps
-// it; #replays/<id> is one replay open in the viewer.
+// it; #replays/<id> is one replay open in the viewer, and #guide/<Leader>/<deck>
+// one deck's guide.
 function viewFromHash(): View | null {
   const hash = window.location.hash.slice(1).split('/')[0];
   return VIEWS.find((v) => v === hash) ?? null;
@@ -45,11 +48,13 @@ export function App() {
   const [view, setView] = useState<View | null>(viewFromHash);
   const [replay, setReplay] = useState<string | null>(replayFromHash);
   const [open, setOpen] = useState<CatalogCard | null>(null);
+  const [guide, setGuide] = useState(() => readGuideHash(window.location.hash));
 
   useEffect(() => {
     const onHash = () => {
       setView(viewFromHash());
       setReplay(replayFromHash());
+      setGuide(readGuideHash(window.location.hash));
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -105,6 +110,7 @@ export function App() {
           <DeckBuilder catalog={browsable} />
         </main>
       )}
+      {view === 'guide' && <Guide leader={guide.leader} deck={guide.deck} />}
       {view === 'install' && <InstallGuide />}
       {view === null && (
         <main className="shell">
@@ -135,6 +141,9 @@ export function App() {
             </li>
             <li>
               <a href="#decks">Build a deck</a>
+            </li>
+            <li>
+              <a href="#guide">Read a deck guide</a>
             </li>
             <li>
               <a href="#install">Install on your phone</a>

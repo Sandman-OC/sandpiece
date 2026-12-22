@@ -22,6 +22,7 @@ import { CardDetail } from './CardDetail.tsx';
 import { colorsLabel, TYPE_LABELS } from './labels.ts';
 import { SetCode, withSetCodes } from './SetCode.tsx';
 import { standardSetSpans, standardWindow, today, type RegulationId, type StandardWindow } from '../catalog/regulation.ts';
+import { guideHash } from '../guide/guide.ts';
 
 const TYPE_ORDER = ['character', 'event', 'stage', 'leader', 'don'];
 
@@ -275,6 +276,11 @@ export function DeckBuilder({ catalog }: { catalog: readonly CatalogCard[] }) {
                 <button type="button" onClick={() => (setExporting((v) => !v), setCopied(false))} aria-expanded={exporting}>
                   Export list
                 </button>
+                {deck.leader && (
+                  <button type="button" onClick={() => (location.hash = guideHash(deck.leader!, deck.main))}>
+                    Guide
+                  </button>
+                )}
               </div>
             </div>
 

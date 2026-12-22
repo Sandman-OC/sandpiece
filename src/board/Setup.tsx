@@ -8,7 +8,8 @@ import { LEVELS } from '../game/computer.ts';
 import { deckTypes, type DeckType } from '../field/deck-types.ts';
 import { fieldLeaders, FLEX_SHARE, MAX_SWAPS } from '../field/deal.ts';
 import { fieldLists } from '../field/index.ts';
-import { READY_DECKS } from '../game/decks.ts';
+import { deckFor, READY_DECKS } from '../game/decks.ts';
+import { guideHash } from '../guide/guide.ts';
 import { catalogCard } from './cards.ts';
 import type { DeckChoice, GameSettings } from '../game/protocol.ts';
 
@@ -36,6 +37,14 @@ function listChoice(deck: Deck, prefix: string): DeckChoice | null {
     leader: deck.leader,
     main: deck.main.flatMap((e) => Array.from({ length: e.count }, () => e.cardId)),
   };
+}
+
+/** Opens the guide for the player's deck; a deck built for a Leader is the one this seed deals. */
+function openGuide(settings: GameSettings) {
+  const deck = deckFor(settings.player, settings.seed.trim() || 'guide');
+  const counts: Record<string, number> = {};
+  for (const id of deck.main) counts[id] = (counts[id] ?? 0) + 1;
+  location.hash = guideHash(deck.leader, counts);
 }
 
 function choiceValue(choice: DeckChoice): string {
@@ -71,6 +80,11 @@ export function Setup({ initial, onStart, onCancel }: SetupProps) {
         }}
       >
         <DeckPicker label="Your deck" value={settings.player} lists={lists} onChange={(player) => update({ player })} />
+        <p className="guide-link">
+          <button type="button" onClick={() => openGuide(settings)}>
+            Guide to your deck
+          </button>
+        </p>
         <DeckPicker
           label="The computer's deck"
           value={settings.computer}
