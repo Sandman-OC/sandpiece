@@ -30,6 +30,7 @@ import { seatView } from '../engine/seat-view.ts';
 import { LEVELS } from '../game/computer.ts';
 import { botContext, type BotAnswer, type ModBot } from '../mods/api.ts';
 import type { LoadedBot } from '../mods/loader.ts';
+import { roulettePair } from './roulette.ts';
 
 /** A bot the arena can seat: a built-in level, or a mod's bot by its key. */
 export interface Entrant {
@@ -124,6 +125,11 @@ export interface ArenaSetup {
   decks: readonly ArenaDeck[];
   bots: readonly LoadedBot[];
   steps?: Record<BotLevel, number>;
+  /**
+   * Deals each game pair two different decks drawn from the seed
+   * (roulettePair in roulette.ts) rather than walking every pairing in order.
+   */
+  roulette?: boolean;
   /** Told of every move a bot chose, before it is played; the practice checks watch bots with it. */
   observe?: (decision: { bot: string; seat: Seat; match: Match; command: EngineCommand }) => void;
 }
@@ -133,6 +139,9 @@ export interface ArenaGame {
   /** The entrant key in each seat. */
   seats: Record<Seat, string>;
   decks: Record<Seat, string>;
+  deckKeys: Record<Seat, string>;
+  /** The seat that took the first turn. */
+  first: Seat;
   /** The winning entrant's key; null for a draw or a game stopped at the move limit. */
   winner: string | null;
   winnerSeat: Seat | null;
@@ -174,7 +183,7 @@ export function aSeat(game: number): Seat {
 export function playArenaGame(setup: ArenaSetup, game: number): ArenaGame {
   const started = performance.now();
   const round = Math.floor(game / 2);
-  const [deckOne, deckTwo] = deckPair(round, setup.decks);
+  const [deckOne, deckTwo] = setup.roulette ? roulettePair(setup.seed, round, setup.decks) : deckPair(round, setup.decks);
   // Even games seat a in the south with the first deck; odd games swap both.
   const seats: Record<Seat, string> = aSeat(game) === 'south' ? { south: setup.a, north: setup.b } : { south: setup.b, north: setup.a };
   const decks: Record<Seat, ArenaDeck> = game % 2 === 0 ? { south: deckOne, north: deckTwo } : { south: deckTwo, north: deckOne };
@@ -182,9 +191,11 @@ export function playArenaGame(setup: ArenaSetup, game: number): ArenaGame {
   const players: Record<Seat, Player> = { south: playerFor(seats.south, setup), north: playerFor(seats.north, setup) };
   let match = createMatch({
     seed,
-    firstPlayer: game % 2 === 0 ? 'south' : 'north',
+    // The roulette tests decks, so each deck of a pair goes first once.
+    firstPlayer: setup.roulette ? 'south' : game % 2 === 0 ? 'south' : 'north',
     players: { south: decks.south.deck, north: decks.north.deck },
   });
+  const first = match.state.config.firstPlayer;
   let forfeit: ArenaGame['forfeit'] = null;
   let winner: Seat | null = null;
   for (let moves = 0; !isFinished(match) && moves < MAX_GAME_MOVES; moves++) {
@@ -220,6 +231,8 @@ export function playArenaGame(setup: ArenaSetup, game: number): ArenaGame {
     game,
     seats,
     decks: { south: decks.south.name, north: decks.north.name },
+    deckKeys: { south: decks.south.key, north: decks.north.key },
+    first,
     winner: winner ? seats[winner] : null,
     winnerSeat: winner,
     turns: match.state.turnNumber,

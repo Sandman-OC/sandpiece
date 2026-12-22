@@ -4,6 +4,7 @@
 // the field's most played Leaders.
 import { deckFor, READY_DECKS } from '../game/decks.ts';
 import { cards as pool } from '../catalog/pool.ts';
+import { deckTypes } from '../field/deck-types.ts';
 import { fieldLists, fieldMeta } from '../field/index.ts';
 import type { FieldList } from '../field/types.ts';
 import type { LoadedDeck } from '../mods/loader.ts';
@@ -56,4 +57,27 @@ export function gauntletDecks(lists: readonly FieldList[] = fieldLists, size = G
     if (best) decks.push(listDeck(`gauntlet/${leader}`, best));
   }
   return decks;
+}
+
+/**
+ * Each Leader's deck types (src/field/deck-types.ts) as decks, keyed
+ * type/<Leader>/<n> in deckTypes()' order, largest first. A type is played
+ * as its medoid, the list closest to all others of its type. A Leader with
+ * one type is left out: its type is all its lists, and its lists are decks
+ * already.
+ */
+export function typeDecks(lists: readonly FieldList[] = fieldLists): ArenaDeck[] {
+  const leaders = [...new Set(lists.map((l) => l.leader))];
+  return leaders.flatMap((leader) => {
+    const types = deckTypes(lists.filter((l) => l.leader === leader));
+    if (types.length < 2) return [];
+    return types.map((type, i) => {
+      const marks = type.marks.map((m) => leaderName(m.cardId)).join(' and ');
+      return {
+        key: `type/${leader}/${i + 1}`,
+        name: `${leaderName(leader)} ${leader}, ${marks || 'its'} type (${type.lists.length} lists)`,
+        deck: listDeck('', type.medoid).deck,
+      };
+    });
+  });
 }

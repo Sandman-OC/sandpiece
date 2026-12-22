@@ -1,0 +1,242 @@
+[
+ {
+  "game": 0,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Blue control: Nami",
+   "north": "Red aggro: Roronoa Zoro"
+  },
+  "deckKeys": {
+   "south": "ready/blue-control",
+   "north": "ready/red-aggro"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "north",
+  "turns": 10,
+  "forfeit": null
+ },
+ {
+  "game": 1,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Red aggro: Roronoa Zoro",
+   "north": "Blue control: Nami"
+  },
+  "deckKeys": {
+   "south": "ready/red-aggro",
+   "north": "ready/blue-control"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "south",
+  "turns": 11,
+  "forfeit": null
+ },
+ {
+  "game": 2,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Blue control: Nami",
+   "north": "Green midrange: Kouzuki Oden"
+  },
+  "deckKeys": {
+   "south": "ready/blue-control",
+   "north": "ready/green-midrange"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "north",
+  "turns": 12,
+  "forfeit": null
+ },
+ {
+  "game": 3,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Green midrange: Kouzuki Oden",
+   "north": "Blue control: Nami"
+  },
+  "deckKeys": {
+   "south": "ready/green-midrange",
+   "north": "ready/blue-control"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "north",
+  "turns": 10,
+  "forfeit": null
+ },
+ {
+  "game": 4,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Red aggro: Roronoa Zoro",
+   "north": "Green midrange: Kouzuki Oden"
+  },
+  "deckKeys": {
+   "south": "ready/red-aggro",
+   "north": "ready/green-midrange"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "south",
+  "turns": 9,
+  "forfeit": null
+ },
+ {
+  "game": 5,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Green midrange: Kouzuki Oden",
+   "north": "Red aggro: Roronoa Zoro"
+  },
+  "deckKeys": {
+   "south": "ready/green-midrange",
+   "north": "ready/red-aggro"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "south",
+  "turns": 9,
+  "forfeit": null
+ },
+ {
+  "game": 6,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Blue control: Nami",
+   "north": "Green midrange: Kouzuki Oden"
+  },
+  "deckKeys": {
+   "south": "ready/blue-control",
+   "north": "ready/green-midrange"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "south",
+  "turns": 11,
+  "forfeit": null
+ },
+ {
+  "game": 7,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Green midrange: Kouzuki Oden",
+   "north": "Blue control: Nami"
+  },
+  "deckKeys": {
+   "south": "ready/green-midrange",
+   "north": "ready/blue-control"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "north",
+  "turns": 12,
+  "forfeit": null
+ },
+ {
+  "game": 8,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Green midrange: Kouzuki Oden",
+   "north": "Red aggro: Roronoa Zoro"
+  },
+  "deckKeys": {
+   "south": "ready/green-midrange",
+   "north": "ready/red-aggro"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "north",
+  "turns": 8,
+  "forfeit": null
+ },
+ {
+  "game": 9,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Red aggro: Roronoa Zoro",
+   "north": "Green midrange: Kouzuki Oden"
+  },
+  "deckKeys": {
+   "south": "ready/red-aggro",
+   "north": "ready/green-midrange"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "south",
+  "turns": 9,
+  "forfeit": null
+ },
+ {
+  "game": 10,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Red aggro: Roronoa Zoro",
+   "north": "Blue control: Nami"
+  },
+  "deckKeys": {
+   "south": "ready/red-aggro",
+   "north": "ready/blue-control"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "south",
+  "turns": 9,
+  "forfeit": null
+ },
+ {
+  "game": 11,
+  "seats": {
+   "south": "level/medium",
+   "north": "level/medium"
+  },
+  "decks": {
+   "south": "Blue control: Nami",
+   "north": "Red aggro: Roronoa Zoro"
+  },
+  "deckKeys": {
+   "south": "ready/blue-control",
+   "north": "ready/red-aggro"
+  },
+  "first": "south",
+  "winner": "level/medium",
+  "winnerSeat": "north",
+  "turns": 12,
+  "forfeit": null
+ }
+]

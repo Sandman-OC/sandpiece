@@ -85,7 +85,8 @@ Practice:
 
 - Lethal puzzles: set up a turn, find the win, and the defender answers with its best defence.
   Ask for a hint or the answer. Ten starter puzzles ship, each proven winnable.
-- A bot arena that plays seeded games between any two bots and shows win rates.
+- A bot arena that plays seeded games between any two bots and shows win rates, and a deck
+  roulette that has one bot pilot the decks you pick against each other and ranks them.
 - Mods: a folder in `mods/` adds puzzles, bots and decks with no other file changed. See
   [docs/MODDING.md](docs/MODDING.md), and [practice/](practice/README.md) for six steps from a
   first puzzle to a search bot that plays fair.
@@ -160,7 +161,8 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `npm run list:effect-gaps` | Lists cards whose printed text the engine does not run, newer cards included when the official list is fetched. |
 | `npm run check:mods` | Loads every mod in `mods/` and prints any error with the file it is in. |
 | `npm run solve:puzzles` | Proves each puzzle has a winning line and counts the lines. `-- --puzzles <mod id>/<puzzle id>` solves one. |
-| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. `--decks field` deals from every saved tournament list, `--decks gauntlet` from the gauntlet. |
+| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. `--decks field` deals from every saved tournament list, `--decks gauntlet` from the gauntlet, `--decks types` from the deck types. |
+| `npm run arena -- --roulette --decks gauntlet --level medium` | The deck roulette: medium or hard plays both seats, each game pair draws two of the decks, and it prints each deck's record against each other beside its Leaders' tournament record, and a ranking. `--games` (56 by default), `--seed` and `--workers` as above. |
 | `npm run fetch:field` | Reads the last 120 days of One Piece tournaments from Limitless's public API (about half an hour, at its limit of 50 requests in 5 minutes) and saves the published deck lists as the field in `src/field/`, with each event's match results counted Leader against Leader in `src/field/matchups.json`. `-- --days <n>` reads another span; `-- --results-only` reads only the match results for the saved snapshot's own window and leaves the lists as they are. See [The field](#the-field). |
 | `npm run gate:field` | Plays 100 seeded games between held-out tournament lists and counts how often Pro's guesses at the other hand held the card played next, with the field and with the Leader-colour guess. |
 | `npm run practice` | Runs the checks of the practice ladder against your work in `mods/practice/`. `-- 3` runs one rung. |
@@ -786,6 +788,25 @@ how many of pro's 12 guesses at that hand held a copy of it.
 From 1,268 cards played in 95 games of the 100. Games 16, 29, 61, 62 and 96 did not finish in 20
 minutes, as game 96 had not in an earlier run, and count no plays; one more stopped early at a
 position where the engine offered no move.
+
+### The deck roulette
+
+The arena page's **Decks** mode tests decks rather than bots. One built-in level pilots both
+seats, Medium by default or Hard; Pro is not offered, since one of its games took 0.7 to 4.5
+hours in its search's gate. You pick the decks: the gauntlet (picked to begin with), the
+ready-made and mods' decks, your saved decks with a Leader and 50 cards, and by Leader each of
+its deck types (played as the list closest to the rest of its type) and each of its tournament
+lists. `src/arena/roulette.ts` draws each game pair's two decks from the run's seed: every pair
+of the picked decks once per cycle, in a seeded order of rounds of pairs that share no deck, so
+after each round no deck has played two pairs more than another. Within a pair the decks swap seats and
+each goes first once. The page shares the games out across one worker per processor less one
+for the page, and Stop ends the run after the games being played.
+
+The results are a grid of each deck's record against each other with its win rate and 95%
+Wilson interval, and a ranking by overall win rate. Where `src/field/matchups.json` holds the
+two decks' Leaders, each cell also gives those Leaders' real record at recent tournaments,
+labelled Real, with any lists of theirs. Bot results show how decks do with a bot piloting
+them; a deck a person plays well can do better or worse.
 
 ### Choices no level makes
 

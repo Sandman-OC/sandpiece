@@ -1,9 +1,11 @@
 // The bot arena: pick two bots, play seeded games between them in a worker,
-// and read their win rates as the games finish.
+// and read their win rates as the games finish. Its Decks mode (Roulette.tsx)
+// has one level pilot picked decks against each other instead.
 import { useEffect, useRef, useState } from 'react';
 import type { ModProblem } from '../mods/loader.ts';
 import { aSeat, tally, type ArenaGame, type Entrant } from './arena.ts';
-import type { ArenaRun, FromArenaWorker, ToArenaWorker } from './protocol.ts';
+import type { ArenaRun, DeckChoice, FromArenaWorker, ToArenaWorker } from './protocol.ts';
+import { Roulette } from './Roulette.tsx';
 import './arena.css';
 
 const percent = (x: number) => `${Math.round(x * 100)}%`;
@@ -12,6 +14,8 @@ export function Arena() {
   const worker = useRef<Worker | null>(null);
   const [entrants, setEntrants] = useState<Entrant[] | null>(null);
   const [deckCount, setDeckCount] = useState(0);
+  const [choices, setChoices] = useState<DeckChoice[]>([]);
+  const [mode, setMode] = useState<'bots' | 'decks'>('bots');
   const [problems, setProblems] = useState<ModProblem[]>([]);
   const [run, setRun] = useState<ArenaRun>({ a: 'level/medium', b: 'level/easy', games: 10, seed: 'arena-1' });
   const [shown, setShown] = useState<ArenaRun | null>(null);
@@ -27,6 +31,7 @@ export function Arena() {
       if (message.type === 'list') {
         setEntrants(message.entrants);
         setDeckCount(message.decks.length);
+        setChoices(message.choices);
         setProblems(message.problems);
         return;
       }
@@ -68,13 +73,31 @@ export function Arena() {
   return (
     <main className="arena">
       <h1>Bot arena</h1>
-      <p className="muted">
-        Seeded games between two bots, each seeing only its own seat. Games come in pairs: the same decks and seed with the
-        bots swapping seats.
-      </p>
+      <div className="arena-modes" role="group" aria-label="Arena mode">
+        <button type="button" aria-pressed={mode === 'bots'} onClick={() => setMode('bots')}>
+          Bots
+        </button>
+        <button type="button" aria-pressed={mode === 'decks'} onClick={() => setMode('decks')}>
+          Decks
+        </button>
+      </div>
+      {mode === 'bots' ? (
+        <p className="muted">
+          Seeded games between two bots, each seeing only its own seat. Games come in pairs: the same decks and seed with the
+          bots swapping seats.
+        </p>
+      ) : (
+        <p className="muted">
+          A deck roulette: one level plays both seats, and each pair of games draws two of the decks you pick from the seed,
+          each deck going first once. It shows which decks beat which with a bot at the wheel.
+        </p>
+      )}
       {!entrants ? (
         <p className="muted">Loading the bots…</p>
       ) : (
+        <Roulette choices={choices} shown={mode === 'decks'} />
+      )}
+      {entrants && mode === 'bots' && (
         <form className="arena-form" onSubmit={start}>
           <BotSelect label="Bot A" value={run.a} entrants={entrants} onChange={(a) => setRun({ ...run, a })} />
           <BotSelect label="Bot B" value={run.b} entrants={entrants} onChange={(b) => setRun({ ...run, b })} />
@@ -107,9 +130,9 @@ export function Arena() {
         </form>
       )}
 
-      {error && <p role="alert">The arena stopped: {error}</p>}
+      {mode === 'bots' && error && <p role="alert">The arena stopped: {error}</p>}
 
-      {shown && <Results run={shown} games={games} running={running} label={label} name={name} />}
+      {mode === 'bots' && shown && <Results run={shown} games={games} running={running} label={label} name={name} />}
 
       {problems.length > 0 && (
         <section className="mod-problems" aria-label="Mod problems">

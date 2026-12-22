@@ -94,3 +94,119 @@
     padding: 10px;
   }
 }
+
+.arena .arena-modes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.arena .arena-modes button[aria-pressed='true'] {
+  background: #e8b64c;
+  color: #14202b;
+  border-color: #e8b64c;
+}
+
+.arena .roulette-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.arena .roulette-numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+
+.arena .roulette-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.arena .roulette-picker fieldset {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border: 1px solid #2c3d4b;
+  border-radius: 8px;
+}
+
+.arena .roulette-picker legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.arena .roulette-picker .roulette-deck {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.arena .roulette-picker button.small {
+  justify-self: start;
+}
+
+.arena .roulette-picked ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.arena .roulette-note {
+  padding: 8px 12px;
+  border-left: 3px solid #e8b64c;
+  background: #1b2a37;
+}
+
+.arena .roulette-grid-wrap {
+  overflow-x: auto;
+}
+
+.arena .roulette-grid {
+  border-collapse: collapse;
+  font-size: 0.85em;
+}
+
+.arena .roulette-grid th,
+.arena .roulette-grid td {
+  padding: 4px 6px;
+  border: 1px solid #2c3d4b;
+  text-align: center;
+  vertical-align: top;
+}
+
+.arena .roulette-grid tbody th {
+  text-align: left;
+  font-weight: normal;
+  min-width: 180px;
+}
+
+.arena .roulette-cell {
+  min-width: 64px;
+}
+
+.arena .roulette-cell > span {
+  display: block;
+}
+
+.arena .roulette-cell.ahead {
+  background: #1f3a2b;
+}
+
+.arena .roulette-cell.behind {
+  background: #3d2426;
+}
+
+.arena .roulette-self {
+  background: #14202b;
+}
+
+.arena .roulette-interval,
+.arena .roulette-real {
+  color: #a9bac6;
+  font-size: 0.9em;
+}
+
+.arena .roulette-real {
+  margin-top: 2px;
+  font-style: italic;
+}
