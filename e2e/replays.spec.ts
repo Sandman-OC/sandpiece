@@ -173,3 +173,66 @@ test('a replay with a move this version refuses stops there and says it came fro
   await page.getByRole('button', { name: 'End' }).click();
   await expect(page.getByTestId('replay-step')).toHaveText('Step 3 of 3');
 });
+
+// The coaching plan's replay-review part: a fixture replay with one attack
+// into a stronger card (test/fixtures/replay-poor-attack.json, see
+// test/review.test.ts) is reviewed on the page's bot workers; the poor attack
+// is flagged and found with Next flagged, Show all cards changes nothing the
+// review says, the review stays with the replay after a reload, its file
+// carries it, and a stopped review keeps what it did.
+test('a replay is reviewed move by move, its poor attack flagged, and the review is kept', async ({ page, isMobile }) => {
+  const fixture = await readFile(new URL('../test/fixtures/replay-poor-attack.json', import.meta.url), 'utf8');
+  await page.goto('/?reviewsteps=30#replays');
+  await page.getByLabel('Replay file').setInputFiles({ name: 'poor.json', mimeType: 'application/json', buffer: Buffer.from(fixture) });
+  await expect(page.getByTestId('replay-step')).toHaveText(/^Step 0 of \d+$/);
+  const bar = page.getByRole('navigation', { name: 'Replay controls' });
+  const panel = page.getByRole('region', { name: 'Review' });
+  // A phone's side panel, where the review sits, opens from the Log button.
+  const openPanel = async () => {
+    if (isMobile) await page.getByRole('button', { name: 'Log' }).click();
+  };
+  await openPanel();
+  await panel.getByRole('button', { name: 'Review…' }).click();
+  await panel.getByRole('button', { name: /^Quick review/ }).click();
+  const summary = panel.getByTestId('review-summary');
+  await expect(panel.getByRole('button', { name: 'Review again…' })).toBeVisible({ timeout: 120_000 });
+  await expect(summary).toHaveText(/^Best \d+, Close \d+, Costly \d+; 1 missed a rule check$/);
+
+  await panel.getByRole('button', { name: 'Next flagged' }).click();
+  const note = panel.getByTestId('review-note');
+  // Flagged moves come in game order; the poor attack is on turn 3, before any other.
+  await expect(note).toContainText('You attacked into a card with more power');
+  const seen = await note.textContent();
+  if (isMobile) await page.locator('.sidebar-close').click();
+  await bar.getByRole('switch', { name: 'Show all cards' }).check();
+  await openPanel();
+  await expect(note).toHaveText(seen!);
+  if (isMobile) await page.locator('.sidebar-close').click();
+  await bar.getByRole('switch', { name: 'Show all cards' }).uncheck();
+  await expectBarClear(page, isMobile);
+
+  await openPanel();
+  const marks = await summary.textContent();
+  await page.reload();
+  await expect(page.getByTestId('replay-step')).toHaveText(/^Step 0 of \d+$/);
+  await openPanel();
+  await expect(summary).toHaveText(marks!);
+
+  await page.goto('/#replays');
+  const row = page.locator('.replay-row').first();
+  const [file] = await Promise.all([page.waitForEvent('download'), row.getByRole('button', { name: 'Download' }).click()]);
+  const shared = JSON.parse(await readFile(await file.path(), 'utf8'));
+  expect(shared.format).toBe(2);
+  expect(shared.review.moves.length).toBe(shared.review.total);
+
+  // A deep review stopped part way keeps the decisions it reviewed and offers to go on.
+  await page.goto('/?reviewsteps=2400#replays/poor-attack');
+  await openPanel();
+  await panel.getByRole('button', { name: 'Review again…' }).click();
+  await panel.getByRole('button', { name: /^Deep review/ }).click();
+  await expect(panel.getByTestId('review-progress')).toHaveText(/Deep review: [1-9]\d* of \d+ decisions/, { timeout: 120_000 });
+  await panel.getByRole('button', { name: 'Stop' }).click();
+  await expect(summary).toContainText(/\(\d+ of \d+ reviewed\)/);
+  await panel.getByRole('button', { name: 'Review again…' }).click();
+  await expect(panel.getByRole('button', { name: /^Continue deep review/ })).toBeVisible();
+});

@@ -9,7 +9,7 @@ import { computerFor } from '../src/game/computer.ts';
 import { GameHost, PLAYER_SEAT } from '../src/game/host.ts';
 import type { GameSettings } from '../src/game/protocol.ts';
 import { rebuild } from '../src/replay/rebuild.ts';
-import { parseRecord, type GameRecord } from '../src/replay/record.ts';
+import { parseRecord, RECORD_FORMAT, type GameRecord } from '../src/replay/record.ts';
 import { KEPT, overflow } from '../src/replay/storage.ts';
 
 const settings: GameSettings = {
@@ -77,7 +77,7 @@ test('a file that is not a replay, or one from a newer format, is refused with a
   assert.throws(() => parseRecord('{"hello": 1}'), /^Error: This file is not a Sandpiece replay\.$/);
   assert.throws(() => parseRecord('not json'), /^Error: This file is not a Sandpiece replay\.$/);
   assert.throws(
-    () => parseRecord(JSON.stringify({ ...saved(), format: 2 })),
+    () => parseRecord(JSON.stringify({ ...saved(), format: RECORD_FORMAT + 1 })),
     /^Error: This replay was saved by a newer version of Sandpiece; update Sandpiece to watch it\.$/,
   );
 });

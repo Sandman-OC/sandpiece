@@ -42,7 +42,10 @@ export function startSuggest(request: BotRequest): SuggestRun {
   if (request.moves.length === 0) throw new Error('A suggestion was asked for with no legal moves.');
   const guide: GuessGuide = { field: savedField(), ...(request.revealed ? { revealed: request.revealed } : {}) };
   const guess = fillHidden(view, `${seed}:0`, request.opponentDeckList, guide);
-  const moves = sensibleMoves(guess, view.seat, request.moves);
+  const sensible = sensibleMoves(guess, view.seat, request.moves);
+  // A kept move the rules took off is weighed all the same.
+  const kept = request.keep && 'moveId' in request.keep ? request.keep.moveId : null;
+  const moves = kept && !sensible.some((m) => m.id === kept) ? [...sensible, ...request.moves.filter((m) => m.id === kept)] : sensible;
   const leader = view.state.players[otherSeat(view.seat)].leaderCardId;
   const guessTypes: Record<number, number> = {};
   const picked = (i: number, list: readonly string[]) => {
@@ -51,7 +54,7 @@ export function startSuggest(request: BotRequest): SuggestRun {
     if (type >= 0) guessTypes[i] = type;
   };
   const guesses = request.guesses ?? Array.from({ length: PRO_GUESSES }, (_, i) => i);
-  const found = treeSearch(view, moves, seed, request.budget, request.opponentDeckList, [], guide, guesses, picked);
+  const found = treeSearch(view, moves, seed, request.budget, request.opponentDeckList, [], guide, guesses, picked, request.keep);
   if ('result' in found) {
     const part: SuggestPart = { candidates: [found.result.decision], tree: null, guessTypes: {} };
     return { *steps() {}, part: () => part };
@@ -99,7 +102,7 @@ export interface Suggestions {
 // The play a decision makes, the same for one card played into any open
 // slot: which slot a Character takes changes nothing the search can score,
 // so slot variants would otherwise fill the list with one play.
-function playKey(decision: BotDecision, moves: readonly Move[]): string {
+export function playKey(decision: BotDecision, moves: readonly Move[]): string {
   if (!('moveId' in decision)) return JSON.stringify(decision.command);
   const command = moves.find((m) => m.id === decision.moveId)?.command;
   return command?.type === 'playCard' ? `play:${command.instanceId}` : decision.moveId;

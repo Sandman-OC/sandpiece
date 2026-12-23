@@ -50,8 +50,9 @@ The board:
   and counters, its opening odds and its Leader's real matchups, opened by the Guide button in the
   deck builder or on Play's setup. See [The deck guide](#the-deck-guide).
 - **Replays** (`#replays`): every game against the computer is kept in the browser, and its replay
-  steps through it on the board, move by move or turn by turn. Your matchups counts your wins and
-  losses against each Leader the computer played. It also opens OPTCGSim combat logs. See
+  steps through it on the board, move by move or turn by turn. **Review…** weighs each of your
+  decisions and marks it Best, Close or Costly with the better move. Your matchups counts your wins
+  and losses against each Leader the computer played. It also opens OPTCGSim combat logs. See
   [Replays](#replays).
 
 The cards released after the engine pin:
@@ -318,6 +319,62 @@ If this version of Sandpiece refuses a recorded command (the engine or a card's 
 since the game was played), the replay stops at the step before it and says it came from an older
 version. A record of a newer format than this version reads is refused with a sentence saying so.
 
+### Replay review
+
+**Review…** at the head of the side panel, above the card zoom, weighs each of your decisions
+again (on a phone the panel opens from **Log**). It offers two depths:
+
+- **Quick review** (about 5 minutes a game): the five rule checks of
+  [Choices no level makes](#choices-no-level-makes) and Hard's search of each decision, one
+  decision to each of the page's bot workers at a time. Hard's search plays every move it weighs
+  to the end of your turn in 4 guesses at the cards you cannot see, and here it also weighs your
+  answers in the computer's turn (a counter, a block, a trigger), played to the end of that
+  turn. Its guesses at the computer's deck are dealt from the tournament lists for its Leader, as
+  Pro's are.
+- **Deep review** (about 20 minutes): the rule checks and Pro's search, the same search the
+  Suggestions panel runs (see [Suggested plays](#suggested-plays)), each decision split across
+  every bot worker.
+
+A decision is reviewed when you had more than one move. The game is played again from the
+record, with your seat's memory of the computer's cards kept as the live game kept it, so each
+search reads only what you could see or had seen then: **Show all cards** changes nothing it says.
+Your move is always weighed, even when the rules or the search's limit of moves would leave it
+out. It is marked against the best move the search found, on the search's scale from 0 (a loss)
+to 1 (a win):
+
+- **Best:** the search's best move, or one it scored at least as well;
+- **Close:** below the best by at most 0.05;
+- **Costly:** below it by more than 0.05;
+- **Not weighed:** nothing to weigh (a quick review does not search the redraw), or no guess
+  finished within the budget.
+
+A move that breaks one of the rule checks is named too. Moving on to the step your move reached
+shows its mark, your move, the better move and one sentence, and **Previous flagged** and **Next
+flagged** go to the moves marked Costly or that broke a rule check. The summary reads like "Best
+31, Close 9, Costly 4". The review runs in the background with its progress shown, and **Stop**
+keeps the decisions it has reviewed: **Review again…** then offers to continue it, and the other
+depth starts again. The review is saved with the replay after every decision (record format 2; a
+format 1 record opens as one with no review), and a downloaded file carries it. It reviews only
+Sandpiece's own replays, not OPTCGSim logs. `?reviewsteps=<n>` in the address gives every decision
+that many simulated moves with no time limit, so a review gives the same marks on any computer;
+the Playwright journey uses it.
+
+The 0.05 line is about a 1,000-power swing or a card in hand in the middle of the scale, where
+the score's slope is steepest (`src/bots/tree.ts` turns Hard's score into a value). It was set
+on fixture games: four seeded games of the board's ready decks against Medium, the player's
+seat played by the medium bot with one move in four made at random instead.
+
+Quick, at 400 simulated moves a decision, marked 12 of the 44 random moves Costly and 18 of the
+bot's 123 own moves (27% against 15%); half the random moves were Best, as a random move often is
+when there are few to choose from. Deep, at 1,200 simulated moves a decision on two of the games,
+marked 8 of 19 random moves Costly and 9 of the bot's 48 (42% against 19%). A lower line flagged
+many more of the bot's own moves, and a higher one let most random moves through, so both depths
+keep 0.05.
+
+`test/review.test.ts` reviews a fixture game in which the medium bot once attacked into a
+stronger card (`test/fixtures/replay-poor-attack.json`) and checks that the attack is flagged
+and that a review at a fixed step budget gives the same marks twice.
+
 ### OPTCGSim logs
 
 **Open an OPTCGSim log** on the Replays page (or a `.log` file dropped on the page) reads a combat
@@ -359,7 +416,8 @@ repeat the same media query).
   its head. With Suggestions on, **Plays** takes the Log button's place and opens the suggested
   plays there, above the game log. Held upright, the board asks you to turn the phone sideways.
 - **Replays:** the replay bar sits under the board on one line, and the middle strip keeps to one
-  line, so every card stays clear of the bar.
+  line, so every card stays clear of the bar. **Log** opens the review at the head of the panel,
+  above the game log.
 - **Cards:** the filters fold behind a **Filters** button beside the search box, which counts the
   filters in use. A card's detail shows its picture beside its data.
 - **Decks:** your decks, the open deck and the cards to add sit side by side, each scrolling on its

@@ -112,8 +112,12 @@ function valueOf(state: MatchState, seat: Seat): { value: number; win: boolean }
     const win = state.winner === seat;
     return { value: win ? 1 : state.winner === null ? 0.5 : 0, win };
   }
-  const score = evaluate(state, seat);
-  return { value: 0.5 + 0.5 * Math.tanh(score / VALUE_SCALE), win: false };
+  return { value: scoreValue(evaluate(state, seat)), win: false };
+}
+
+/** An evaluate score as a value from 0 (a loss) to 1 (a win), as the tree scores a pass. */
+export function scoreValue(score: number): number {
+  return 0.5 + 0.5 * Math.tanh(score / VALUE_SCALE);
 }
 
 interface Action {
@@ -302,6 +306,7 @@ function setUp(
   plan: readonly PlanStep[],
   guide: GuessGuide,
   picked?: (guess: number, list: readonly string[]) => void,
+  kept?: BotDecision,
 ): { result: SearchResult } | { setup: Setup } {
   const seat = view.seat;
   const planned = plan[0] && plan[0].signature === publicSignature(view.state, seat) ? toDecision(plan[0].command, moves) : null;
@@ -324,6 +329,7 @@ function setUp(
   } else if (first.status === 'active') {
     kind = first.activeSeat === seat ? 'turn' : 'defence';
     candidates = order(first, seat, moves, withheld);
+    if (kept && !candidates.some((d) => keyOf(d) === keyOf(kept))) candidates.push(kept);
   } else {
     return { result: resultOf(balancedPick) };
   }
@@ -366,7 +372,8 @@ export interface SteppedSearch {
 /**
  * proSearch's setup and search, unstarted: the decision when there is
  * nothing to search, else the search. picked hears the tournament list each
- * guess dealt the other player.
+ * guess dealt the other player. keep is a move the root weighs whatever its
+ * candidate limit, as a replay review weighs the player's own.
  */
 export function treeSearch(
   view: SeatView,
@@ -378,8 +385,9 @@ export function treeSearch(
   guide: GuessGuide,
   guesses: readonly number[],
   picked?: (guess: number, list: readonly string[]) => void,
+  keep?: BotDecision,
 ): { result: SearchResult } | { search: SteppedSearch } {
-  const ready = setUp(view, moves, seed, opponentDeckList, plan, guide, picked);
+  const ready = setUp(view, moves, seed, opponentDeckList, plan, guide, picked, keep);
   if ('result' in ready) return ready;
   const share = ready.setup.kind === 'turn' ? 1 : SHORT_SEARCH_SHARE;
   const steps = Math.floor((limit.steps * share * guesses.length) / PRO_GUESSES);

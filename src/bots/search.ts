@@ -225,6 +225,77 @@ export function searchShare(
   return searchGuesses(ready.setup, guesses, new Budget({ ms: limit.ms, steps }), profile);
 }
 
+/** Every weighed move's worth at one decision, as a replay review reads it. */
+export interface WeighedMoves {
+  candidates: BotDecision[];
+  /**
+   * Each candidate's best line's average score in evaluate's units, over the
+   * guesses every candidate finished in that line; null when none finished.
+   */
+  scores: (number | null)[];
+  steps: number;
+}
+
+/**
+ * Hard's search of one decision, kept whole for a replay review rather than
+ * turned into one choice: the same guesses, candidates and lines, with keep
+ * always weighed among them. It weighs a prompt in the other player's turn
+ * too, which Hard leaves to the balanced style, playing each line to the end
+ * of that turn. Null when there is nothing to weigh: one move, or the redraw.
+ */
+export function weighMoves(
+  view: SeatView,
+  moves: readonly Move[],
+  seed: string,
+  limit: BotBudget,
+  keep: BotDecision,
+  guide: GuessGuide = {},
+): WeighedMoves | null {
+  const seat = view.seat;
+  const samples: MatchState[] = [];
+  const sample = (i: number) => (samples[i] ??= fillHidden(view, `${seed}:${i}`, undefined, guide));
+  const first = sample(0);
+  if (moves.length < 2 || first.status !== 'active') return null;
+  const withheld = withheldEffects(first, seat, moves);
+  const balancedPick = toDecision(styleCommand(first, seat, BALANCED, withheld), moves) ?? { moveId: moves[0]!.id };
+  const candidates = pickCandidates(first, seat, moves, balancedPick, HARD.candidates, withheld);
+  const key = (d: BotDecision) => ('moveId' in d ? d.moveId : JSON.stringify(d.command));
+  if (!candidates.some((d) => key(d) === key(keep))) candidates.push(keep);
+  if (candidates.length < 2) return null;
+  const horizon: SearchProfile['horizon'] = first.activeSeat === seat ? 'own-turn' : 'reply-turn';
+  const budget = new Budget(limit);
+  const scores: (number | null)[] = candidates.map(() => null);
+  search: for (const [l, line] of LINES.entries()) {
+    const totals = candidates.map(() => 0);
+    let guesses = 0;
+    for (let s = 0; s < HARD.samples; s++) {
+      const round: number[] = [];
+      for (const [c, candidate] of candidates.entries()) {
+        const random = createRandomAPI(`${seed}:line:${l}:${s}:${c}`);
+        const played = playLine(sample(s), seat, decisionCommand(candidate, moves), line, horizon, () => random.random(), budget, null, withheld);
+        if (played === 'out-of-budget') break;
+        round.push(played.score);
+      }
+      if (round.length < candidates.length) {
+        keepBest(scores, totals, guesses);
+        break search;
+      }
+      round.forEach((score, c) => (totals[c]! += score));
+      guesses++;
+    }
+    keepBest(scores, totals, guesses);
+  }
+  return { candidates, scores, steps: budget.steps };
+}
+
+function keepBest(scores: (number | null)[], totals: readonly number[], guesses: number) {
+  if (guesses === 0) return;
+  totals.forEach((total, c) => {
+    const mean = total / guesses;
+    if (scores[c] === null || mean > scores[c]!) scores[c] = mean;
+  });
+}
+
 /** Hard's search: each line across every guess before the next line. */
 function searchByLine(setup: Setup, limit: BotBudget, profile: SearchProfile): SearchResult {
   const { seat, moves, seed, sample, withheld, balancedPick, candidates } = setup;

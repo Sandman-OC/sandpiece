@@ -8,9 +8,13 @@ import type { MatchFinishReason } from '@tcg/op-engine';
 import type { DeckList, GameCommand } from '../engine/adapter.ts';
 import type { DealtList } from '../field/deal.ts';
 import type { GameSettings } from '../game/protocol.ts';
+import type { Review } from './review.ts';
 
-/** Raised when a record's shape changes in a way an older viewer cannot read. */
-export const RECORD_FORMAT = 1;
+/**
+ * Raised when a record's shape changes in a way an older viewer cannot read.
+ * 2 added the review; a record of format 1 reads as one with no review.
+ */
+export const RECORD_FORMAT = 2;
 
 // Set by vite.config.ts at build time; a run under Node has no build to name.
 declare const __SANDPIECE_VERSION__: string | undefined;
@@ -45,10 +49,18 @@ export interface GameRecord {
   starred?: boolean;
   /** True once the Suggestions panel showed the player suggested plays in this game. */
   suggested?: boolean;
+  /** The replay review, as far as it got (src/replay/review.ts). */
+  review?: Review;
 }
 
 export function newRecordId(startedAt: Date): string {
   return `${startedAt.getTime().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** A record as a downloaded file holds it: the review with it, its star left out, as a star is this browser's own. */
+export function shareText(record: GameRecord): string {
+  const { starred: _starred, ...shared } = record;
+  return JSON.stringify(shared);
 }
 
 /** Why a file cannot be opened as a replay, or null when it can. */
@@ -88,6 +100,23 @@ export function parseRecord(text: string): GameRecord {
   }
   const problem = problemWith(data);
   if (problem) throw new Error(problem);
-  const record = data as GameRecord;
-  return { ...record, turns: typeof record.turns === 'number' ? record.turns : 0, result: record.result ?? null };
+  const { review, ...record } = data as GameRecord;
+  return {
+    ...record,
+    turns: typeof record.turns === 'number' ? record.turns : 0,
+    result: record.result ?? null,
+    // A review that does not read as one is dropped, and the game can be reviewed again.
+    ...(isReview(review) ? { review } : {}),
+  };
+}
+
+function isReview(review: unknown): review is Review {
+  if (!review || typeof review !== 'object') return false;
+  const r = review as Partial<Review>;
+  return (
+    (r.depth === 'quick' || r.depth === 'deep') &&
+    typeof r.total === 'number' &&
+    Array.isArray(r.moves) &&
+    r.moves.every((m) => !!m && typeof m.move === 'number' && typeof m.playedText === 'string' && (m.mark === null || ['best', 'close', 'costly'].includes(m.mark)))
+  );
 }

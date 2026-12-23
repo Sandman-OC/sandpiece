@@ -63,6 +63,8 @@ export interface BoardChrome {
   replay?: {
     before: BoardSnapshot | null;
     bar: ReactNode;
+    /** Shown at the head of the side panel, above the card zoom, such as a replay review. */
+    side?: ReactNode;
     /** The game log to show, for a replay read from elsewhere whose log is not the engine's. */
     log?: { lines: LogLine[]; newLines: ReadonlySet<string> };
   };
@@ -398,6 +400,7 @@ export function Board({
             Close
           </button>
         </div>
+        {replay?.side}
         {showPlays && <Plays coach={coach} moves={moves} label={label} />}
         <Zoom cardId={focused} />
         <GameLog lines={logLines} onFocusCard={setFocused} {...(newLines ? { newLines } : {})} />

@@ -301,3 +301,89 @@
 .replay-suggested {
   color: #5fd3ff;
 }
+
+/* The review, at the head of the side panel above the card zoom: its
+   controls, its summary and flagged moves, then its word on the move that
+   reached the step shown. */
+.play .sidebar:has(> .replay-review) {
+  grid-template-rows: auto auto 1fr;
+}
+
+.play .replay-review {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.play .replay-review h2 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.play .review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.play .review-depths {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+
+.play .review-progress,
+.play .review-summary {
+  font-variant-numeric: tabular-nums;
+}
+
+.play .review-summary {
+  flex-basis: 100%;
+}
+
+.play .review-controls progress {
+  flex: 1;
+  min-width: 4em;
+}
+
+.play .review-note {
+  margin: 8px 0 0;
+}
+
+.play .review-mark {
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #2c3e4e;
+}
+
+.play .review-note.mark-best .review-mark {
+  background: #1f4d33;
+}
+
+.play .review-note.mark-close .review-mark {
+  background: #4d4420;
+}
+
+.play .review-note.flagged .review-mark {
+  background: #6b2620;
+}
+
+/* On a phone the review takes the row the Suggestions panel's plays take in a game. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play .sidebar .replay-review {
+    grid-row: 2;
+    overflow: auto;
+  }
+
+  .play .replay-review button {
+    padding: 1px 8px;
+  }
+
+  /* The empty card zoom gives its room to the review; a card tapped in the log still shows. */
+  .play .game.log-open .sidebar:has(> .replay-review) .zoom.empty {
+    display: none;
+  }
+}

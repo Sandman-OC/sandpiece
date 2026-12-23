@@ -71,6 +71,12 @@ export interface BotRequest {
    * across several workers (splitRequest); the reply then carries a part.
    */
   guesses?: number[];
+  /**
+   * A move a suggestion or a weighing must weigh whatever its rules and
+   * candidate limit, as a replay review weighs the player's own move. Moves
+   * asked for by bots never carry it.
+   */
+  keep?: BotDecision;
 }
 
 export type BotDecision =

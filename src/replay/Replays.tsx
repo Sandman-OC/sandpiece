@@ -13,7 +13,9 @@ import { OPPONENT, simReplay } from './optcgsim-board.ts';
 import type { ReplayStep } from './rebuild.ts';
 import { DealtListText } from '../board/DealtList.tsx';
 import { yourMatchups, type WonLost } from './matchups.ts';
-import { parseRecord, type GameRecord } from './record.ts';
+import { parseRecord, shareText, type GameRecord } from './record.ts';
+import { flagged, reviewDone, reviewSentence, reviewSummary, type Mark, type Review, type ReviewDepth } from './review.ts';
+import { useReview, type ReviewState } from './useReview.ts';
 import { deleteReplay, getReplay, KEPT, listReplays, saveReplay, starReplay } from './storage.ts';
 import type { FromReplayWorker } from './worker.ts';
 import '../board/board.css';
@@ -91,8 +93,7 @@ function fileName(record: GameRecord): string {
 }
 
 function download(record: GameRecord) {
-  const { starred: _starred, ...shared } = record;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(shared)], { type: 'application/json' }));
+  const url = URL.createObjectURL(new Blob([shareText(record)], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName(record);
@@ -393,6 +394,7 @@ function turnStart(steps: ReplayStep[], at: number): number {
 
 function ReplayViewer({ record }: { record: GameRecord }) {
   const rebuilt = useRebuilt(record);
+  const review = useReview(record);
 
   if (!rebuilt) {
     return (
@@ -420,6 +422,7 @@ function ReplayViewer({ record }: { record: GameRecord }) {
       stopped={stopped}
       opponent="The computer"
       {...(record.computerList ? { note: <DealtListText dealt={record.computerList} /> } : {})}
+      review={(at, go) => <ReviewBar state={review} at={at} go={go} />}
     />
   );
 }
@@ -447,9 +450,11 @@ interface StepViewerProps {
   lines?: LogLine[];
   /** Shown under the replay controls, such as which tournament list the computer played. */
   note?: ReactNode;
+  /** The review's controls and its word on the step shown, for the side panel of a replay that can be reviewed. */
+  review?: (at: number, go: (to: number) => void) => ReactNode;
 }
 
-function StepViewer({ steps, stopped, opponent, lines, note }: StepViewerProps) {
+function StepViewer({ steps, stopped, opponent, lines, note, review }: StepViewerProps) {
   const [at, setAt] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const last = steps.length - 1;
@@ -525,10 +530,117 @@ function StepViewer({ steps, stopped, opponent, lines, note }: StepViewerProps) 
           replay: {
             before: at > 0 ? steps[at - 1]!.snapshot : null,
             bar,
+            ...(review ? { side: review(at, go) } : {}),
             ...(lines ? { log: { lines: lines.slice(0, at + 1), newLines: new Set([lines[at]!.id]) } } : {}),
           },
         }}
       />
     </div>
+  );
+}
+
+const MARK_WORDS: Record<Mark, string> = { best: 'Best', close: 'Close', costly: 'Costly' };
+const DEPTHS: { depth: ReviewDepth; name: string; time: string }[] = [
+  { depth: 'quick', name: 'Quick', time: 'about 5 minutes' },
+  { depth: 'deep', name: 'Deep', time: 'about 20 minutes' },
+];
+
+function summaryText(review: Review): string {
+  const counts = reviewSummary(review);
+  const rules = review.moves.filter((m) => m.rule).length;
+  const marks = `Best ${counts.best}, Close ${counts.close}, Costly ${counts.costly}`;
+  return rules ? `${marks}; ${rules} missed a rule check` : marks;
+}
+
+/**
+ * The review at the head of the side panel: the Review button and its two depths,
+ * the review's progress, its summary, Previous and Next flagged, and what
+ * the review says of the move that reached the step shown.
+ */
+function ReviewBar({ state, at, go }: { state: ReviewState; at: number; go: (to: number) => void }) {
+  const [choosing, setChoosing] = useState(false);
+  const { review, running, error } = state;
+  // A move made at step m is shown reaching step m + 1.
+  const shownAt = (move: number) => move + 1;
+  const flags = review ? review.moves.filter(flagged).map((m) => shownAt(m.move)) : [];
+  const previous = [...flags].reverse().find((step) => step < at);
+  const next = flags.find((step) => step > at);
+  const here = review?.moves.find((m) => shownAt(m.move) === at);
+  const depthName = (depth: ReviewDepth) => DEPTHS.find((d) => d.depth === depth)!.name;
+
+  const controls = running ? (
+    <>
+      <span className="review-progress" data-testid="review-progress" aria-live="polite">
+        {depthName(review?.depth ?? 'quick')} review: {review ? `${review.moves.length} of ${review.total} decisions` : 'setting up…'}
+      </span>
+      {review && <progress max={review.total || 1} value={review.moves.length} aria-label="Review progress" />}
+      <button type="button" onClick={state.stop}>
+        Stop
+      </button>
+    </>
+  ) : choosing ? (
+    <span className="review-depths" role="group" aria-label="Review depth">
+      {DEPTHS.map(({ depth, name, time }) => {
+        const goesOn = review?.depth === depth && !reviewDone(review);
+        return (
+          <button
+            key={depth}
+            type="button"
+            onClick={() => {
+              setChoosing(false);
+              state.start(depth);
+            }}
+          >
+            {goesOn ? `Continue ${name.toLowerCase()} review` : `${name} review`} <span className="muted">({time})</span>
+          </button>
+        );
+      })}
+      <button type="button" onClick={() => setChoosing(false)}>
+        Cancel
+      </button>
+    </span>
+  ) : (
+    <button type="button" onClick={() => setChoosing(true)}>
+      {review ? 'Review again…' : 'Review…'}
+    </button>
+  );
+
+  return (
+    <section className="replay-review" aria-label="Review">
+      <h2>Review</h2>
+      <div className="review-controls">
+        {controls}
+        {review && review.moves.length > 0 && (
+          <>
+            <span className="review-summary" data-testid="review-summary">
+              {summaryText(review)}
+              {!reviewDone(review) && !running && (
+                <span className="muted">
+                  {' '}
+                  ({review.moves.length} of {review.total} reviewed)
+                </span>
+              )}
+            </span>
+            <button type="button" onClick={() => previous !== undefined && go(previous)} disabled={previous === undefined}>
+              Previous flagged
+            </button>
+            <button type="button" onClick={() => next !== undefined && go(next)} disabled={next === undefined}>
+              Next flagged
+            </button>
+          </>
+        )}
+      </div>
+      {here && (
+        <p className={`review-note mark-${here.mark ?? 'none'}${flagged(here) ? ' flagged' : ''}`} data-testid="review-note">
+          <strong className="review-mark">{here.mark ? MARK_WORDS[here.mark] : 'Not weighed'}</strong> {here.playedText}.
+          {here.betterText && <> Better: {here.betterText}.</>} {reviewSentence(here)}
+        </p>
+      )}
+      {error && (
+        <p className="replay-stopped" role="alert">
+          The review stopped: {error}
+        </p>
+      )}
+    </section>
   );
 }

@@ -1,17 +1,22 @@
 // What a bot worker does with each message (worker.ts binds it to the
-// worker): a move request is answered at once, in one go. A suggestion runs a
+// worker): a move request, or a replay review's weighing of one decision, is
+// answered at once, in one go. A suggestion runs a
 // slice at a time, reading the worker's messages between slices, so a cancel,
 // a newer suggestion or a move request stops it; a stopped suggestion sends
 // nothing more. While it runs it sends what it has found so far every
 // SUGGEST_UPDATE_MS.
 import { decide } from './decide.ts';
 import type { BotReply, BotRequest } from './protocol.ts';
+import { weighMoves, type WeighedMoves } from './search.ts';
 import { startSuggest, type SuggestPart } from './suggest.ts';
+import { savedField } from './field.ts';
 
 export type WorkerRequest =
   | { id: number; request: BotRequest }
   /** Suggested plays for the request's seat; the request is a pro request with no plan. */
   | { id: number; suggest: BotRequest }
+  /** Hard's weighing of every move at the request's decision, for a replay review (weighMoves). */
+  | { id: number; weigh: BotRequest }
   /** Stops the suggestion with this id, if it still runs. */
   | { cancel: number };
 export type WorkerReply =
@@ -19,7 +24,9 @@ export type WorkerReply =
   | { id: number; error: string }
   /** What a suggestion has found so far; done on its last. */
   | { id: number; suggestion: SuggestPart; done: boolean }
-  | { id: number; suggestError: string };
+  | { id: number; suggestError: string }
+  | { id: number; weighed: WeighedMoves | null }
+  | { id: number; weighError: string };
 /** Hands the worker a port to take requests on, as well as its own messages. */
 export interface WorkerPort {
   port: MessagePort;
@@ -31,6 +38,16 @@ export interface WorkerPort {
 // between steps (one pass, or a recheck of a sure move in every guess).
 const SLICE_MS = 100;
 export const SUGGEST_UPDATE_MS = 1500;
+
+function weigh({ id, weigh: request }: { id: number; weigh: BotRequest }): WorkerReply {
+  try {
+    if (!request.keep) throw new Error('A weighing was asked for with no move to keep.');
+    const guide = { field: savedField(), ...(request.revealed ? { revealed: request.revealed } : {}) };
+    return { id, weighed: weighMoves(request.view, request.moves, request.seed, request.budget, request.keep, guide) };
+  } catch (error) {
+    return { id, weighError: String((error as Error)?.stack ?? error) };
+  }
+}
 
 function answer({ id, request }: { id: number; request: BotRequest }): WorkerReply {
   try {
@@ -49,6 +66,9 @@ export class BotServer {
       if (this.running?.id === message.cancel) this.stop();
     } else if ('suggest' in message) {
       void this.suggest(message.id, message.suggest, post);
+    } else if ('weigh' in message) {
+      this.stop();
+      post(weigh(message));
     } else {
       this.stop();
       post(answer(message));
