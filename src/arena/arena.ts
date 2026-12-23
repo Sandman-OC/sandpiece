@@ -4,9 +4,9 @@
 // checked before it reaches the engine.
 //
 // Games come in pairs: the same two decks and seed with the bots swapping
-// seats and decks, so neither gains from the deck or seat it was dealt. A
-// bot whose answer is not a legal move, or whose code throws, loses that
-// game, and the arena says why.
+// seats, decks and the first turn, so neither gains from the deck, seat or
+// turn order it was dealt. A bot whose answer is not a legal move, or whose
+// code throws, loses that game, and the arena says why.
 import { createRandomAPI } from '@tcg/engine-core';
 import type { EngineCommand } from '@tcg/op-engine';
 import { decide } from '../bots/decide.ts';
@@ -184,15 +184,19 @@ export function playArenaGame(setup: ArenaSetup, game: number): ArenaGame {
   const started = performance.now();
   const round = Math.floor(game / 2);
   const [deckOne, deckTwo] = setup.roulette ? roulettePair(setup.seed, round, setup.decks) : deckPair(round, setup.decks);
-  // Even games seat a in the south with the first deck; odd games swap both.
   const seats: Record<Seat, string> = aSeat(game) === 'south' ? { south: setup.a, north: setup.b } : { south: setup.b, north: setup.a };
-  const decks: Record<Seat, ArenaDeck> = game % 2 === 0 ? { south: deckOne, north: deckTwo } : { south: deckTwo, north: deckOne };
+  // South always takes the first turn. Bots mode keeps the first deck in the
+  // south for both games of a pair, so the bots, as they swap seats, swap the
+  // decks and the first turn too: the second game is the first with the bots
+  // exchanged. The roulette, one level in both seats, swaps the decks
+  // instead, so each deck goes first once.
+  const decks: Record<Seat, ArenaDeck> =
+    setup.roulette && game % 2 === 1 ? { south: deckTwo, north: deckOne } : { south: deckOne, north: deckTwo };
   const seed = `${setup.seed}:${round}`;
   const players: Record<Seat, Player> = { south: playerFor(seats.south, setup), north: playerFor(seats.north, setup) };
   let match = createMatch({
     seed,
-    // The roulette tests decks, so each deck of a pair goes first once.
-    firstPlayer: setup.roulette ? 'south' : game % 2 === 0 ? 'south' : 'north',
+    firstPlayer: 'south',
     players: { south: decks.south.deck, north: decks.north.deck },
   });
   const first = match.state.config.firstPlayer;

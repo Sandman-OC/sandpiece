@@ -39,9 +39,9 @@ import {
   decisionCommand,
   pendingPrompt,
   randomCommand,
-  skippedEffect,
   styleCommand,
   toDecision,
+  TurnSkips,
   withheldEffects,
 } from './policy.ts';
 import { PRO_GUESSES, type BotBudget, type BotDecision } from './protocol.ts';
@@ -466,9 +466,8 @@ class LineRun {
   private state: MatchState;
   private ended = false;
   private commands = 0;
-  private turn: number;
   private replyStarted = false;
-  private readonly skipped: Record<Seat, Set<string>>;
+  private readonly skips: TurnSkips;
   private readonly seat: Seat;
   private readonly line: Line;
   private readonly random: () => number;
@@ -492,11 +491,8 @@ class LineRun {
     this.random = random;
     this.budget = budget;
     this.record = record;
-    // Effects each seat skipped this turn in the line, which its style is not
-    // offered again.
-    this.turn = start.turnNumber;
-    this.skipped = { [seat]: new Set(withheld), [otherSeat(seat)]: new Set<string>() } as Record<Seat, Set<string>>;
-    this.noteSkip(start, first);
+    this.skips = new TurnSkips(start.turnNumber, { [seat]: new Set(withheld), [otherSeat(seat)]: new Set<string>() } as Record<Seat, Set<string>>);
+    this.skips.note(start, first, opened);
   }
 
   /** Plays the line's first move, or says why it could not. */
@@ -518,16 +514,6 @@ class LineRun {
     return new LineRun(opened.state, start, first, seat, line, random, budget, record, withheld);
   }
 
-  private noteSkip(before: MatchState, command: EngineCommand) {
-    if (before.turnNumber !== this.turn) {
-      this.turn = before.turnNumber;
-      this.skipped.south.clear();
-      this.skipped.north.clear();
-    }
-    const source = skippedEffect(before, command);
-    if (source && command.seat !== 'judge') this.skipped[command.seat as Seat].add(source);
-  }
-
   private atHorizon(horizon: SearchProfile['horizon']): boolean {
     const state = this.state;
     if (state.status === 'finished') return true;
@@ -542,7 +528,6 @@ class LineRun {
     for (; !this.ended && this.commands < MAX_LINE_COMMANDS && !this.atHorizon(horizon); this.commands++) {
       if (!this.budget.spend()) return 'out-of-budget';
       const state = this.state;
-      const skipped = this.skipped;
       const prompt = pendingPrompt(state);
       const actor = prompt ? prompt.seat : state.activeSeat;
       let command: EngineCommand;
@@ -550,23 +535,23 @@ class LineRun {
         command = { type: 'judgeResolvePrompt', seat: 'judge', promptId: prompt!.id, note: 'Settled in a simulation.' };
       } else if (actor === seat) {
         command =
-          (line.stray > 0 && random() < line.stray ? randomCommand(state, seat, random, skipped[seat]) : null) ??
-          styleCommand(state, seat, line.agent, skipped[seat]);
+          (line.stray > 0 && random() < line.stray ? randomCommand(state, seat, random, this.skips.of(seat)) : null) ??
+          styleCommand(state, seat, line.agent, this.skips.of(seat));
       } else {
-        command = styleCommand(state, actor, BALANCED, skipped[actor]);
+        command = styleCommand(state, actor, BALANCED, this.skips.of(actor));
       }
       let next = applyCommand(state, command);
       if (!next.accepted && actor !== 'judge') {
         // A pick the engine refuses: fall back to the balanced style's answer,
         // or to ending the turn.
-        command = prompt ? styleCommand(state, actor, BALANCED, skipped[actor]) : { type: 'endTurn', seat: actor };
+        command = prompt ? styleCommand(state, actor, BALANCED, this.skips.of(actor)) : { type: 'endTurn', seat: actor };
         next = applyCommand(state, command);
       }
       if (!next.accepted) {
         this.ended = true;
         break;
       }
-      this.noteSkip(state, command);
+      this.skips.note(state, command, next.state);
       if (this.record && actor === seat && state.activeSeat === seat) {
         this.record.push({ signature: publicSignature(state, seat), command });
       }

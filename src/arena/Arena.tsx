@@ -84,7 +84,7 @@ export function Arena() {
       {mode === 'bots' ? (
         <p className="muted">
           Seeded games between two bots, each seeing only its own seat. Games come in pairs: the same decks and seed with the
-          bots swapping seats.
+          bots swapping seats, so each bot plays each deck and goes first once.
         </p>
       ) : (
         <p className="muted">

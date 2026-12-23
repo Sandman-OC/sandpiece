@@ -161,7 +161,7 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `npm run list:effect-gaps` | Lists cards whose printed text the engine does not run, newer cards included when the official list is fetched. |
 | `npm run check:mods` | Loads every mod in `mods/` and prints any error with the file it is in. |
 | `npm run solve:puzzles` | Proves each puzzle has a winning line and counts the lines. `-- --puzzles <mod id>/<puzzle id>` solves one. |
-| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots, seats and decks swapped every other game, and prints win rates. `--decks field` deals from every saved tournament list, `--decks gauntlet` from the gauntlet, `--decks types` from the deck types. |
+| `npm run arena -- --a <bot> --b <bot>` | Plays seeded games between two bots in pairs, the bots swapping seats every other game so that each holds each deck of a pair and takes the first turn once, and prints win rates. `--decks field` deals from every saved tournament list, `--decks gauntlet` from the gauntlet, `--decks types` from the deck types. |
 | `npm run arena -- --roulette --decks gauntlet --level medium` | The deck roulette: medium or hard plays both seats, each game pair draws two of the decks, and it prints each deck's record against each other beside its Leaders' tournament record, and a ranking. `--games` (56 by default), `--seed` and `--workers` as above. |
 | `npm run fetch:field` | Reads the last 120 days of One Piece tournaments from Limitless's public API (about half an hour, at its limit of 50 requests in 5 minutes) and saves the published deck lists as the field in `src/field/`, with each event's match results counted Leader against Leader in `src/field/matchups.json`. `-- --days <n>` reads another span; `-- --results-only` reads only the match results for the saved snapshot's own window and leaves the lists as they are. See [The field](#the-field). |
 | `npm run gate:field` | Plays 100 seeded games between held-out tournament lists and counts how often Pro's guesses at the other hand held the card played next, with the field and with the Leader-colour guess. |
@@ -687,7 +687,9 @@ A bot also remembers which effects its seat skipped this turn: the engine lets a
 an effect, skip it at its prompt, and activate it again, and a bot that skipped once is not
 offered it again that turn. The engine also accepts some activations again and again that change
 nothing (Bird Neptunian, EB04-016, with nothing to pay); once one leaves the board the seat sees
-as it was, the bot is not offered it again that turn.
+as it was, the bot is not offered it again that turn. The lines hard and pro play out in their
+search leave out both kinds too, for each player, once the line itself has skipped the effect
+or made such an activation, so a turn holding such a card still ends.
 
 ### The levels
 

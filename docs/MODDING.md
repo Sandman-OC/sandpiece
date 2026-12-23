@@ -183,10 +183,11 @@ move, so a match of a few dozen games ends in minutes.
 
 The **Arena** view and `npm run arena` play seeded games between any two
 bots: the built-in levels (easy, medium, hard, pro) and every mod's bots.
-Games come in pairs, the same two decks and seed with the bots swapping seats
-and decks, so neither gains from the deck or seat it was dealt. The win rate
-counts decided games and carries a 95% interval: with few games the interval
-is wide, so play more games before trusting a small difference.
+Games come in pairs, the same two decks and seed with the bots swapping seats,
+decks and the first turn, so neither gains from the deck, seat or turn order
+it was dealt. The win rate counts decided games and carries a 95% interval:
+with few games the interval is wide, so play more games before trusting a
+small difference.
 
 ## Decks
 

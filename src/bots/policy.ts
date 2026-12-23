@@ -13,6 +13,7 @@ import {
   type OnePieceBotAgent,
 } from '@tcg/op-engine';
 import { moveId, type Move, type Seat } from '../engine/adapter.ts';
+import { publicSignature } from './plan.ts';
 import type { BotDecision } from './protocol.ts';
 
 /** The engine's balanced style, its promoted default. */
@@ -35,6 +36,56 @@ export function skippedEffect(state: MatchState, command: EngineCommand): string
   const prompt = state.promptQueue.find((p) => p.id === command.promptId);
   const context = prompt?.resolutionContext;
   return context?.intent === 'effectOptional' && prompt?.context.trigger === 'activateMain' ? context.sourceInstanceId : null;
+}
+
+/**
+ * The effects each seat is not offered again this turn in a simulated line:
+ * one it skipped at its optional prompt (skippedEffect), and one whose
+ * activation, once every prompt it raised was answered, left the board the
+ * seat sees as it was. The engine accepts some activations that change
+ * nothing, not even marking the effect used (EB04-016 once its flag is set),
+ * and the styles make such an activation again and again: a balanced line
+ * once made 199 of them in 200 commands without ending its turn. host.ts
+ * keeps the same two kinds for a real game.
+ */
+export class TurnSkips {
+  private turn: number;
+  private readonly skipped: Record<Seat, Set<string>>;
+  private activation: { seat: Seat; source: string; before: string } | null = null;
+
+  constructor(turn: number, skipped: Record<Seat, Set<string>>) {
+    this.turn = turn;
+    this.skipped = skipped;
+  }
+
+  /** The effects the seat is not offered again. */
+  of(seat: Seat): ReadonlySet<string> {
+    return this.skipped[seat];
+  }
+
+  /** Notes a command the line played, with the states before and after it. */
+  note(before: MatchState, command: EngineCommand, after: MatchState): void {
+    if (before.turnNumber !== this.turn) {
+      this.turn = before.turnNumber;
+      this.skipped.south.clear();
+      this.skipped.north.clear();
+      this.activation = null;
+    }
+    if (command.seat !== 'judge') {
+      const source = skippedEffect(before, command);
+      if (source) this.skipped[command.seat].add(source);
+    }
+    if (command.type === 'activateEffect') {
+      this.activation = { seat: command.seat, source: command.sourceInstanceId, before: publicSignature(before, command.seat) };
+    }
+    // An activation's own prompts change the signature while they wait, so
+    // it is compared only once none is left.
+    if (this.activation && !pendingPrompt(after)) {
+      const { seat, source: activated, before: was } = this.activation;
+      this.activation = null;
+      if (publicSignature(after, seat) === was) this.skipped[seat].add(activated);
+    }
+  }
 }
 
 /** The effects the engine lists for the seat that its moves leave out, because it skipped them this turn. */

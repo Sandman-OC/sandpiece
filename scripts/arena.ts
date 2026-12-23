@@ -7,10 +7,11 @@
 //   npm run arena -- --list                         every bot and deck
 //   npm run arena -- --roulette --decks gauntlet --level medium --games 112
 //
-// Games come in pairs with the bots swapping seats and decks; --decks ready
-// deals only TCG Engines' six ready-made decks, mods only the mods' decks,
-// field every saved tournament list (npm run fetch:field) and gauntlet one
-// list for each of the most played Leaders, types each Leader's deck types.
+// Games come in pairs with the bots swapping seats, decks and the first
+// turn; --decks ready deals only TCG Engines' six ready-made decks, mods only
+// the mods' decks, field every saved tournament list (npm run fetch:field)
+// and gauntlet one list for each of the most played Leaders, types each
+// Leader's deck types.
 //
 // --roulette tests decks rather than bots: one level (--level medium or
 // hard) plays both seats, each game pair draws two different decks from the

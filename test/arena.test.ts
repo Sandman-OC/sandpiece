@@ -1,10 +1,13 @@
 // The bot arena, from the approved plan's puzzles-and-mods part: seeded
 // games between two bots replay the same way, each pair of games swaps the
-// bots' seats and decks, and a bot whose answer is not a legal move loses
-// that game with the reason given.
+// bots' seats, and a bot whose answer is not a legal move loses that game
+// with the reason given. Within a pair each bot holds each deck once and
+// takes the first turn once, as the arena's page and the README promise
+// (from a bug report).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { playArenaGame, tally, type ArenaGame, type ArenaSetup } from '../src/arena/arena.ts';
+import type { Seat } from '../src/engine/adapter.ts';
 import { arenaDecks } from '../src/arena/decks.ts';
 import { defineBot, MOD_API_VERSION } from '../src/mods/api.ts';
 import type { LoadedBot } from '../src/mods/loader.ts';
@@ -40,12 +43,16 @@ test('a seeded arena game between two bots replays the same way', () => {
   assert.deepEqual(withoutTime(playArenaGame(s, 0)), withoutTime(first));
 });
 
-test('each pair of games swaps the bots\' seats and decks, and an illegal answer loses with its reason', () => {
+test('each pair of games gives each bot each deck once and the first turn once, and an illegal answer loses with its reason', () => {
   const s = setup('test/cheat', 'level/easy');
   const games = [playArenaGame(s, 0), playArenaGame(s, 1)];
   assert.deepEqual(games[0]!.seats, { south: 'test/cheat', north: 'level/easy' });
   assert.deepEqual(games[1]!.seats, { south: 'level/easy', north: 'test/cheat' });
-  assert.deepEqual(games[1]!.decks, { south: games[0]!.decks.north, north: games[0]!.decks.south });
+  const seatOf = (game: ArenaGame, bot: string): Seat => (game.seats.south === bot ? 'south' : 'north');
+  for (const bot of ['test/cheat', 'level/easy']) {
+    assert.deepEqual(games.map((g) => g.deckKeys[seatOf(g, bot)]).sort(), ['ready/blue-control', 'ready/red-aggro'], bot);
+  }
+  assert.deepEqual(games.map((g) => g.seats[g.first]).sort(), ['level/easy', 'test/cheat']);
   for (const game of games) {
     assert.equal(game.winner, 'level/easy');
     assert.deepEqual(game.forfeit, { bot: 'test/cheat', reason: 'chose a move it may not make: not a legal move: win the game' });

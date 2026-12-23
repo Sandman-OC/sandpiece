@@ -5,7 +5,7 @@
 // `npm run test:bots` plays the full benchmarks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTestMatchState } from '@tcg/op-engine';
+import { createTestMatchState, type EngineCommand } from '@tcg/op-engine';
 import {
   applyMove,
   createMatch,
@@ -23,6 +23,7 @@ import { decide } from '../src/bots/decide.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { createBot, type BotWorker } from '../src/bots/client.ts';
 import { BotPool } from '../src/bots/pool.ts';
+import { decisionCommand } from '../src/bots/policy.ts';
 import { fillHidden } from '../src/bots/sample.ts';
 import { mergeParts, PRO, searchShare } from '../src/bots/search.ts';
 import { sensibleMoves } from '../src/bots/sense.ts';
@@ -305,6 +306,40 @@ test('a bot is not offered again an activation that changed nothing it can see',
   activate();
   assert.ok(activatesBird(legalMoves(m, 'south')), 'the engine offers the activation again');
   assert.ok(!activatesBird(botRequest(m, 'south', 'medium', 'noop', { memory }).moves), 'the bot is offered it again');
+});
+
+test('a search line does not activate again an effect whose activation changed nothing, and still ends its turn', () => {
+  // Pro's search in a seeded game finished no line in a turn holding Bird
+  // Neptunian (EB04-016): once its flag is set, the engine accepts its
+  // activation again and again, and a balanced line made 199 of them in 200
+  // commands without ending its turn. Here both players hold one, and
+  // south's flag is already set, so every activation of south's changes nothing.
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, character: [{ cardId: 'EB04-016' }], life: 3, hand: 2 },
+    { leaderCardId: NORTH_LEADER, character: [{ cardId: 'EB04-016' }], life: 3, hand: 2 },
+    { activeSeat: 'south', seed: 'noop-line' },
+  );
+  const bird = Object.values(state.cards).find((c) => c.cardId === 'EB04-016' && c.owner === 'south')!.instanceId;
+  const activatesBird = (command: EngineCommand) => command.type === 'activateEffect' && command.sourceInstanceId === bird;
+  const match = applyMove({ state }, { type: 'activateEffect', seat: 'south', sourceInstanceId: bird, trigger: 'activateMain' }).match;
+  const budget = { ms: Infinity, steps: PRO.samples * 600 };
+  const request = botRequest(match, 'south', 'pro', 'noop-line', { budget });
+  const moves = sensibleMoves(fillHidden(request.view, 'noop-line:0'), 'south', request.moves);
+  assert.ok(moves.some((m) => activatesBird(m.command)), 'the activation is a move to weigh');
+  const part = searchShare(request.view, moves, 'noop-line', budget, PRO, undefined, [], [0]);
+  assert.ok('rounds' in part && part.plans, 'the position was searched');
+  for (const round of part.rounds) {
+    part.candidates.forEach((candidate, c) => {
+      const first = decisionCommand(candidate, moves);
+      const plan = part.plans![round.line]![c]!.map((step) => step.command);
+      const activations = [first, ...plan].filter(activatesBird).length;
+      assert.ok(activations <= 1, `line ${round.line} after candidate ${c} activated Bird Neptunian ${activations} times`);
+      if (first.type !== 'endTurn') assert.equal(plan.at(-1)?.type, 'endTurn', `line ${round.line} after candidate ${c} did not end its turn`);
+    });
+  }
+  // A line going round an activation, south's or north's in the reply,
+  // would spend the part's whole share of the steps.
+  assert.ok(part.steps < budget.steps / PRO.samples, `the lines took all ${part.steps} steps`);
 });
 
 test('the page refuses a bot answer that is not one of the legal moves', () => {
