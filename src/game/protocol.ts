@@ -6,6 +6,7 @@ import type { GameCommand, Move, Seat } from '../engine/adapter.ts';
 import type { BotLevel } from '../bots/protocol.ts';
 import type { FieldChoice } from '../field/deal.ts';
 import type { GameRecord } from '../replay/record.ts';
+import type { Coach } from './coach.ts';
 
 /**
  * A deck to play: one of TCG Engines' ready-made decks, a deck built from the
@@ -28,6 +29,8 @@ export interface GameSettings {
   level: Level;
   /** Whether the player takes the first turn or the second. */
   order: 'first' | 'second';
+  /** Whether the Suggestions panel starts on; the board's switch changes it during the game. */
+  suggestions?: boolean;
 }
 
 /** What the board draws: one seat's view and moves. */
@@ -67,10 +70,23 @@ export type ToWorker =
    * never reaches the page.
    */
   | { type: 'start'; settings: GameSettings; pace: number; botPorts?: MessagePort[] }
-  | { type: 'play'; command: GameCommand };
+  | { type: 'play'; command: GameCommand }
+  /**
+   * Turns the Suggestions panel on or off. botPorts: the bot workers the page
+   * started for it, when the game began without any.
+   */
+  | { type: 'suggestions'; on: boolean; botPorts?: MessagePort[] }
+  /**
+   * One of the bot workers serving only the Suggestions panel stopped: the
+   * panel shows the message until new workers come with the panel turned on
+   * again, and the game plays on.
+   */
+  | { type: 'suggestionsFailed'; message: string };
 
 export type FromWorker =
   | { type: 'snapshot'; snapshot: Snapshot }
   /** The game's record so far, sent with every snapshot so the page can save it. */
   | { type: 'record'; record: GameRecord }
+  /** What the Suggestions panel shows, after each snapshot while it is on and as the search goes; null when it is off. */
+  | { type: 'coach'; coach: Coach | null }
   | { type: 'error'; message: string };

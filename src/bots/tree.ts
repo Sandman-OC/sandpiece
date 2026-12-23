@@ -67,6 +67,8 @@ export interface RootStats {
   sure: boolean;
   /** The tree's most walked line after the move, for the plan; for a sure move, the line that won. */
   plan: PlanStep[];
+  /** The passes through the move in each of the part's guesses, in the order of its guesses, for suggestions. */
+  byGuess: { visits: number; value: number }[];
 }
 
 /** What one part of a search found, for mergeTree. */
@@ -299,12 +301,14 @@ function setUp(
   opponentDeckList: readonly string[] | undefined,
   plan: readonly PlanStep[],
   guide: GuessGuide,
+  picked?: (guess: number, list: readonly string[]) => void,
 ): { result: SearchResult } | { setup: Setup } {
   const seat = view.seat;
   const planned = plan[0] && plan[0].signature === publicSignature(view.state, seat) ? toDecision(plan[0].command, moves) : null;
   if (planned) return { result: { ...resultOf(planned, { plan: plan.slice(1), followedPlan: true }), samples: 0 } };
   const samples: MatchState[] = [];
-  const sample = (i: number) => (samples[i] ??= fillHidden(view, `${seed}:${i}`, opponentDeckList, guide));
+  const sample = (i: number) =>
+    (samples[i] ??= fillHidden(view, `${seed}:${i}`, opponentDeckList, picked ? { ...guide, onPick: (list) => picked(i, list) } : guide));
   // Every part of a split search reads guess 0 here, so all weigh the same moves.
   const first = sample(0);
   const withheld = withheldEffects(first, seat, moves);
@@ -346,13 +350,41 @@ export function proSearch(
   guide: GuessGuide = {},
   guesses: readonly number[] = Array.from({ length: PRO_GUESSES }, (_, i) => i),
 ): SearchResult | TreePart {
-  const ready = setUp(view, moves, seed, opponentDeckList, plan, guide);
-  if ('result' in ready) return ready.result;
+  const ready = treeSearch(view, moves, seed, limit, opponentDeckList, plan, guide, guesses);
+  return 'result' in ready ? ready.result : ready.search.run();
+}
+
+/** A search one pass at a time, for a caller that stops between passes to read its messages, as suggestions do. */
+export interface SteppedSearch {
+  /** Yields after each pass, each move of the opening sweep and each guess of the redraw; ends when the search would. */
+  steps(): Generator<void, void, void>;
+  /** What the search has found so far. */
+  part(): TreePart;
+  run(): TreePart;
+}
+
+/**
+ * proSearch's setup and search, unstarted: the decision when there is
+ * nothing to search, else the search. picked hears the tournament list each
+ * guess dealt the other player.
+ */
+export function treeSearch(
+  view: SeatView,
+  moves: readonly Move[],
+  seed: string,
+  limit: BotBudget,
+  opponentDeckList: readonly string[] | undefined,
+  plan: readonly PlanStep[],
+  guide: GuessGuide,
+  guesses: readonly number[],
+  picked?: (guess: number, list: readonly string[]) => void,
+): { result: SearchResult } | { search: SteppedSearch } {
+  const ready = setUp(view, moves, seed, opponentDeckList, plan, guide, picked);
+  if ('result' in ready) return ready;
   const share = ready.setup.kind === 'turn' ? 1 : SHORT_SEARCH_SHARE;
   const steps = Math.floor((limit.steps * share * guesses.length) / PRO_GUESSES);
   const budget = new Budget({ ms: limit.ms * share, steps });
-  const search = new Search(ready.setup, [...guesses], budget);
-  return search.run();
+  return { search: new Search(ready.setup, [...guesses], budget) };
 }
 
 class Search {
@@ -368,6 +400,8 @@ class Search {
   private readonly dealt = new Set<number>();
   /** How often each root move was tried in each of the part's guesses. */
   private readonly tried: number[][];
+  /** The passes through each root move in each of the part's guesses. */
+  private readonly byGuess: { visits: number; value: number }[][];
   private readonly seat: Seat;
   private readonly setup: Setup;
   private readonly guesses: number[];
@@ -385,18 +419,28 @@ class Search {
     this.checkedAt = setup.rootActions.map(() => -1);
     this.prior = setup.rootActions.map(() => ({ value: 0, count: 0 }));
     this.tried = setup.rootActions.map(() => guesses.map(() => 0));
+    this.byGuess = setup.rootActions.map(() => guesses.map(() => ({ visits: 0, value: 0 })));
   }
 
   run(): TreePart {
-    if (this.setup.kind === 'redraw') this.redraw();
-    else {
-      // The sweep plays guess 0 alone, so only the share holding it sweeps;
-      // the merge sums one prior per move however the guesses are split.
-      if (this.setup.kind === 'turn' && this.guesses.includes(0)) this.sweep();
-      // A sure move was checked in every guess, not only the part's, so the
-      // merge takes it whatever the other parts found and a part may stop.
-      while (!this.checkSure() && this.pass());
+    for (const _ of this.steps());
+    return this.part();
+  }
+
+  *steps(): Generator<void, void, void> {
+    if (this.setup.kind === 'redraw') {
+      yield* this.redraw();
+      return;
     }
+    // The sweep plays guess 0 alone, so only the share holding it sweeps;
+    // the merge sums one prior per move however the guesses are split.
+    if (this.setup.kind === 'turn' && this.guesses.includes(0)) yield* this.sweep();
+    // A sure move was checked in every guess, not only the part's, so the
+    // merge takes it whatever the other parts found and a part may stop.
+    while (!this.checkSure() && this.pass()) yield;
+  }
+
+  part(): TreePart {
     const roots = this.setup.rootActions.map((action, i): RootStats => {
       const edge = this.root.edges.get(action.key)!;
       return {
@@ -407,6 +451,7 @@ class Search {
         wins: [...this.wins[i]!].sort((x, y) => x - y),
         sure: this.sure[i] !== null,
         plan: this.sure[i] ?? this.planAfter(edge),
+        byGuess: this.byGuess[i]!.map((g) => ({ ...g })),
       };
     });
     return {
@@ -439,9 +484,10 @@ class Search {
   }
 
   /** Every root move played to the end of the turn in the part's first guess, so a search cut short still compares them all. */
-  private sweep() {
+  private *sweep(): Generator<void, void, void> {
     const guess = 0;
     for (const [i, action] of this.setup.rootActions.entries()) {
+      if (i > 0) yield;
       const line = this.line(guess);
       const played = line.play(action.command);
       if (played === 'out-of-budget') return;
@@ -457,9 +503,10 @@ class Search {
   }
 
   /** Keeping and redrawing, each played on to the horizon in every guess in turn; a guess counts once both finished. */
-  private redraw() {
+  private *redraw(): Generator<void, void, void> {
     const done = (s: MatchState) => s.status === 'finished' || (s.status === 'active' && s.turnNumber >= REDRAW_HORIZON_TURN);
-    for (const guess of this.guesses) {
+    for (const [slot, guess] of this.guesses.entries()) {
+      if (slot > 0) yield;
       const found: { value: number; win: boolean }[] = [];
       for (const action of this.setup.rootActions) {
         const line = this.line(guess);
@@ -476,6 +523,9 @@ class Search {
         const edge = this.root.edges.get(this.setup.rootActions[i]!.key)!;
         edge.visits++;
         edge.value += value;
+        const inGuess = this.byGuess[i]![slot]!;
+        inGuess.visits++;
+        inGuess.value += value;
         if (win) this.wins[i]!.add(guess);
       });
     }
@@ -603,7 +653,10 @@ class Search {
       edge.visits++;
       edge.value += result.value;
     }
-    if (result.win) this.wins[this.setup.rootActions.indexOf(path[0]!.action)]!.add(guess);
+    const inGuess = this.byGuess[index]![slot]!;
+    inGuess.visits++;
+    inGuess.value += result.value;
+    if (result.win) this.wins[index]!.add(guess);
     return true;
   }
 
@@ -724,13 +777,18 @@ export function replyValues(state: MatchState, seat: Seat, steps: number): Reply
   return worseReply(Line.start(state, seat, new Budget({ ms: Infinity, steps }), new Set()));
 }
 
-/**
- * The choice from every part of one search: a root move a part found sure;
- * else the move walked most often, then the best
- * average value; else, with no pass finished, the best sweep score; else the
- * balanced style's pick, the first move.
- */
-export function mergeTree(parts: readonly TreePart[]): SearchResult {
+/** One root move as every part of a search found it, added up. */
+export interface RootTotal {
+  visits: number;
+  value: number;
+  prior: number;
+  priors: number;
+  sure: boolean;
+  plan: PlanStep[];
+}
+
+/** Every part's roots added up, the parts in the order of their first guess. */
+export function rootTotals(parts: readonly TreePart[]): { sorted: TreePart[]; candidates: BotDecision[]; totals: RootTotal[] } {
   const sorted = [...parts].sort((a, b) => Math.min(...a.guesses) - Math.min(...b.guesses));
   const candidates = sorted[0]!.candidates;
   const totals = candidates.map((_, c) => {
@@ -759,26 +817,49 @@ export function mergeTree(parts: readonly TreePart[]): SearchResult {
     }
     return { visits, value, prior, priors, sure, plan };
   });
-  const result = (c: number, sureWin = false) =>
-    resultOf(candidates[c]!, {
-      steps: sorted.reduce((n, p) => n + p.steps, 0),
-      samples: Math.max(1, new Set(sorted.flatMap((p) => p.dealt)).size),
-      lines: totals.reduce((n, t) => n + t.visits, 0),
-      ownTurnLines: totals.reduce((n, t) => n + t.priors, 0),
-      sureWin,
-      plan: totals[c]!.plan,
+  return { sorted, candidates, totals };
+}
+
+/** A root move's average value over its passes, -1 with none. */
+export const meanValue = (t: RootTotal) => (t.visits ? t.value / t.visits : -1);
+/** A root move's average value in the opening sweep, -1 with none. */
+export const priorValue = (t: RootTotal) => (t.priors ? t.prior / t.priors : -1);
+
+/**
+ * Every root move, best first: a sure move first, more walked first among
+ * sure moves; else the move walked most often, then the best average value;
+ * moves no pass went through by their sweep score; the earlier move on any
+ * tie. The first is the move mergeTree takes.
+ */
+export function rankRoots(totals: readonly RootTotal[]): number[] {
+  return totals
+    .map((_, c) => c)
+    .sort((a, b) => {
+      const x = totals[a]!;
+      const y = totals[b]!;
+      if (x.sure !== y.sure) return x.sure ? -1 : 1;
+      if (x.visits !== y.visits) return y.visits - x.visits;
+      if (!x.sure && meanValue(x) !== meanValue(y)) return meanValue(y) - meanValue(x);
+      if (!x.sure && x.visits === 0 && priorValue(x) !== priorValue(y)) return priorValue(y) - priorValue(x);
+      return a - b;
     });
-  const best = (rank: (t: (typeof totals)[number]) => number[], among = totals.map((_, c) => c)) =>
-    among.reduce((b, c) => {
-      const x = rank(totals[c]!);
-      const y = rank(totals[b]!);
-      for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i]! > y[i]! ? c : b;
-      return b;
-    }, among[0]!);
-  const mean = (t: (typeof totals)[number]) => (t.visits ? t.value / t.visits : -1);
-  const sure = totals.flatMap((t, c) => (t.sure ? [c] : []));
-  if (sure.length > 0) return result(best((t) => [t.visits], sure), true);
-  if (totals.some((t) => t.visits > 0)) return result(best((t) => [t.visits, mean(t)]));
-  if (totals.some((t) => t.priors > 0)) return result(best((t) => [t.priors ? t.prior / t.priors : -1]));
-  return result(0);
+}
+
+/**
+ * The choice from every part of one search: a root move a part found sure;
+ * else the move walked most often, then the best average value; else, with
+ * no pass finished, the best sweep score; else the balanced style's pick,
+ * the first move.
+ */
+export function mergeTree(parts: readonly TreePart[]): SearchResult {
+  const { sorted, candidates, totals } = rootTotals(parts);
+  const c = rankRoots(totals)[0]!;
+  return resultOf(candidates[c]!, {
+    steps: sorted.reduce((n, p) => n + p.steps, 0),
+    samples: Math.max(1, new Set(sorted.flatMap((p) => p.dealt)).size),
+    lines: totals.reduce((n, t) => n + t.visits, 0),
+    ownTurnLines: totals.reduce((n, t) => n + t.priors, 0),
+    sureWin: totals[c]!.sure,
+    plan: totals[c]!.plan,
+  });
 }

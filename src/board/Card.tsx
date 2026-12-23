@@ -16,6 +16,8 @@ export interface CardProps {
   size?: 'small' | 'normal' | 'large';
   label?: string;
   state?: 'selected' | 'target' | 'chosen' | 'playable' | null;
+  /** Edged as the card the top suggested play uses. */
+  suggested?: boolean;
   disabled?: boolean;
   onClick?: () => void;
   onFocusCard?: (cardId: string) => void;
@@ -101,6 +103,7 @@ export function Card({
   size = 'normal',
   label,
   state,
+  suggested,
   disabled,
   onClick,
   onFocusCard,
@@ -117,6 +120,7 @@ export function Card({
   const classes = ['card', `card-${size}`];
   if (rested) classes.push('rested');
   if (state) classes.push(state);
+  if (suggested) classes.push('suggested');
   // A card id the catalog does not hold, such as one from another simulator's
   // log, is drawn as a blank face with its number rather than as a card back.
   const unknown = !card && !!cardId;
@@ -184,6 +188,7 @@ export function Card({
         onFocus={focus}
         data-card-id={cardId ?? undefined}
         data-instance-id={instanceId ?? undefined}
+        data-suggested={suggested ? true : undefined}
         {...hold}
       >
         {inner}
@@ -199,6 +204,7 @@ export function Card({
       onClick={focus}
       data-card-id={cardId ?? undefined}
       data-instance-id={instanceId ?? undefined}
+      data-suggested={suggested ? true : undefined}
       {...hold}
     >
       {inner}

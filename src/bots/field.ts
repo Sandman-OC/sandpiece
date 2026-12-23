@@ -10,10 +10,20 @@ import type { FieldList } from '../field/types.ts';
 /** A Leader's lists, each as its 50 main-deck card numbers. */
 export type Field = ReadonlyMap<string, readonly (readonly string[])[]>;
 
+// Which saved list each of a field's card arrays was made from, so a guess's
+// list can be named by its deck type.
+const sources = new WeakMap<readonly string[], FieldList>();
+
+/** The list a field's card array was made from. */
+export function listSource(main: readonly string[]): FieldList | undefined {
+  return sources.get(main);
+}
+
 export function buildField(lists: readonly FieldList[]): Field {
   const field = new Map<string, string[][]>();
   for (const list of lists) {
     const main = Object.entries(list.cards).flatMap(([id, n]) => Array<string>(n).fill(id));
+    sources.set(main, list);
     field.set(list.leader, [...(field.get(list.leader) ?? []), main]);
   }
   return field;

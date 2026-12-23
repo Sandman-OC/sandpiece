@@ -53,6 +53,8 @@ export interface GuessGuide {
   field?: Field;
   /** Cards of the other player's the seat saw and can no longer see, by instance id. */
   revealed?: Readonly<Record<string, string>>;
+  /** Told the tournament list a guess picked for the other player, for suggestions that name deck types. */
+  onPick?: (list: readonly string[]) => void;
 }
 
 export function fillHidden(
@@ -89,6 +91,7 @@ export function fillHidden(
     if (!deckList && guide.field) {
       for (const [cardId, n] of known) evidence.set(cardId, (evidence.get(cardId) ?? 0) + n);
       deckList = pickList(guide.field, leaderId, evidence, () => random.random()) ?? undefined;
+      if (deckList) guide.onPick?.(deckList);
     }
     const guess = deckList
       ? unseenCards(deckList, known, hiddenIds.length, leaderId, random)

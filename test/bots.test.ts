@@ -34,7 +34,10 @@ import { mergeTree, proSearch, replyValues, widen } from '../src/bots/tree.ts';
 import { sensibleMoves } from '../src/bots/sense.ts';
 import { BALANCED, pendingPrompt, styleCommand } from '../src/bots/policy.ts';
 import { BOT_LEVELS, PRO_GUESSES, type BotBudget, type BotLevel, type BotReply } from '../src/bots/protocol.ts';
-import type { WorkerReply, WorkerRequest } from '../src/bots/worker.ts';
+import { BotServer, SUGGEST_UPDATE_MS, type WorkerReply, type WorkerRequest } from '../src/bots/serve.ts';
+import { mergeSuggestions, suggest, SUGGESTED_MOVES, type Suggestions } from '../src/bots/suggest.ts';
+import { SuggestAsker } from '../src/bots/suggest-asker.ts';
+import { savedDeckTypes } from '../src/field/deck-types.ts';
 
 // Zoro (red) against Crocodile (blue), the adapter tests' starter Leaders.
 const SOUTH_LEADER = 'ST01-001';
@@ -42,27 +45,33 @@ const NORTH_LEADER = 'ST03-001';
 // Small fixed budgets keep the searching levels quick and the same on any computer.
 const BUDGET = { ms: Infinity, steps: 16 };
 
+type MoveAsk = Extract<WorkerRequest, { request: unknown }>;
+
 /**
  * Stands in for a browser's Web Worker: each message crosses a structured
- * clone, as postMessage does, and worker.ts's decide answers it.
+ * clone, as postMessage does, and the worker's own BotServer answers it.
+ * posted keeps the move requests.
  */
-function standInWorker(posted: WorkerRequest[] = []): BotWorker {
-  let listener: ((event: MessageEvent<WorkerReply>) => void) | null = null;
+function standInWorker(posted: MoveAsk[] = []): BotWorker {
+  const listeners: ((event: MessageEvent<WorkerReply>) => void)[] = [];
+  const server = new BotServer();
   return {
     postMessage(message) {
       const copy = structuredClone(message);
-      posted.push(copy);
-      queueMicrotask(() => listener?.({ data: structuredClone({ id: copy.id, reply: decide(copy.request) }) } as MessageEvent<WorkerReply>));
+      if ('request' in copy) posted.push(copy);
+      queueMicrotask(() =>
+        server.handle(copy, (reply) => listeners.forEach((l) => l({ data: structuredClone(reply) } as MessageEvent<WorkerReply>))),
+      );
     },
     addEventListener(_type, l) {
-      listener = l;
+      listeners.push(l);
     },
     terminate() {},
   };
 }
 
 /** Pro's move with its guesses split across stand-in workers, as the board's page splits them. */
-async function splitPro(match: Match, workers: number, budget: BotBudget, posted: WorkerRequest[] = [], level: BotLevel = 'pro') {
+async function splitPro(match: Match, workers: number, budget: BotBudget, posted: MoveAsk[] = [], level: BotLevel = 'pro') {
   const bot = createBot(level, { seed: 'same-seed', budget, workers, createWorker: () => standInWorker(posted) });
   try {
     return await bot.choose(match, 'south');
@@ -392,7 +401,7 @@ test('the page refuses a bot answer that is not one of the legal moves', () => {
 });
 
 test('a bot asks its worker with only the seat view and legal moves, and returns a checked command', async () => {
-  const posted: WorkerRequest[] = [];
+  const posted: MoveAsk[] = [];
   const worker = standInWorker(posted);
   const m = createMatch({
     seed: 'client',
@@ -414,7 +423,7 @@ test('a bot asks its worker with only the seat view and legal moves, and returns
 test('pro split across workers sends each the seat view and its own guesses, and chooses the same in twin matches', async () => {
   const { a, b } = twinMatches();
   const budget = { ms: Infinity, steps: 240 };
-  const posted: WorkerRequest[] = [];
+  const posted: MoveAsk[] = [];
   const fromA = await splitPro(a, 4, budget, posted);
   const fromB = await splitPro(b, 4, budget);
   assert.deepEqual(fromB.command, fromA.command);
@@ -436,7 +445,7 @@ test('pro and pro-sampling split across workers still take a line that wins in e
     { activeSeat: 'south', seed: 'lethal' },
   );
   for (const level of ['pro', 'pro-sampling'] as const) {
-    const posted: WorkerRequest[] = [];
+    const posted: MoveAsk[] = [];
     const { command, stats } = await splitPro({ state }, 3, { ms: Infinity, steps: 400 }, posted, level);
     assert.equal(posted.length, 3, `${level} was not split`);
     assert.equal(stats.sureWin, true, `${level} found no sure win`);
@@ -646,4 +655,105 @@ test('stopping a bot pool ends the asks still waiting on its workers', { timeout
   const asked = pool.ask([botRequest(match, seatsToMove(match)[0]!, 'pro', 'stopped')]);
   pool.dispose();
   await assert.rejects(asked, /The pro bot failed: its workers were stopped/);
+});
+
+// Source: the card-play suggestions part of the coaching plan, whose
+// Suggestions panel runs Pro's search for the player's seat from that seat's
+// view only; its goal extends the twin-match fairness test to the suggest
+// request.
+const SUGGEST_BUDGET = { ms: Infinity, steps: 120 };
+const suggestRequest = (m: Match, budget = SUGGEST_BUDGET) =>
+  botRequest(m, 'south', 'pro', 'same-seed', { budget, memory: new BotMemory() });
+
+/** A suggestion asked of stand-in workers as the game's worker asks the page's, to its last update. */
+function askWorkers(m: Match, workers: number): Promise<Suggestions> {
+  const asker = new SuggestAsker(Array.from({ length: workers }, () => standInWorker()));
+  return new Promise((resolve, reject) => asker.ask(suggestRequest(m), (found, done) => done && resolve(found), reject));
+}
+
+test('matches differing only in the opponent hidden cards give the same suggestions, whole and split across workers', async () => {
+  const { a, b } = twinMatches();
+  const whole = (m: Match) => mergeSuggestions([suggest(suggestRequest(m))]);
+  const fromA = whole(a);
+  assert.deepEqual(whole(b), fromA);
+  assert.equal(fromA.moves.length, Math.min(SUGGESTED_MOVES, legalMoves(a, 'south').length));
+  for (const m of fromA.moves) assert.ok(checkDecision(m.decision, legalMoves(a, 'south')).ok);
+  const splitA = await askWorkers(a, 3);
+  assert.deepEqual(await askWorkers(b, 3), splitA);
+  assert.ok(splitA.guesses > 0);
+});
+
+test('the top suggestion is the move that wins in every guess, best in each of them', () => {
+  // The position of the sure-win test above: an attack on the Leader wins whatever north holds.
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, character: [{ cardId: 'OP01-018' }], life: 3, hand: 2 },
+    { leaderCardId: NORTH_LEADER, life: 0, hand: 0 },
+    { activeSeat: 'south', seed: 'lethal' },
+  );
+  const found = mergeSuggestions([suggest(suggestRequest({ state }, { ms: Infinity, steps: 400 }))]);
+  const top = found.moves[0]!;
+  assert.equal(top.sure, true);
+  const checked = checkDecision(top.decision, legalMoves({ state }, 'south'));
+  assert.ok(checked.ok && checked.command.type === 'declareAttack');
+  assert.equal(checked.ok && checked.command.type === 'declareAttack' && checked.command.targetId, state.players.north.leaderInstanceId);
+  assert.equal(top.bestIn, found.guesses);
+});
+
+// Found on the first screenshots of the panel: one Character played into
+// slot 1, 2 or 3 filled all three suggested plays.
+test('a card played into different slots is one suggested play', () => {
+  // One Character in hand, an empty board and DON!! to play it: five slots, one play.
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, hand: [{ cardId: 'ST01-002' }], activeDon: 2 },
+    { leaderCardId: NORTH_LEADER, life: 4, hand: 5 },
+    { activeSeat: 'south', seed: 'slots' },
+  );
+  const moves = legalMoves({ state }, 'south');
+  const plays = moves.filter((m) => m.command.type === 'playCard');
+  assert.ok(plays.length > 1 && new Set(plays.map((m) => m.command.type === 'playCard' && m.command.instanceId)).size === 1);
+  const found = mergeSuggestions([suggest(suggestRequest({ state }, { ms: Infinity, steps: 240 }))], moves);
+  const played = found.moves.filter((m) => checkDecision(m.decision, moves).ok && plays.some((p) => 'moveId' in m.decision && p.id === m.decision.moveId));
+  assert.equal(played.length, 1);
+  assert.equal(found.moves.length, Math.min(SUGGESTED_MOVES, moves.length - plays.length + 1));
+});
+
+test("suggestions against a Leader with tournament lists name each guess's deck type", () => {
+  // Rocks.D.Xebec, whose lists split into three deck types; nothing of north's is seen yet.
+  const rocks = 'OP17-039';
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, character: [{ cardId: 'OP01-018' }], life: 3, hand: 2 },
+    { leaderCardId: rocks, life: 4, hand: 5 },
+    { activeSeat: 'south', seed: 'types' },
+  );
+  const found = mergeSuggestions([suggest(suggestRequest({ state }, { ms: Infinity, steps: 240 }))]);
+  assert.ok(found.guesses > 0);
+  assert.equal(found.byType.reduce((n, t) => n + t.guesses, 0), found.guesses);
+  const types = savedDeckTypes(rocks).length;
+  for (const t of found.byType) assert.ok(t.type >= 0 && t.type < types);
+});
+
+test('a bot worker stops a suggestion when it is cancelled or asked for a move, and sends nothing more', async () => {
+  const { a } = twinMatches();
+  const request = suggestRequest(a, { ms: Infinity, steps: 3600 });
+  const heard: WorkerReply[] = [];
+  const server = new BotServer();
+  const post = (reply: WorkerReply) => heard.push(reply);
+  server.handle({ id: 1, suggest: request }, post);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  // What it found before the cancel may already be on its way; nothing may follow it.
+  server.handle({ cancel: 1 }, post);
+  const cancelled = heard.length;
+  // A suggestion still running would send what it found within this time.
+  await new Promise((resolve) => setTimeout(resolve, SUGGEST_UPDATE_MS * 2));
+  assert.deepEqual(heard.slice(cancelled).filter((r) => r.id === 1), [], 'the cancelled suggestion went on');
+  server.handle({ id: 2, suggest: request }, post);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  server.handle({ id: 3, request: botRequest(a, 'south', 'medium', 'move') }, post);
+  const asked = heard.length;
+  await new Promise((resolve) => setTimeout(resolve, SUGGEST_UPDATE_MS * 2));
+  assert.deepEqual(heard.slice(asked).filter((r) => r.id === 2), [], 'the suggestion went on after a move request');
+  assert.deepEqual(
+    heard.filter((r) => r.id === 3).map((r) => Object.keys(r)),
+    [['id', 'reply']],
+  );
 });

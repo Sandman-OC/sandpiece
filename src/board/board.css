@@ -20,6 +20,7 @@
   --gold: #e8b64c;
   --target: #ff6b5e;
   --chosen: #58c48a;
+  --suggest: #5fd3ff;
   --card-w: 72px;
   --card-h: 100px;
 }
@@ -323,6 +324,11 @@
   border-color: var(--target);
   box-shadow: 0 0 0 3px var(--target);
   cursor: crosshair;
+}
+
+.play .card.suggested {
+  outline: 3px dashed var(--suggest);
+  outline-offset: 2px;
 }
 
 .play .card.chosen {
@@ -634,6 +640,7 @@
 .play .sidebar {
   display: grid;
   grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   border-left: 1px solid var(--line);
   background: #101a23;
@@ -872,8 +879,138 @@
   margin-top: 8px;
 }
 
+/* The Suggestions panel, above the card zoom while the switch is on. */
+/* The plays and the card zoom share what the game log leaves: the log
+   keeps room for a few lines, so the computer's moves stay readable. */
+.play .sidebar:has(.plays) {
+  grid-template-rows: minmax(0, auto) minmax(0, auto) minmax(8em, 1fr);
+}
+
+.play .sidebar:has(.plays) .zoom {
+  max-height: 22vh;
+}
+
+.play .plays {
+  max-height: 58vh;
+  overflow: auto;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92em;
+}
+
+.play .plays h2 {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.play .plays h3 {
+  margin: 10px 0 4px;
+  font-size: 0.95em;
+}
+
+.play .plays ul,
+.play .plays ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play .plays-note,
+.play .plays-help {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.92em;
+}
+
+.play .plays-warn {
+  margin: 6px 0 0;
+  color: var(--gold);
+}
+
+.play .plays-types li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 48px 3.2em;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.play .plays-types .type-lists {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.play .plays-types .type-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.play .plays-types .type-bar span {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+
+.play .plays-types li.confirmed .type-bar span {
+  background: var(--suggest);
+}
+
+.play .plays-types .type-share {
+  text-align: right;
+}
+
+.play .plays-types .type-confirmed {
+  grid-column: 1 / -1;
+  color: var(--suggest);
+  font-size: 0.9em;
+}
+
+.play .plays-list {
+  counter-reset: play;
+}
+
+.play .plays-list li {
+  display: grid;
+  gap: 1px;
+  padding: 4px 0 4px 1.6em;
+  position: relative;
+  counter-increment: play;
+}
+
+.play .plays-list li::before {
+  content: counter(play) '.';
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+
+.play .plays-list li:first-child .play-move {
+  color: var(--suggest);
+  font-weight: 600;
+}
+
+.play .play-stats {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.play .plays-by-type li {
+  padding: 2px 0;
+}
+
+.play .suggest-switch,
+.play .suggest-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
 /* Only a phone held sideways opens the side panel from a button. */
 .play .log-toggle,
+.play .plays-toggle,
 .play .sidebar-head,
 .play .turn-sideways {
   display: none;
@@ -945,7 +1082,8 @@
     text-wrap: balance;
   }
 
-  .play .log-toggle {
+  .play .log-toggle,
+  .play .plays-toggle {
     display: inline-block;
   }
 
@@ -1200,9 +1338,10 @@
     display: none;
   }
 
-  .play .game.log-open .sidebar {
+  .play .game.log-open .sidebar,
+  .play .game.plays-open .sidebar {
     display: grid;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto minmax(0, auto) minmax(0, auto) minmax(5em, 1fr);
     position: fixed;
     top: 0;
     right: 0;
@@ -1213,10 +1352,61 @@
     box-shadow: -8px 0 24px rgb(0 0 0 / 50%);
   }
 
-  .play .game.log-open .sidebar-head {
+  /* The top bar keeps main's room: the switch moves to the panel's head,
+     and with Suggestions on, Plays takes the Log button's place. Plays
+     opens the suggestions, a card picked from the log and the game log;
+     Log the card zoom and the log. */
+  .play .topbar .suggest-switch,
+  .play .game.suggesting .log-toggle,
+  .play .game.log-open .sidebar .plays,
+  .play .game.plays-open .sidebar .zoom.empty {
+    display: none;
+  }
+
+  /* Each part keeps its own row, so the log stays in the last whichever are
+     hidden; a card tapped in the log shows between the plays and the log. */
+  .play .sidebar .sidebar-head {
+    grid-row: 1;
+  }
+
+  .play .sidebar .plays {
+    grid-row: 2;
+  }
+
+  .play .sidebar .zoom {
+    grid-row: 3;
+  }
+
+  .play .sidebar .log {
+    grid-row: 4;
+  }
+
+  .play .game.plays-open .sidebar .plays {
+    max-height: none;
+  }
+
+  /* A phone's panel is too short for the deck types above the plays, more so
+     with a card picked from the log, so the plays come first. */
+  .play .game.plays-open .sidebar .plays {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .play .game.plays-open .plays > h2,
+  .play .game.plays-open .plays > .plays-note {
+    order: -2;
+  }
+
+  .play .game.plays-open .plays-yours {
+    order: -1;
+  }
+
+  .play .game.log-open .sidebar-head,
+  .play .game.plays-open .sidebar-head {
     display: flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px 12px;
     margin: 6px 8px 0;
   }
 

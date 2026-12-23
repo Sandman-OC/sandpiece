@@ -2,7 +2,9 @@
 // them. Each worker knows only what each request carries: one seat's masked
 // view and that seat's legal moves.
 import { PRO_GUESSES, type BotReply, type BotRequest } from './protocol.ts';
-import type { WorkerPort, WorkerReply, WorkerRequest } from './worker.ts';
+import type { WorkerPort, WorkerReply, WorkerRequest } from './serve.ts';
+
+type MoveReply = Extract<WorkerReply, { reply: BotReply } | { error: string }>;
 
 /** The part of a Web Worker a bot uses; tests stand in their own. */
 export interface BotWorker {
@@ -38,7 +40,7 @@ export function portWorker(port: MessagePort): BotWorker {
 export function startBotWorkers(count: number, onError: (message: string) => void): { ports: MessagePort[]; terminate(): void } {
   const workers = Array.from({ length: count }, browserWorker);
   const ports = workers.map((worker) => {
-    worker.addEventListener('error', (event) => onError(event.message || 'A bot worker stopped with an error.'));
+    worker.addEventListener('error', (event) => onError(event.message || 'A bot worker failed to load or stopped with an error.'));
     const channel = new MessageChannel();
     worker.postMessage({ port: channel.port1 } satisfies WorkerPort, [channel.port1]);
     return channel.port2;
@@ -60,7 +62,7 @@ export function botWorkerCount(processors: number): number {
  */
 export class BotPool {
   private readonly workers: readonly BotWorker[];
-  private readonly waiting = new Map<number, (reply: WorkerReply) => void>();
+  private readonly waiting = new Map<number, (reply: MoveReply) => void>();
   private nextId = 0;
   private readonly level: string;
 
@@ -70,6 +72,8 @@ export class BotPool {
     this.workers = workers;
     for (const worker of workers) {
       worker.addEventListener('message', (event) => {
+        // A suggestion's replies share the worker, and are SuggestAsker's.
+        if (!('reply' in event.data || 'error' in event.data)) return;
         const resolve = this.waiting.get(event.data.id);
         this.waiting.delete(event.data.id);
         resolve?.(event.data);
@@ -91,9 +95,9 @@ export class BotPool {
     });
   }
 
-  private post(worker: BotWorker, request: BotRequest): Promise<WorkerReply> {
+  private post(worker: BotWorker, request: BotRequest): Promise<MoveReply> {
     const id = this.nextId++;
-    return new Promise<WorkerReply>((resolve) => {
+    return new Promise<MoveReply>((resolve) => {
       this.waiting.set(id, resolve);
       worker.postMessage({ id, request });
     });
@@ -107,4 +111,5 @@ export class BotPool {
     for (const [id, resolve] of waiting) resolve({ id, error: 'its workers were stopped' });
   }
 }
+
 

@@ -66,6 +66,14 @@ export function Play() {
         received={game.received}
         onPlay={game.play}
         onRestart={() => game.start(settings)}
+        suggestions={!!settings.suggestions}
+        onSuggestions={(on) => {
+          const next = { ...settings, suggestions: on };
+          localStorage.setItem(SAVED, JSON.stringify(next));
+          setSettings(next);
+          game.setSuggestions(on);
+        }}
+        coach={game.coach}
         onNewGame={() => setChoosing(true)}
         computerList={game.computerList}
         {...(game.recordId ? { onWatchReplay: () => (location.hash = `#replays/${game.recordId}`) } : {})}

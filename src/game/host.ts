@@ -17,7 +17,9 @@ import {
   type Match,
   type Seat,
 } from '../engine/adapter.ts';
+import { BotMemory, botRequest } from '../bots/host.ts';
 import type { BotReply, BotRequest } from '../bots/protocol.ts';
+import { coachTypes, type CoachTypes } from './coach.ts';
 import { newRecordId, RECORD_FORMAT, SANDPIECE_VERSION, type GameRecord, type GameResult } from '../replay/record.ts';
 import { computerFor, type ComputerPlayer } from './computer.ts';
 import type { DealtList } from '../field/deal.ts';
@@ -90,6 +92,8 @@ export class GameHost {
   readonly settings: GameSettings;
   private match: Match;
   private readonly computer: ComputerPlayer;
+  /** What the player's seat has seen of the computer's cards, as a bot's memory keeps it, for the Suggestions panel. */
+  private readonly playerMemory = new BotMemory();
   private refusal: string | null = null;
   /** Every command either seat applied, kept for the game's replay. */
   readonly record: GameRecord;
@@ -156,6 +160,26 @@ export class GameHost {
     this.advance(result.match, choice);
   }
 
+  /**
+   * The request for suggested plays at the player's decision now, a pro
+   * request for the player's own seat built from its seat view and memory
+   * only; null while the player has no choice to make.
+   */
+  suggestRequest(): BotRequest | null {
+    // As the snapshot does, the player answers only once the computer has no move to make.
+    const toMove = seatsToMove(this.match);
+    if (this.finished || !toMove.includes(PLAYER_SEAT) || toMove.includes(COMPUTER_SEAT)) return null;
+    if (legalMoves(this.match, PLAYER_SEAT).length === 0) return null;
+    return botRequest(this.match, PLAYER_SEAT, 'pro', `suggest:${this.settings.seed}:${this.record.commands.length}`, {
+      memory: this.playerMemory,
+    });
+  }
+
+  /** The computer's likely deck types from what the player has seen. */
+  coachTypes(): CoachTypes | null {
+    return coachTypes(this.match, PLAYER_SEAT, this.playerMemory);
+  }
+
   /** Applies a command from the player. Only commands for the player's seat are taken. */
   play(command: GameCommand): boolean {
     if (command.seat !== PLAYER_SEAT) {
@@ -168,6 +192,7 @@ export class GameHost {
       return false;
     }
     this.refusal = null;
+    this.playerMemory.record(this.match, command);
     this.advance(result.match, command);
     return true;
   }
@@ -178,6 +203,9 @@ export class GameHost {
 
   private advance(match: Match, command: GameCommand) {
     this.match = match;
+    // The seat memory notes what the player sees at every position, as a
+    // player at the table would, whether or not the panel is on.
+    this.playerMemory.revealed(match, PLAYER_SEAT);
     this.record.commands.push(command);
     this.record.turns = match.state.turnNumber;
     this.record.result = resultOf(match);

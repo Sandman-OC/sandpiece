@@ -1,8 +1,9 @@
 // The board for one game against the computer or one puzzle, drawn from the
 // player's view only: the other seat's side at the top, the player's below, the card zoom
-// and the game log at the side. On a phone held sideways the side panel opens
-// from the Log button instead, under the game's seed, and a card pressed and
-// held shows enlarged.
+// and the game log at the side, with the Suggestions panel above them when it
+// is on. On a phone held sideways the side panel opens from the Log or Plays
+// button instead, under the game's seed, and a card pressed and held shows
+// enlarged.
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MatchFinishReason, ProjectedCard, ProjectedPlayerState } from '@tcg/op-engine';
 import { otherSeat, type GameCommand, type Move } from '../engine/adapter.ts';
@@ -13,6 +14,8 @@ import type { DealtList } from '../field/deal.ts';
 import { DealtListText } from './DealtList.tsx';
 import { GameLog } from './GameLog.tsx';
 import { boardLog, counterFromTrash, ordinal, speak, type LogLine, type LogNames } from './logWords.ts';
+import { Plays, suggestedSource } from './Plays.tsx';
+import type { Coach } from '../game/coach.ts';
 import { Prompt } from './Prompt.tsx';
 import { Zoom } from './Zoom.tsx';
 
@@ -76,16 +79,34 @@ interface BoardProps {
   /** The tournament list the computer was dealt, named on the game-over dialog only. */
   computerList?: DealtList | null;
   chrome?: BoardChrome;
+  /** Whether the Suggestions switch is on, in a game against the computer; unset, the board offers no switch. */
+  suggestions?: boolean;
+  onSuggestions?: (on: boolean) => void;
+  /** What the Suggestions panel shows while it is on. */
+  coach?: Coach | null;
 }
 
-export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatchReplay, computerList, chrome }: BoardProps) {
+export function Board({
+  snapshot,
+  received,
+  onPlay,
+  onRestart,
+  onNewGame,
+  onWatchReplay,
+  computerList,
+  chrome,
+  suggestions,
+  onSuggestions,
+  coach,
+}: BoardProps) {
   const { view, seat, moves } = snapshot;
   const [focused, setFocused] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [openTrash, setOpenTrash] = useState<'mine' | 'theirs' | 'their-life' | null>(null);
   const replay = chrome?.replay;
   const [held, setHeld] = useState<string | null>(null);
-  const [logOpen, setLogOpen] = useState(false);
+  // On a phone held sideways, which of the side panel's views is open over the board.
+  const [panel, setPanel] = useState<'log' | 'plays' | null>(null);
   const [conceding, setConceding] = useState(false);
   const opponent = chrome?.opponent ?? 'The computer';
   const me = view.players[seat];
@@ -135,15 +156,20 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
 
   // How a card on the board responds to a click: a target of the selected
   // attacker attacks it; a card of the player's with moves is selected.
+  // The card the top suggested play uses, edged on the board while it stands for the decision shown.
+  const showPlays = !chrome && !!suggestions && !!coach;
+  const topPlay = showPlays ? coach.plays?.suggestions?.moves[0] : undefined;
+  const suggested = topPlay ? suggestedSource(topPlay.decision, moves) : null;
   const interact = (card: ProjectedCard | null) => {
     if (!card?.instanceId) return {};
     const id = card.instanceId;
+    const mark = id === suggested ? { suggested: true } : {};
     const attack = attacks.get(id);
-    if (attack) return { state: 'target' as const, onClick: () => play(attack.command) };
+    if (attack) return { state: 'target' as const, onClick: () => play(attack.command), ...mark };
     if (bySource.has(id)) {
-      return { state: selected === id ? ('selected' as const) : ('playable' as const), onClick: () => select(id) };
+      return { state: selected === id ? ('selected' as const) : ('playable' as const), onClick: () => select(id), ...mark };
     }
-    return {};
+    return mark;
   };
 
   const finished = view.status === 'finished';
@@ -162,14 +188,51 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
       : null;
   const selectedCard = selected ? catalogCard(findCard(me, selected)?.cardId) : undefined;
 
+  const toggle = (view: 'log' | 'plays') => {
+    // On a phone the zoom in the Plays view pushes the plays down, so it shows
+    // only a card picked while the view is open.
+    if (view === 'plays' && panel !== 'plays') setFocused(null);
+    setPanel((open) => (open === view ? null : view));
+  };
   const logToggle = (
-    <button type="button" className="log-toggle" aria-expanded={logOpen} onClick={() => setLogOpen((open) => !open)}>
+    <button type="button" className="log-toggle" aria-expanded={panel === 'log'} onClick={() => toggle('log')}>
       Log
     </button>
   );
+  // The top bar holds the switch on a wide screen; a phone's top bar has no
+  // room for it, so there it sits at the head of the side panel (board.css).
+  const suggestSwitch = onSuggestions && (
+    <label className="suggest-switch">
+      <input type="checkbox" role="switch" checked={!!suggestions} onChange={(e) => onSuggestions(e.target.checked)} />
+      Suggestions
+    </label>
+  );
+  const playsToggle = showPlays && (
+    <button type="button" className="plays-toggle" aria-expanded={panel === 'plays'} onClick={() => toggle('plays')}>
+      Plays
+    </button>
+  );
+  const label = (m: Move) => {
+    const words = say(moveLabel(m, view.players));
+    if (m.command.type !== 'declareAttack') return words;
+    const attacker = findCard(me, m.command.attackerId);
+    return attacker ? `${attacker.zone === 'leader' ? `${attacker.name} (Leader)` : attacker.name}: ${words}` : words;
+  };
 
   const board = (
-    <div className={['game', logOpen && 'log-open', replay && 'replaying'].filter(Boolean).join(' ')} data-snapshot={received}>
+    <div
+      className={[
+        'game',
+        // Plays left open as Suggestions go off shows the log, as Log would.
+        (panel === 'log' || (panel === 'plays' && !showPlays)) && 'log-open',
+        panel === 'plays' && showPlays && 'plays-open',
+        showPlays && 'suggesting',
+        replay && 'replaying',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      data-snapshot={received}
+    >
       <p className="turn-sideways" role="status">
         Turn your phone sideways to play.
       </p>
@@ -201,6 +264,8 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
                 </button>
               </>
             )}
+            {suggestSwitch}
+            {playsToggle}
             {logToggle}
             {!finished &&
               (conceding ? (
@@ -320,7 +385,7 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
 
       {replay?.bar}
 
-      <aside className="sidebar" aria-label="Card and game log">
+      <aside className="sidebar" aria-label={showPlays ? 'Suggested plays, card and game log' : 'Card and game log'}>
         <div className="sidebar-head">
           {/* A phone's top bar leaves the seed out to give the status line room (board.css). */}
           {!chrome && snapshot.settings && (
@@ -328,10 +393,12 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
               Seed <span className="mono">{snapshot.settings.seed}</span>
             </p>
           )}
-          <button type="button" className="sidebar-close" onClick={() => setLogOpen(false)}>
+          {suggestSwitch}
+          <button type="button" className="sidebar-close" onClick={() => setPanel(null)}>
             Close
           </button>
         </div>
+        {showPlays && <Plays coach={coach} moves={moves} label={label} />}
         <Zoom cardId={focused} />
         <GameLog lines={logLines} onFocusCard={setFocused} {...(newLines ? { newLines } : {})} />
       </aside>
@@ -420,7 +487,7 @@ interface FieldProps {
   player: ProjectedPlayerState;
   mine: boolean;
   opponent: string;
-  interact: (card: ProjectedCard | null) => { state?: 'target' | 'selected' | 'playable'; onClick?: () => void };
+  interact: (card: ProjectedCard | null) => { state?: 'target' | 'selected' | 'playable'; onClick?: () => void; suggested?: boolean };
   onFocusCard: (cardId: string) => void;
   onOpenTrash: () => void;
   /** Set when the Life cards are face up to read, as in a replay showing all cards. */

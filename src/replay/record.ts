@@ -43,6 +43,8 @@ export interface GameRecord {
   result: GameResult | null;
   /** A starred replay is kept past the newest 50. */
   starred?: boolean;
+  /** True once the Suggestions panel showed the player suggested plays in this game. */
+  suggested?: boolean;
 }
 
 export function newRecordId(startedAt: Date): string {

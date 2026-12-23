@@ -264,6 +264,11 @@ function ReplayList({ onOpen, simFile, onOpenSim }: ReplayListProps) {
                     <span>
                       {record.turns} turn{record.turns === 1 ? '' : 's'}
                     </span>
+                    {record.suggested && (
+                      <span className="replay-suggested" data-testid="replay-suggested" title="Suggested plays were shown in this game">
+                        With suggestions
+                      </span>
+                    )}
                   </span>
                 </a>
                 {deleting === record.id ? (

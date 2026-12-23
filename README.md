@@ -209,6 +209,8 @@ workers when other work shares the computer.
 - **You go:** first or second.
 - **Seed:** fixes every shuffle and every computer choice. The board shows it, and **Restart this
   seed** deals the same game again.
+- **Suggestions:** off unless you turn it on, here or with the **Suggestions** switch in the top
+  bar during a game (in the side panel on an iPhone); see [Suggested plays](#suggested-plays).
 
 The board shows both Leaders, up to 5 Characters and the Stage on each side, each side's DON!!
 (active, rested and left in the DON!! deck), Life, deck and trash counts, your hand face up and the
@@ -235,6 +237,34 @@ over the board; the game log is below the card.
   another of your Characters for it.
 - **Concede…** in the top bar asks once more, then ends the game as a loss.
 - **Watch replay** on the game-over dialog opens the game's replay; see [Replays](#replays).
+
+### Suggested plays
+
+With **Suggestions** on, a panel above the card zoom shows, on each of your turns and prompts,
+what Sandpiece's Pro would do in your place. It says so: these are Pro's view, not a proven best
+(see [No bot is provably optimal](#no-bot-is-provably-optimal)).
+
+- **Their deck:** when the computer's Leader has saved tournament lists, each of its deck types
+  (named by the cards that mark it, see [The deck guide](#the-deck-guide)) with its number of lists
+  and its share, weighted by how well each of its lists explains the cards of theirs you have
+  seen. The cards counted are
+  the ones the page remembers for your seat, as it does for pro (see
+  [What a bot is shown](#what-a-bot-is-shown)), so a card that went back to their hand still
+  counts. A type at 90% or more is marked **Confirmed**. When no tournament list holds what you
+  have seen (a deck built off the usual lists), the panel says the cards fit no tournament list well
+  and the shares say only which type the deck is least unlike.
+- **Your plays:** the top 3 moves from Pro's search run for your seat from your seat view only,
+  each with in how many of Pro's 12 guesses at the cards you cannot see it scored best, and its
+  average value over the search, from 0 (a loss) to 1 (a win). A Character played into any open
+  slot counts as one play. The top play's card, or its attacker, gets a dashed blue edge on the
+  board. The list fills in as the search runs and says **Still searching…** until it ends.
+- **By deck type:** while no type is confirmed, and the types' best moves differ, the best move
+  in the guesses dealt from each type.
+
+The search runs on the page's bot workers while you think, never while the computer chooses
+its move, and stops as soon as you move. If a bot worker serving only the panel fails, the panel
+says so and the game plays on; turning Suggestions off and on starts new ones. A game in which the panel showed plays is marked
+**With suggestions** in Replays. Suggestions are not offered in puzzles or OPTCGSim replays.
 
 How it is built:
 
@@ -265,7 +295,8 @@ result is added when the game ends. The computer's moves are kept rather than as
 because Hard and Pro search against a clock and would not choose the same move twice.
 
 **Replays** (`#replays`, in the top menu) lists the games newest first: the date, both Leaders, the
-level, the result (or Unfinished) and the number of turns. It keeps the newest 50; star a game to
+level, the result (or Unfinished) and the number of turns. A game in which suggested plays were
+shown is marked **With suggestions**. It keeps the newest 50; star a game to
 keep it past them. Each game can be downloaded as a `.json` file and deleted, and **Open a replay
 file** opens a downloaded file, on any device.
 
@@ -321,7 +352,9 @@ repeat the same media query).
   Press and hold any face-up card for about half a second to see it enlarged with its full text;
   a tap anywhere closes it, and holding a card never plays or picks it. A prompt opens over the
   computer's side, so your own side stays in view. **Log** opens the seed, the card zoom and the
-  game log over the right of the board. Held upright, the board asks you to turn the phone sideways.
+  game log over the right of the board, with the **Suggestions** switch at its head. With
+  Suggestions on, **Plays** takes the Log button's place and opens the suggested plays there, above
+  the game log. Held upright, the board asks you to turn the phone sideways.
 - **Replays:** the replay bar sits under the board on one line, and the middle strip keeps to one
   line, so every card stays clear of the bar. With all cards shown, the computer's hand shows each
   card's cost and the start of its name; hold a card to read it whole.
@@ -669,6 +702,14 @@ because Safari cannot start a worker from inside a worker
 ([WebKit bug 322883](https://bugs.webkit.org/show_bug.cgi?id=322883)), and shows an error if one
 fails to load or stops. With one worker the search is not split, and on the board the game's
 worker searches itself.
+
+The same workers answer a **suggest** request for the board's Suggestions panel
+(`src/bots/suggest.ts`, served by `src/bots/serve.ts`): pro's request for the player's own seat,
+split by guess the same way, which runs pro's tree search a step at a time and sends what it has
+found every 1.5 seconds, kept whole rather than turned into one choice: each move's average value
+and in how many guesses it scored best, and the best move in the guesses dealt from each deck
+type. A `cancel`, or a request for a move, stops it between steps. The game's worker
+(`SuggestAsker` in `src/bots/suggest-asker.ts`) adds up the parts as they come.
 
 ### What a bot is shown
 

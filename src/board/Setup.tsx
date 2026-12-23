@@ -118,6 +118,23 @@ export function Setup({ initial, onStart, onCancel }: SetupProps) {
             </label>
           ))}
         </fieldset>
+        <label className="field-row suggest-row">
+          <span>Suggestions</span>
+          <span className="suggest-input">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={!!settings.suggestions}
+              onChange={(e) => update({ suggestions: e.target.checked })}
+              aria-describedby={`${id}-suggest-help`}
+            />
+            Show the plays Sandpiece's Pro would make
+          </span>
+        </label>
+        <p className="help" id={`${id}-suggest-help`}>
+          Beside the board on each of your turns and prompts: the computer's likely deck type and your top 3 plays from Pro's
+          search of your own view. The search runs on this device's spare processors while you think.
+        </p>
         <label className="field-row">
           <span>Seed</span>
           <span className="seed-input">

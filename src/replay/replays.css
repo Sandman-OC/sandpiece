@@ -300,3 +300,8 @@
   margin: 6px 0 0;
   text-align: center;
 }
+
+/* A game in which the Suggestions panel showed plays. */
+.replay-suggested {
+  color: #5fd3ff;
+}

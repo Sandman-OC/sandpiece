@@ -5,6 +5,7 @@
 // lists among the Leader's, each weighed as Pro weighs them (explains() in
 // src/bots/field.ts) by the copies seen so far.
 import { explains } from '../bots/field.ts';
+import { fieldLists } from './index.ts';
 import type { FieldList } from './types.ts';
 
 /** At most this many types a Leader. */
@@ -149,4 +150,15 @@ export function typeShares(types: readonly DeckType[], seen: ReadonlyMap<string,
   const sum = weights.reduce((a, b) => a + b, 0);
   const fitsNoList = !types.some((t) => t.lists.some((l) => [...seen].every(([id, n]) => (l.cards[id] ?? 0) >= n)));
   return { shares: weights.map((w) => w / sum), fitsNoList };
+}
+
+const savedTypes = new Map<string, DeckType[]>();
+/** The deck types of a Leader's lists in the saved field, as deckTypes() gives them; empty for a Leader with none. */
+export function savedDeckTypes(leaderId: string): DeckType[] {
+  let types = savedTypes.get(leaderId);
+  if (!types) {
+    types = deckTypes(fieldLists.filter((l) => l.leader === leaderId));
+    savedTypes.set(leaderId, types);
+  }
+  return types;
 }
