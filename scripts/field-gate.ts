@@ -21,7 +21,7 @@ import { decide } from '../src/bots/decide.ts';
 import { buildField } from '../src/bots/field.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { fillHidden } from '../src/bots/sample.ts';
-import { PRO } from '../src/bots/search.ts';
+import { PRO_GUESSES } from '../src/bots/protocol.ts';
 import {
   applyMove,
   createMatch,
@@ -102,7 +102,7 @@ function playGame(game: number, seedBase: string): GameTally {
       const revealed = memory[observer].revealed(match, observer);
       const inHand = (state: ReturnType<typeof fillHidden>) =>
         state.players[seat].hand.some((id) => state.cards[id]!.cardId === played);
-      for (let s = 0; s < PRO.samples; s++) {
+      for (let s = 0; s < PRO_GUESSES; s++) {
         const guessSeed = `${seed}:${moves}:${s}`;
         if (inHand(fillHidden(view, guessSeed))) tally.colourHits++;
         if (inHand(fillHidden(view, guessSeed, undefined, { field, revealed }))) tally.fieldHits++;

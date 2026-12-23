@@ -1,13 +1,15 @@
-// The hard and pro bots: each weighs the moves it could make now by playing
-// the game forward in several guesses at the hidden cards (sample.ts), and
-// scoring where each line leaves it.
+// The hard bot's search, and pro's as it was before its tree (tree.ts),
+// kept as the pro-sampling level for the Arena to measure pro against: each
+// weighs the moves it could make now by playing the game forward in several
+// guesses at the hidden cards (sample.ts), and scoring where each line leaves
+// it.
 //
 // A line is a move now and then a way of playing on: one of the engine's two
 // styles, or a style that sometimes strays to a random legal move. The other
 // player answers with the engine's balanced style, using the hand the guess
-// gave them. Hard plays each line to the end of its own turn; pro plays on
-// through the other player's next turn as well, so it sees the attack coming
-// back at it.
+// gave them. Hard plays each line to the end of its own turn; pro-sampling
+// plays on through the other player's next turn as well, so it sees the
+// attack coming back at it.
 //
 // Every guess is weighed the same, and a move's worth is its best line's
 // average score across the guesses. A line that wins in every guess is taken
@@ -18,12 +20,12 @@
 //
 // Both levels go line by line, and within a line guess by guess, playing
 // every candidate in each guess. Hard plays each candidate straight to its
-// horizon. Pro's search is anytime: in each guess it plays every candidate to
-// the end of its own turn before playing any on through the reply, so a
-// budget cut short still leaves the candidates compared on what it finished,
-// falling back to their own-turn scores.
-// The page can split Pro's guesses across workers (searchShare) and merge
-// what they found (mergeParts).
+// horizon. Pro-sampling's search is anytime: in each guess it plays every
+// candidate to the end of its own turn before playing any on through the
+// reply, so a budget cut short still leaves the candidates compared on what
+// it finished, falling back to their own-turn scores. Its guesses can be
+// split into shares (searchShare) and what they found merged (mergeParts),
+// though only pro's tree search is split across the page's workers.
 //
 // No search like this is provably best while cards are hidden: the guesses
 // are samples of what the other player might hold, and the other player is
@@ -65,7 +67,7 @@ export interface SearchProfile {
 }
 
 export const HARD: SearchProfile = { samples: 4, candidates: 8, horizon: 'own-turn' };
-export const PRO: SearchProfile = { samples: PRO_GUESSES, candidates: 16, horizon: 'reply-turn', anytime: true };
+export const PRO_SAMPLING: SearchProfile = { samples: PRO_GUESSES, candidates: 16, horizon: 'reply-turn', anytime: true };
 
 // A safety stop for a line that never reaches its horizon, such as an effect
 // the engine keeps asking about: it is scored where it stands.
@@ -119,7 +121,7 @@ export interface SearchPart {
   plans?: PlanStep[][][];
 }
 
-class Budget {
+export class Budget {
   steps = 0;
   private readonly deadline: number;
   private readonly limit: BotBudget;
@@ -407,7 +409,7 @@ function bestInOneGuess(rounds: readonly Round[]): { line: number; candidate: nu
  * The moves worth weighing: the styles' picks, ending the turn, every attack,
  * every other kind of move, then DON!! to the Leader and to each Character.
  */
-function pickCandidates(
+export function pickCandidates(
   state: MatchState,
   seat: Seat,
   moves: readonly Move[],

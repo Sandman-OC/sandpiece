@@ -197,7 +197,7 @@ async function main(): Promise<number> {
   const seedBase = arg('seed', 'rules');
   const out = arg('out', '');
   // The slowest levels go first so the workers finish together.
-  const order: AuditLevel[] = ['pro', 'hard', 'medium', 'easy', 'board'];
+  const order: AuditLevel[] = ['pro', 'pro-sampling', 'hard', 'medium', 'easy', 'board'];
   const jobs = levels
     .sort((a, b) => order.indexOf(a) - order.indexOf(b))
     .flatMap((level) => Array.from({ length: fewer[level] ?? games }, (_, i) => ({ level, i })));

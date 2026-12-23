@@ -60,10 +60,20 @@ export class Forfeit extends Error {}
  * computer; these are smaller than the board's budgets so a match of a few
  * dozen games ends in minutes.
  */
-export const ARENA_STEPS: Record<BotLevel, number> = { easy: 0, medium: 0, hard: 120, pro: 300 };
+export const ARENA_STEPS: Record<BotLevel, number> = { easy: 0, medium: 0, hard: 120, pro: 300, 'pro-sampling': 300 };
+
+// Levels the Arena seats that the board does not offer: pro as it was before
+// its tree search, to measure pro against.
+const ARENA_ONLY_LEVELS: readonly { id: BotLevel; name: string; description: string }[] = [
+  {
+    id: 'pro-sampling',
+    name: 'Pro (sampling)',
+    description: 'Pro before its tree search: tries up to 16 next moves and follows the best line it played out.',
+  },
+];
 
 export function levelEntrants(): Entrant[] {
-  return LEVELS.map((l) => ({ key: `level/${l.id}`, name: l.name, description: l.description, source: 'Built in' }));
+  return [...LEVELS, ...ARENA_ONLY_LEVELS].map((l) => ({ key: `level/${l.id}`, name: l.name, description: l.description, source: 'Built in' }));
 }
 
 export function modEntrants(bots: readonly LoadedBot[]): Entrant[] {

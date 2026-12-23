@@ -283,7 +283,9 @@ async function playProFirstTurn(page: Page, processors?: number) {
   await page.getByLabel('Computer level').selectOption('pro');
   await page.getByRole('radio', { name: 'Second' }).check();
   await page.getByRole('button', { name: 'Start game' }).click();
-  await expect(page.locator('button[data-move="keepHand"]')).toBeVisible();
+  // The computer goes first and decides on its redraw first, which pro
+  // searches for up to a quarter of its 30 seconds.
+  await expect(page.locator('button[data-move="keepHand"]')).toBeVisible({ timeout: 60_000 });
   const started = await page.evaluate(() => (window as unknown as { workersStarted: string[] }).workersStarted);
   await expect.poll(() => page.workers().length).toBe(started.length);
   // A bot worker answers the game's worker only through its port.

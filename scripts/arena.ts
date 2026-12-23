@@ -31,7 +31,7 @@ function arg(name: string, fallback: string): string {
 
 /** A built-in level may be named without its level/ prefix. */
 export function entrantKey(name: string): string {
-  return ['easy', 'medium', 'hard', 'pro'].includes(name) ? `level/${name}` : name;
+  return ['easy', 'medium', 'hard', 'pro', 'pro-sampling'].includes(name) ? `level/${name}` : name;
 }
 
 interface Options {

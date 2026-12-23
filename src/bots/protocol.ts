@@ -7,9 +7,13 @@ import type { Move } from '../engine/adapter.ts';
 import type { SeatView } from '../engine/seat-view.ts';
 import type { PlanStep } from './plan.ts';
 import type { SearchPart } from './search.ts';
+import type { TreePart } from './tree.ts';
 
-export type BotLevel = 'easy' | 'medium' | 'hard' | 'pro';
-export const BOT_LEVELS: readonly BotLevel[] = ['easy', 'medium', 'hard', 'pro'];
+// pro-sampling is pro as it was before its tree search (search.ts's flat
+// search), kept as an Arena entrant to measure pro against; the board does
+// not offer it.
+export type BotLevel = 'easy' | 'medium' | 'hard' | 'pro' | 'pro-sampling';
+export const BOT_LEVELS: readonly BotLevel[] = ['easy', 'medium', 'hard', 'pro', 'pro-sampling'];
 
 /** Guesses at the hidden cards pro weighs each move across. */
 export const PRO_GUESSES = 12;
@@ -38,6 +42,7 @@ export const DEFAULT_BUDGETS: Record<BotLevel, BotBudget> = {
   medium: { ms: 0, steps: 0 },
   hard: { ms: 10000, steps: 400 },
   pro: { ms: 30000, steps: 3600 },
+  'pro-sampling': { ms: 30000, steps: 3600 },
 };
 
 export interface BotRequest {
@@ -94,5 +99,5 @@ export interface BotReply {
   stats: BotStats;
   plan?: PlanStep[];
   /** What one worker of a split search found, which mergeReplies turns into the decision. */
-  part?: SearchPart;
+  part?: TreePart | SearchPart;
 }

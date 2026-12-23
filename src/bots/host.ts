@@ -130,7 +130,7 @@ export function botRequest(
     moves: options.memory ? options.memory.movesFor(match, seat) : legalMoves(match, seat),
     ...(options.openDeckLists ? { opponentDeckList: [...match.state.config.players[otherSeat(seat)].mainDeck] } : {}),
     ...(options.memory?.plan.length ? { plan: options.memory.plan } : {}),
-    ...(level === 'pro' && options.memory ? { revealed: options.memory.revealed(match, seat) } : {}),
+    ...((level === 'pro' || level === 'pro-sampling') && options.memory ? { revealed: options.memory.revealed(match, seat) } : {}),
   };
 }
 

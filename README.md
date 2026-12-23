@@ -177,8 +177,12 @@ release and after moving the engine pin.
 500 games across every pair of levels, `--steps <n>` to give every searching level a smaller
 budget, `--seed`, `--workers`, `--first <n>` to continue a stopped run, `--decks gauntlet` to
 deal from the gauntlet's tournament lists instead of a random deck for every Leader, and
-`--out <file>`, which also keeps each game in `<file>.games.jsonl` as it finishes. A hard game takes several minutes and
-a pro game about twenty, so give it fewer workers when other work shares the computer.
+`--out <file>`, which also keeps each game in `<file>.games.jsonl` as it finishes. Pro's and
+pro-sampling's decisions are split by guess into `--split <n>` parts and merged, as the board
+splits them across its workers: 12 by default, as on a desktop with 16 processors. `--a pro --b
+pro-sampling` measures pro against its earlier search. A hard game takes several minutes and a
+game of pro against pro-sampling at the default budgets about half an hour, so give it fewer
+workers when other work shares the computer.
 
 ## The board
 
@@ -698,7 +702,12 @@ or made such an activation, so a turn holding such a card still ends.
 | Easy | TCG Engines' aggressive style, with one move in four picked at random. |
 | Medium | TCG Engines' balanced style. |
 | Hard | Guesses the other player's hidden cards 4 ways, tries up to 8 moves with 6 ways to play out the rest of its turn, and scores the board at the end of the turn. |
-| Pro | Guesses 12 ways from the tournament lists for the other player's Leader, tries up to 16 moves, and plays on through the other player's next turn before scoring; it compares every move one guess at a time and can split its guesses across one worker per spare processor. |
+| Pro | Guesses 12 ways from the tournament lists for the other player's Leader and grows a tree over the rest of its turn, playing each line on through the other player's next turn in both of the engine's styles before scoring. It also searches its counters, blocks and [Trigger]s in the other player's turn and whether to redraw its opening hand, and can split its guesses across one worker per spare processor. |
+
+The Arena also seats **Pro (sampling)** (`level/pro-sampling`), Pro as it was before its tree:
+it tries up to 16 moves, plays each on in the 12 guesses with 6 ways to play out its turn and the
+balanced style's reply, and answers in the other player's turn as the balanced style does. It is
+kept to measure Pro against; the board does not offer it.
 
 How hard and pro guess and choose:
 
@@ -713,17 +722,36 @@ How hard and pro guess and choose:
   `createBot(level, { seed, openDeckLists: true })` deals from that list less what has been
   seen. The board does not offer open lists: what pro knows of your deck is what anyone could
   read of the tournament field.
-- **Choosing:** a bot plays each move it tries, then plays on in every guess, and takes the move
-  with the best average score. A move that wins in every guess is taken over any other: hard
-  and an unsplit pro stop searching there, and a pro split across workers takes it once every
-  worker has answered. Both go guess by guess, playing every move they try in each guess.
-  Hard plays each move straight to the end of its turn. Pro plays every move to the end of its
-  own turn before playing any on through the reply, so when its time runs out it has compared all
-  of them: over the guesses it finished through the reply, else at the end of its own turn, else
-  in the guess it was part way through. Hard, cut short before it has played every move in its
-  first guess, plays the first move it tried.
+- **Hard's choice:** hard plays each move it tries, then plays on in every guess to the end of
+  its turn, and takes the move with the best average score. A move that wins in every guess is
+  taken over any other, and hard stops searching there. Cut short before it has played every
+  move in its first guess, it plays the first move it tried.
+- **Pro's tree** (`src/bots/tree.ts`): each position in it is one Pro can see, keyed by what it
+  can see of the board, so one tree serves every guess. Each pass picks a move at the root, deals
+  the guess that move was tried in least, and walks the tree choosing among the moves legal in
+  that guess by how well they have done and how little they have been tried (UCB). It adds one
+  new move to the tree, plays on with the balanced style to the end of the turn, and then plays
+  the other player's reply twice, once in each engine style, keeping the worse result: a line
+  that loses to either reply in a guess counts as a loss there. Giving DON!! is one move per card,
+  so a position offers DON!! to more of its cards only as it is visited more, the Leader first.
+  Before the first pass, every move at the root is played to the end of the turn in one guess,
+  so when its time runs out early Pro still compares them all. Once passes through a move have
+  won in each guess, Pro plays that move's most walked line again in all 12 guesses, following
+  it while the board looks as the line foresaw and the balanced style after; if it wins in every
+  one, Pro takes that move over any other and stops searching. Otherwise it takes the move its
+  passes took most often.
+- **Pro's defence and redraw:** asked for a counter, a block or a [Trigger] in the other
+  player's turn, Pro grows the same tree over its answers and plays that turn out in each guess.
+  At the redraw it plays keeping and redrawing on in each guess until both players have had two
+  turns. Both get a quarter of its budget: their lines are short, and an attack that would hit
+  asks for a counter every time.
+- **Split across workers:** each worker grows its own tree over its share of the guesses, and
+  the page adds up what each found for each move at the root. A worker checks a move's line in
+  all 12 guesses, not only its own, so a move one worker found sure is taken, and that worker
+  stops there.
 - **Plan:** the engine takes 25 to 100 milliseconds to play one simulated move, so a bot searches
-  once and keeps the rest of the chosen line as its plan. It plays the plan while the board,
+  once and keeps the rest of the chosen line as its plan; pro's is the tree's most walked line,
+  then the moves the last pass to leave the tree there played. It plays the plan while the board,
   as far as it can see it, is the one the line foresaw, and searches again when it is not, such
   as after a counter it did not expect.
 - **Time:** each search stops at its budget (`DEFAULT_BUDGETS` in `src/bots/protocol.ts`: 400
@@ -855,7 +883,7 @@ guess is still not certain to win in every hand the other player could hold.
 ### Strength
 
 Measured with `npm run test:bots` at the default budgets, every Leader taking part, seats
-swapped every other game. The pro rows were measured before pro's anytime search, with its
+swapped every other game. The pro rows were measured before pro's anytime search and its tree, with its
 earlier budget of 1,500 simulated moves in one worker. A win rate comes with its 95% Wilson interval.
 
 | Pairing | Games | Won by the first | Win rate (95% interval) |

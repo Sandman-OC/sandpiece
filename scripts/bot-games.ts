@@ -14,7 +14,10 @@
 // (src/arena/decks.ts), every pairing of two of them in turn. The searching bots' budgets are counted in simulated engine
 // commands, never time, so the same arguments play the same games on any
 // computer: each level's default step count, or --steps for both hard and
-// pro.
+// pro. Pro's and pro-sampling's decisions are split by guess into --split
+// parts (12 by default, as the board splits them on a desktop with 16
+// processors: botWorkerCount) and merged, so a game plays the search the
+// board plays; --split 1 searches every guess in one tree.
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
@@ -30,7 +33,8 @@ import {
   type Seat,
 } from '../src/engine/adapter.ts';
 import { buildDeck, leaders } from '../src/engine/decks.ts';
-import { decide } from '../src/bots/decide.ts';
+import { decideSplit } from '../src/bots/decide.ts';
+import { botWorkerCount } from '../src/bots/pool.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { BOT_LEVELS, DEFAULT_BUDGETS, type BotLevel } from '../src/bots/protocol.ts';
 import { pairing } from './computer-games.ts';
@@ -80,6 +84,7 @@ export function playBotGame(
     mix: boolean;
     steps: Record<BotLevel, number>;
     decks?: 'random' | 'gauntlet';
+    split?: number;
   },
 ): BotGameResult {
   const started = performance.now();
@@ -127,7 +132,7 @@ export function playBotGame(
         problems.push(`no legal move for ${seat} in phase ${match.state.phase}`);
         break;
       }
-      const reply = decide(request);
+      const reply = decideSplit(request, options.split ?? 1);
       slowest = Math.max(slowest, reply.stats.ms);
       if (reply.stats.sureWin) sureWins++;
       const checked = checkDecision(reply.decision, request.moves);
@@ -202,7 +207,9 @@ async function main(): Promise<number> {
   const out = arg('out', '');
   const decks = arg('decks', 'random');
   if (decks !== 'random' && decks !== 'gauntlet') throw new Error('--decks takes random or gauntlet.');
-  const options = { seedBase, a, b, mix, steps, decks } as const;
+  const split = Number(arg('split', String(botWorkerCount(16))));
+  if (!(split >= 1)) throw new Error('--split takes a number of parts, 1 or more.');
+  const options = { seedBase, a, b, mix, steps, decks, split } as const;
   const results: BotGameResult[] = [];
   const started = Date.now();
   // --first continues an earlier run's seeded games where it stopped.
@@ -245,6 +252,7 @@ async function main(): Promise<number> {
     pairing: mix ? 'mix' : `${a} v ${b}`,
     decks,
     steps: { hard: steps.hard, pro: steps.pro },
+    split,
     finished: results.length - unfinished.length,
     illegalMoves: illegal.length,
     problems: problems.length,

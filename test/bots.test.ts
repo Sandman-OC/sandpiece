@@ -1,11 +1,14 @@
 // The computer opponents the approved plan asks for: a bot sees only its
 // seat's view and legal moves, plays only legal moves, and the hard and pro
 // levels take a line that wins in every guess at the hidden cards. The
-// captain added the pro level, which must not peek at hidden cards either.
+// captain added the pro level, which must not peek at hidden cards either,
+// and later asked for a much stronger pro: the plan for it grows a tree over
+// pro's turn, searches its defence and redraw, plays each reply in both
+// engine styles, and keeps the earlier pro as pro-sampling to measure it.
 // `npm run test:bots` plays the full benchmarks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTestMatchState, type EngineCommand } from '@tcg/op-engine';
+import { applyCommand, createTestMatchState, type EngineCommand } from '@tcg/op-engine';
 import {
   applyMove,
   createMatch,
@@ -13,21 +16,24 @@ import {
   seatsToMove,
   type Match,
   type Move,
+  type Seat,
 } from '../src/engine/adapter.ts';
 import { allCards } from '@tcg/op-cards';
 import type { OPCard } from '@tcg/op-types';
-import { buildDeck } from '../src/engine/decks.ts';
+import { buildDeck, leaders } from '../src/engine/decks.ts';
 import { playOut } from '../src/engine/playout.ts';
 import { canSee, HIDDEN_CARD, seatView } from '../src/engine/seat-view.ts';
-import { decide } from '../src/bots/decide.ts';
+import { decide, mergeReplies, splitRequest } from '../src/bots/decide.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { createBot, type BotWorker } from '../src/bots/client.ts';
 import { BotPool } from '../src/bots/pool.ts';
 import { decisionCommand } from '../src/bots/policy.ts';
 import { fillHidden } from '../src/bots/sample.ts';
-import { mergeParts, PRO, searchShare } from '../src/bots/search.ts';
+import { mergeParts, PRO_SAMPLING, searchShare } from '../src/bots/search.ts';
+import { mergeTree, proSearch, replyValues, widen } from '../src/bots/tree.ts';
 import { sensibleMoves } from '../src/bots/sense.ts';
-import { BOT_LEVELS, type BotBudget, type BotLevel } from '../src/bots/protocol.ts';
+import { BALANCED, pendingPrompt, styleCommand } from '../src/bots/policy.ts';
+import { BOT_LEVELS, PRO_GUESSES, type BotBudget, type BotLevel, type BotReply } from '../src/bots/protocol.ts';
 import type { WorkerReply, WorkerRequest } from '../src/bots/worker.ts';
 
 // Zoro (red) against Crocodile (blue), the adapter tests' starter Leaders.
@@ -56,8 +62,8 @@ function standInWorker(posted: WorkerRequest[] = []): BotWorker {
 }
 
 /** Pro's move with its guesses split across stand-in workers, as the board's page splits them. */
-async function splitPro(match: Match, workers: number, budget: BotBudget, posted: WorkerRequest[] = []) {
-  const bot = createBot('pro', { seed: 'same-seed', budget, workers, createWorker: () => standInWorker(posted) });
+async function splitPro(match: Match, workers: number, budget: BotBudget, posted: WorkerRequest[] = [], level: BotLevel = 'pro') {
+  const bot = createBot(level, { seed: 'same-seed', budget, workers, createWorker: () => standInWorker(posted) });
   try {
     return await bot.choose(match, 'south');
   } finally {
@@ -213,7 +219,7 @@ test('every level answers positions across a seeded game with a move the engine 
   assert.ok(asked >= 20, `only ${asked} decisions were asked`);
 });
 
-test('the hard and pro bots take a line that wins in every guess', () => {
+test('the hard and both pro bots take a line that wins in every guess', () => {
   // South's 6000-power Character can attack; north is on no Life with no
   // hand and no Characters, so the attack wins whatever north's deck holds.
   const state = createTestMatchState(
@@ -223,7 +229,7 @@ test('the hard and pro bots take a line that wins in every guess', () => {
   );
   const match: Match = { state };
   const leader = state.players.north.leaderInstanceId;
-  for (const level of ['hard', 'pro'] as BotLevel[]) {
+  for (const level of ['hard', 'pro', 'pro-sampling'] as BotLevel[]) {
     const request = botRequest(match, 'south', level, 'lethal', { budget: { ms: Infinity, steps: 400 } });
     const reply = decide(request);
     const checked = checkDecision(reply.decision, request.moves);
@@ -322,11 +328,11 @@ test('a search line does not activate again an effect whose activation changed n
   const bird = Object.values(state.cards).find((c) => c.cardId === 'EB04-016' && c.owner === 'south')!.instanceId;
   const activatesBird = (command: EngineCommand) => command.type === 'activateEffect' && command.sourceInstanceId === bird;
   const match = applyMove({ state }, { type: 'activateEffect', seat: 'south', sourceInstanceId: bird, trigger: 'activateMain' }).match;
-  const budget = { ms: Infinity, steps: PRO.samples * 600 };
-  const request = botRequest(match, 'south', 'pro', 'noop-line', { budget });
+  const budget = { ms: Infinity, steps: PRO_SAMPLING.samples * 600 };
+  const request = botRequest(match, 'south', 'pro-sampling', 'noop-line', { budget });
   const moves = sensibleMoves(fillHidden(request.view, 'noop-line:0'), 'south', request.moves);
   assert.ok(moves.some((m) => activatesBird(m.command)), 'the activation is a move to weigh');
-  const part = searchShare(request.view, moves, 'noop-line', budget, PRO, undefined, [], [0]);
+  const part = searchShare(request.view, moves, 'noop-line', budget, PRO_SAMPLING, undefined, [], [0]);
   assert.ok('rounds' in part && part.plans, 'the position was searched');
   for (const round of part.rounds) {
     part.candidates.forEach((candidate, c) => {
@@ -339,7 +345,7 @@ test('a search line does not activate again an effect whose activation changed n
   }
   // A line going round an activation, south's or north's in the reply,
   // would spend the part's whole share of the steps.
-  assert.ok(part.steps < budget.steps / PRO.samples, `the lines took all ${part.steps} steps`);
+  assert.ok(part.steps < budget.steps / PRO_SAMPLING.samples, `the lines took all ${part.steps} steps`);
 });
 
 test('the page refuses a bot answer that is not one of the legal moves', () => {
@@ -392,23 +398,51 @@ test('pro split across workers sends each the seat view and its own guesses, and
   assert.deepEqual(posted.flatMap(({ request }) => request.guesses ?? []).sort((x, y) => x - y), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
 
-test('pro split across workers still takes a line that wins in every guess', async () => {
+// Source: test:bots splits both pro levels as the board splits pro, so the
+// games it plays measure the search the board plays (review of the tree search).
+test('pro and pro-sampling split across workers still take a line that wins in every guess', async () => {
   // The position of the sure-win test above: an attack on the Leader wins whatever north holds.
   const state = createTestMatchState(
     { leaderCardId: SOUTH_LEADER, character: [{ cardId: 'OP01-018' }], life: 3, hand: 2 },
     { leaderCardId: NORTH_LEADER, life: 0, hand: 0 },
     { activeSeat: 'south', seed: 'lethal' },
   );
-  const { command, stats } = await splitPro({ state }, 3, { ms: Infinity, steps: 400 });
-  assert.equal(stats.sureWin, true);
-  assert.equal(command.type === 'declareAttack' && command.targetId, state.players.north.leaderInstanceId);
+  for (const level of ['pro', 'pro-sampling'] as const) {
+    const posted: WorkerRequest[] = [];
+    const { command, stats } = await splitPro({ state }, 3, { ms: Infinity, steps: 400 }, posted, level);
+    assert.equal(posted.length, 3, `${level} was not split`);
+    assert.equal(stats.sureWin, true, `${level} found no sure win`);
+    assert.equal(command.type === 'declareAttack' && command.targetId, state.players.north.leaderInstanceId);
+  }
+});
+
+// Source: the review of the tree search chose that a move counts as sure only
+// when one line wins in every guess. A worker holding one guess sees that
+// guess's hidden card, so a win there is a win by a line made for that card.
+test("pro does not count a move sure from a worker's own guess when its line loses in another guess", () => {
+  // South's Leader attacks a Leader at 0 Life; north's one hidden card stops
+  // the attack in the guesses that give it a counter, and only there.
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, life: 3, hand: 2 },
+    { leaderCardId: NORTH_LEADER, life: 0, hand: 1 },
+    { activeSeat: 'south', seed: 'lethal' },
+  );
+  const request = botRequest({ state }, 'south', 'pro', 'same-seed', { budget: { ms: Infinity, steps: 400 } });
+  const replies = splitRequest(request, PRO_GUESSES).map(decide);
+  const tree = (r: BotReply) => (r.part && 'roots' in r.part ? r.part : null);
+  const wonOwn = replies.filter((r) => tree(r)?.roots.some((root) => root.wins.length === tree(r)!.guesses.length));
+  assert.ok(wonOwn.length > 0, 'no worker won in its own guess');
+  assert.ok(wonOwn.length < replies.length, 'every guess won: the hidden card never stops the attack');
+  for (const reply of wonOwn) assert.equal(mergeReplies([reply]).stats.sureWin, false, `guesses ${tree(reply)!.guesses} counted sure`);
+  assert.equal(mergeReplies(replies).stats.sureWin, false);
 });
 
 // Source: the approved plan asks that a pro search cut short never falls
 // back to the balanced style's move. Before, pro weighed nothing until every
 // candidate had played through the reply in a whole guess, so a short budget
-// played the balanced style's pick, the first candidate.
-test('pro cut short before any line reaches the reply takes the candidate that scored best at the end of its turn', () => {
+// played the balanced style's pick, the first candidate. That search is kept
+// as pro-sampling.
+test('pro-sampling cut short before any line reaches the reply takes the candidate that scored best at the end of its turn', () => {
   // South's third turn in the seeded game the test above plays: there,
   // another candidate scores above the balanced style's pick by the end of the turn.
   const start = createMatch({
@@ -418,10 +452,10 @@ test('pro cut short before any line reaches the reply takes the candidate that s
   const game = playOut(start, { seed: 'levels', maxMoves: 160 });
   const match = game.history.slice(0, 12).reduce((m, move) => applyMove(m, move).match, start);
   assert.equal(match.state.activeSeat, 'south');
-  const request = botRequest(match, 'south', 'pro', 'short', { budget: { ms: Infinity, steps: 60 } });
+  const request = botRequest(match, 'south', 'pro-sampling', 'short', { budget: { ms: Infinity, steps: 60 } });
   const moves = sensibleMoves(fillHidden(request.view, 'short:0'), 'south', request.moves);
-  const guesses = Array.from({ length: PRO.samples }, (_, i) => i);
-  const part = searchShare(request.view, moves, 'short', request.budget, PRO, undefined, [], guesses);
+  const guesses = Array.from({ length: PRO_SAMPLING.samples }, (_, i) => i);
+  const part = searchShare(request.view, moves, 'short', request.budget, PRO_SAMPLING, undefined, [], guesses);
   assert.ok('rounds' in part, 'the position was searched');
   const [round] = part.rounds;
   assert.equal(part.rounds.length, 1, 'the budget ran out in the first guess');
@@ -429,7 +463,146 @@ test('pro cut short before any line reaches the reply takes the candidate that s
   assert.ok(round!.own.length > 1, `${round!.own.length} candidates scored`);
   const best = round!.own.reduce((b, s, c) => (s.score > round!.own[b]!.score ? c : b), 0);
   assert.notEqual(best, 0, 'a candidate scored above the balanced pick');
-  assert.deepEqual(mergeParts([part], PRO).decision, part.candidates[best]);
+  assert.deepEqual(mergeParts([part], PRO_SAMPLING).decision, part.candidates[best]);
+});
+
+/** The position of the test above: south's third turn in the seeded 'levels' game. */
+function levelsThirdTurn(): Match {
+  const start = createMatch({
+    seed: 'levels',
+    players: { south: buildDeck(SOUTH_LEADER, 'levels'), north: buildDeck(NORTH_LEADER, 'levels') },
+  });
+  const game = playOut(start, { seed: 'levels', maxMoves: 160 });
+  return game.history.slice(0, 12).reduce((m, move) => applyMove(m, move).match, start);
+}
+
+// Source: the same anytime rule, for pro's tree: its first sweep plays every
+// root move to the end of the turn, so a search cut short before any pass
+// finishes still compares them all.
+test('pro cut short before any pass finishes takes the move that scored best at the end of its turn', () => {
+  const match = levelsThirdTurn();
+  const request = botRequest(match, 'south', 'pro', 'short', { budget: { ms: Infinity, steps: 60 } });
+  const moves = sensibleMoves(fillHidden(request.view, 'short:0'), 'south', request.moves);
+  const part = proSearch(request.view, moves, 'short', request.budget, undefined, []);
+  assert.ok('roots' in part, 'the position was searched');
+  assert.equal(part.kind, 'turn');
+  assert.ok(part.roots.every((r) => r.visits === 0), 'a pass finished');
+  const swept = part.roots.flatMap((r, c) => (r.priors > 0 ? [c] : []));
+  assert.ok(swept.length > 1, `${swept.length} moves swept`);
+  const best = swept.reduce((b, c) => (part.roots[c]!.prior > part.roots[b]!.prior ? c : b));
+  assert.notEqual(best, 0, 'a move scored above the balanced pick');
+  assert.deepEqual(mergeTree([part]).decision, part.candidates[best]);
+});
+
+// Source: the plan widens DON!! attaches progressively, so a node offers more
+// of them only as it is visited more.
+test("pro's tree offers a node's DON!! attaches progressively, floor(sqrt(visits)) of them", () => {
+  const actions = [
+    { id: 'balanced pick', attach: true },
+    { id: 'attack', attach: false },
+    ...['Leader', 'first Character', 'second Character', 'third Character'].map((id) => ({ id, attach: true })),
+    { id: 'end turn', attach: false },
+  ];
+  const offered = (visits: number) => widen(actions, visits).map((a) => a.id);
+  assert.deepEqual(offered(1), ['balanced pick', 'attack', 'Leader', 'end turn']);
+  assert.deepEqual(offered(3), ['balanced pick', 'attack', 'Leader', 'end turn']);
+  assert.deepEqual(offered(4), ['balanced pick', 'attack', 'Leader', 'first Character', 'end turn']);
+  assert.deepEqual(offered(16), actions.map((a) => a.id));
+});
+
+/** A seeded game played at random by playOut, up to its `moves`-th move. */
+function seededGame(seed: string, southLeader: number, northLeader: number, moves: number) {
+  const leaderIds = leaders().map((l) => l.id);
+  const start = createMatch({
+    seed,
+    players: {
+      south: buildDeck(leaderIds[southLeader % leaderIds.length]!, seed),
+      north: buildDeck(leaderIds[northLeader % leaderIds.length]!, seed),
+    },
+  });
+  const game = playOut(start, { seed, maxMoves: 600 });
+  return { history: game.history, match: game.history.slice(0, moves).reduce((m, move) => applyMove(m, move).match, start) };
+}
+
+// Source: the plan has pro play the reply with both engine styles before
+// ending a turn and mark down lines that lose. In this seeded game north's
+// balanced reply to south's turn leaves south playing on, while the
+// aggressive reply wins: the balanced reply alone, as pro-sampling plays it,
+// would score the line as safe.
+test("pro scores the end of its turn by the worse of the two styles' replies", () => {
+  const { history, match } = seededGame('reply-10', 10, 73, 90);
+  assert.equal(history[89]!.command.type, 'endTurn');
+  assert.equal(match.state.activeSeat, 'north');
+  const reply = replyValues(match.state, 'south', 2000);
+  assert.ok(reply !== 'out-of-budget');
+  assert.ok(reply.balanced.value > 0, 'the balanced reply wins for north');
+  assert.equal(reply.aggressive?.value, 0, 'the aggressive reply does not win for north');
+  assert.equal(reply.kept.value, 0);
+});
+
+// The rest of north's turn with both players as the balanced style, in the
+// real match, as the engine plays it: whether north wins it.
+function northWinsTurn(m: Match): boolean {
+  let state = m.state;
+  for (let i = 0; i < 300 && state.status !== 'finished' && state.activeSeat === 'north'; i++) {
+    const prompt = pendingPrompt(state);
+    const actor = prompt ? prompt.seat : state.activeSeat;
+    const command: EngineCommand =
+      actor === 'judge'
+        ? { type: 'judgeResolvePrompt', seat: 'judge', promptId: prompt!.id, note: 'Settled in a test.' }
+        : styleCommand(state, actor, BALANCED);
+    const next = applyCommand(state, command);
+    if (next.accepted) state = next.state;
+    else {
+      const ended = applyCommand(state, { type: 'endTurn', seat: actor as Seat });
+      if (!ended.accepted) break;
+      state = ended.state;
+    }
+  }
+  return state.status === 'finished' && state.winner === 'north';
+}
+
+// Source: the plan has pro search its counters and blocks in the other
+// player's turn by playing that turn out in each guess. Before, it answered
+// as the balanced style does in one guess, as pro-sampling still does. In
+// this seeded game that answer lets north's attack through, and north wins
+// that turn.
+test("pro's counter in the other player's turn comes from playing that turn out, and saves a game the balanced answer loses", () => {
+  const { match } = seededGame('def-49', 49, 247, 106);
+  assert.equal(match.state.activeSeat, 'north');
+  const answer = (level: BotLevel, steps: number) => {
+    const request = botRequest(match, 'south', level, 'defence', { budget: { ms: Infinity, steps } });
+    const reply = decide(request);
+    const checked = checkDecision(reply.decision, request.moves);
+    assert.ok(checked.ok);
+    return { after: applyMove(match, checked.command).match, stats: reply.stats };
+  };
+  assert.ok(northWinsTurn(answer('pro-sampling', 300).after), "pro-sampling's answer does not lose");
+  const pro = answer('pro', 1200);
+  assert.ok(pro.stats.lines > 0 && pro.stats.samples > 1, `pro played ${pro.stats.lines} lines in ${pro.stats.samples} guesses`);
+  assert.ok(!northWinsTurn(pro.after), "pro's answer loses the game this turn");
+});
+
+// Source: the plan has pro compare keeping and redrawing its opening hand by
+// playing on two turns in several guesses. Before, it redrew as the balanced
+// style does.
+test('pro weighs keeping and redrawing its hand by playing both on in several guesses', () => {
+  const match = createMatch({
+    seed: 'redraw',
+    firstPlayer: 'south',
+    players: { south: buildDeck(SOUTH_LEADER, 'redraw'), north: buildDeck(NORTH_LEADER, 'redraw') },
+  });
+  const request = botRequest(match, 'south', 'pro', 'redraw', { budget: { ms: Infinity, steps: 1600 } });
+  assert.deepEqual(request.moves.map((m) => m.command.type).sort(), ['keepHand', 'mulligan']);
+  const part = proSearch(request.view, request.moves, 'redraw', request.budget, undefined, []);
+  assert.ok('roots' in part);
+  assert.equal(part.kind, 'redraw');
+  assert.ok(part.dealt.length > 1, `${part.dealt.length} guesses dealt`);
+  // A guess counts once both choices were played on in it.
+  assert.equal(part.roots[0]!.visits, part.roots[1]!.visits);
+  assert.ok(part.roots[0]!.visits > 1);
+  const means = part.roots.map((r) => r.value / r.visits);
+  assert.deepEqual(decide(request).decision, part.candidates[means[1]! > means[0]! ? 1 : 0]);
 });
 
 // Review finding on the board's bot workers: restarting a game while pro
