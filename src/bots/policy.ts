@@ -63,6 +63,13 @@ export class TurnSkips {
     return this.skipped[seat];
   }
 
+  /** A copy for a line that forks here; a pending activation is still compared once its prompts are answered. */
+  fork(): TurnSkips {
+    const copy = new TurnSkips(this.turn, { south: new Set(this.skipped.south), north: new Set(this.skipped.north) });
+    copy.activation = this.activation && { ...this.activation };
+    return copy;
+  }
+
   /** Notes a command the line played, with the states before and after it. */
   note(before: MatchState, command: EngineCommand, after: MatchState): void {
     if (before.turnNumber !== this.turn) {

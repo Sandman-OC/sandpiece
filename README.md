@@ -315,12 +315,13 @@ repeat the same media query).
 
 - **Sections** move from the top bar to a narrow rail on the left, so every view keeps the
   screen's whole height. Content stays clear of the notch and the home indicator.
-- **Board:** cards shrink so both sides, the middle strip and your hand fit with nothing to scroll.
+- **Board:** cards shrink so both sides, the middle strip and your hand fit with nothing to scroll,
+  in every phase and turn: the top bar leaves out the seed, so the status line keeps to two lines.
   Tap a card with a gold edge to see its moves, then tap a move, or a red-edged card to attack it.
   Press and hold any face-up card for about half a second to see it enlarged with its full text;
   a tap anywhere closes it, and holding a card never plays or picks it. A prompt opens over the
-  computer's side, so your own side stays in view. **Log** opens the card zoom and the game log
-  over the right of the board. Held upright, the board asks you to turn the phone sideways.
+  computer's side, so your own side stays in view. **Log** opens the seed, the card zoom and the
+  game log over the right of the board. Held upright, the board asks you to turn the phone sideways.
 - **Replays:** the replay bar sits under the board on one line, and the middle strip keeps to one
   line, so every card stays clear of the bar. With all cards shown, the computer's hand shows each
   card's cost and the start of its name; hold a card to read it whole.
@@ -429,9 +430,10 @@ pictures.
 TCG Engines is a pnpm workspace whose packages import each other by `@tcg/*` names and are not
 published. Sandpiece reads them as source instead:
 
-- `scripts/tcg-packages.mjs` maps each `@tcg/*` name to its entry file in the submodule, and two
+- `scripts/tcg-packages.mjs` maps each `@tcg/*` name to its entry file in the submodule, two
   names to engine files the adapter uses directly (`@tcg/op-engine-shared` and
-  `@tcg/op-engine-state`);
+  `@tcg/op-engine-state`), and `@sandpiece/engine-fixes` to the helpers the engine fixes below
+  splice into the engine's files (`src/engine/engine-fixes.ts`);
 - Vite reads that map as aliases, and `tsconfig.json` lists the same paths for type checking;
 - Node (tests and scripts) loads `scripts/tcg-resolve.mjs` first, which resolves the same names
   and the engine's extensionless and `.js` imports to its `.ts` files.
@@ -452,10 +454,20 @@ worker. The submodule itself stays as pinned, and type checking reads it unpatch
   Character out: playing Thatch beside Sanji ran for minutes. It now returns in under a second
   (`test/engine-patches.test.ts`).
 - **One fingerprint per settling pass** (`engine/continuous-cost.ts`): every read of a settled cost
-  or power checks the settlement against a JSON copy of the game. Working out base powers for one
-  settling pass read every card, so it copied the whole game once per card; the copy is now kept
-  for that read-only pass. In a 40-card position, declaring an attack made 137 copies before and 20
-  after (`test/engine-patches.test.ts`).
+  or power checks the settlement against a JSON copy of the game, its fingerprint. Working out base
+  powers for one settling pass read every card, so it worked out the fingerprint once per card; it
+  is now kept for that read-only pass. In a 40-card position, declaring an attack worked it out 142
+  times without this fix and 25 with it (`test/engine-patches.test.ts`).
+- **Fingerprints from plain copies** (`engine/continuous-cost.ts`, `effects/permanent.ts`): a
+  command runs on an Immer draft, and reading the whole draft through Immer's proxies made each
+  fingerprint take about 1.6 ms, hundreds of times a move on a board of cost-changing cards. The
+  fingerprint and the list of cards that set costs now read a plain copy, and the text of the
+  frozen parts it shares with earlier positions is reused. The text stays the engine's own, a
+  command's writes included (`test/engine-patches.test.ts`). Each settling pass also works out its
+  power dependencies once and makes the lists its steps read once. In a saved position with 19
+  legal moves, beside Characters that change costs, applying all of them took 1.2 s instead of
+  3.6 s, and every move led to the same state. 30 seeded games between decks of such cards
+  passed through the same states as before in 39% less time.
 
 If a patch's passage is no longer in its file, loading the engine stops with the patch's name.
 
@@ -691,9 +703,9 @@ A bot also remembers which effects its seat skipped this turn: the engine lets a
 an effect, skip it at its prompt, and activate it again, and a bot that skipped once is not
 offered it again that turn. The engine also accepts some activations again and again that change
 nothing (Bird Neptunian, EB04-016, with nothing to pay); once one leaves the board the seat sees
-as it was, the bot is not offered it again that turn. The lines hard and pro play out in their
-search leave out both kinds too, for each player, once the line itself has skipped the effect
-or made such an activation, so a turn holding such a card still ends.
+as it was, the bot is not offered it again that turn. The lines hard, pro (its tree included) and
+pro-sampling play out in their search leave out both kinds too, for each player, once the line
+itself has skipped the effect or made such an activation, so a turn holding such a card still ends.
 
 ### The levels
 

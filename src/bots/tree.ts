@@ -44,7 +44,7 @@ import { applyMove, legalMoves, otherSeat, type Move, type Seat } from '../engin
 import type { SeatView } from '../engine/seat-view.ts';
 import { evaluate, WIN_SCORE } from './evaluate.ts';
 import { publicSignature, type PlanStep } from './plan.ts';
-import { AGGRESSIVE, BALANCED, decisionCommand, pendingPrompt, skippedEffect, styleCommand, toDecision, withheldEffects } from './policy.ts';
+import { AGGRESSIVE, BALANCED, decisionCommand, pendingPrompt, styleCommand, TurnSkips, toDecision, withheldEffects } from './policy.ts';
 import { PRO_GUESSES, type BotBudget, type BotDecision } from './protocol.ts';
 import { fillHidden, type GuessGuide } from './sample.ts';
 import { Budget, pickCandidates, type SearchResult } from './search.ts';
@@ -184,52 +184,37 @@ function actorOf(state: MatchState): Seat | null {
 
 /**
  * One pass's game in one guess: Pro's moves from the tree, then the styles.
- * It keeps the effects each seat skipped this turn, which its style is not
- * offered again, as the flat search's lines do.
+ * It keeps the effects each seat is not offered again this turn (skipped at
+ * their prompt, or activated with no effect), as the flat search's lines do.
  */
 class Line {
   state: MatchState;
   private commands = 0;
   private ended = false;
-  private turn: number;
   private readonly startTurn: number;
-  readonly skipped: Record<Seat, Set<string>>;
+  readonly skips: TurnSkips;
   readonly seat: Seat;
   /** Pro's moves in its playout while the turn the search began is still on, for the plan. */
   record: PlanStep[] | null = null;
   private readonly budget: Budget;
-  constructor(state: MatchState, seat: Seat, budget: Budget, skipped: Record<Seat, Set<string>>) {
+  private constructor(state: MatchState, seat: Seat, budget: Budget, startTurn: number, skips: TurnSkips) {
     this.state = state;
     this.seat = seat;
     this.budget = budget;
-    this.startTurn = state.turnNumber;
-    this.turn = state.turnNumber;
-    this.skipped = skipped;
+    this.startTurn = startTurn;
+    this.skips = skips;
   }
 
   static start(state: MatchState, seat: Seat, budget: Budget, withheld: ReadonlySet<string>): Line {
-    return new Line(state, seat, budget, { [seat]: new Set(withheld), [otherSeat(seat)]: new Set<string>() } as Record<Seat, Set<string>>);
+    const skipped = { [seat]: new Set(withheld), [otherSeat(seat)]: new Set<string>() } as Record<Seat, Set<string>>;
+    return new Line(state, seat, budget, state.turnNumber, new TurnSkips(state.turnNumber, skipped));
   }
 
   fork(): Line {
-    const copy = new Line(this.state, this.seat, this.budget, {
-      south: new Set(this.skipped.south),
-      north: new Set(this.skipped.north),
-    });
+    const copy = new Line(this.state, this.seat, this.budget, this.startTurn, this.skips.fork());
     copy.commands = this.commands;
     copy.ended = this.ended;
-    copy.turn = this.turn;
     return copy;
-  }
-
-  private note(before: MatchState, command: EngineCommand) {
-    if (before.turnNumber !== this.turn) {
-      this.turn = before.turnNumber;
-      this.skipped.south.clear();
-      this.skipped.north.clear();
-    }
-    const source = skippedEffect(before, command);
-    if (source && command.seat !== 'judge') this.skipped[command.seat as Seat].add(source);
   }
 
   /** Plays one of Pro's moves; a move refused in this guess is a loss in it. */
@@ -240,7 +225,7 @@ class Line {
     // card outside the battle is a move the engine alone does not take.
     const result = applyMove({ state: this.state }, command);
     if (!result.accepted) return 'refused';
-    this.note(this.state, command);
+    this.skips.note(this.state, command, result.match.state);
     this.state = result.match.state;
     return 'ok';
   }
@@ -265,18 +250,18 @@ class Line {
       let command: EngineCommand =
         actor === 'judge'
           ? { type: 'judgeResolvePrompt', seat: 'judge', promptId: prompt!.id, note: 'Settled in a simulation.' }
-          : styleCommand(state, actor, actor === seat ? BALANCED : other, this.skipped[actor]);
+          : styleCommand(state, actor, actor === seat ? BALANCED : other, this.skips.of(actor));
       let next = applyCommand(state, command);
       if (!next.accepted && actor !== 'judge') {
         // A pick the engine refuses: the balanced style's answer, or ending the turn.
-        command = prompt || state.status === 'setup' ? styleCommand(state, actor, BALANCED, this.skipped[actor]) : { type: 'endTurn', seat: actor };
+        command = prompt || state.status === 'setup' ? styleCommand(state, actor, BALANCED, this.skips.of(actor)) : { type: 'endTurn', seat: actor };
         next = applyCommand(state, command);
       }
       if (!next.accepted) {
         this.ended = true;
         break;
       }
-      this.note(state, command);
+      this.skips.note(state, command, next.state);
       if (this.record && actor === seat && state.turnNumber === this.startTurn) {
         this.record.push({ signature: publicSignature(state, seat), command });
       }
@@ -499,7 +484,7 @@ class Search {
   private actionsAt(node: Node, line: Line | null): Action[] {
     if (node === this.root || !line) return widen(node.actions, node.visits);
     const state = line.state;
-    const skipped = line.skipped[this.seat];
+    const skipped = line.skips.of(this.seat);
     const listed = legalMoves({ state }, this.seat).filter(
       (m) => !(m.command.type === 'activateEffect' && skipped.has(m.command.sourceInstanceId)),
     );

@@ -34,6 +34,32 @@ async function expectOnScreen(page: Page, locator: Locator) {
   expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5);
 }
 
+/**
+ * Fails unless both sides, the given part of the middle strip and the
+ * player's whole hand lie on screen with nothing to scroll in the page or the table.
+ */
+async function expectBoardFits(page: Page, middle: Locator) {
+  for (const part of [
+    page.locator('.field-theirs [data-zone="leader"]'),
+    page.locator('.field-theirs [data-zone="character"]').last(),
+    page.locator('.field-mine [data-zone="leader"]'),
+    page.locator('.field-mine [data-zone="character"]').last(),
+    page.getByTestId('my-don'),
+    page.getByTestId('their-life'),
+    middle,
+    page.locator('.hand-mine .card').first(),
+    page.locator('.hand-mine .card').last(),
+  ]) {
+    await expectOnScreen(page, part);
+  }
+  const overflow = await page.evaluate(() => {
+    const el = document.scrollingElement!;
+    const table = document.querySelector('.table')!;
+    return { page: el.scrollHeight - el.clientHeight, table: table.scrollHeight - table.clientHeight };
+  });
+  expect(overflow).toEqual({ page: 0, table: 0 });
+}
+
 test('the board fits an iPhone held sideways and plays by tapping and holding', async ({ page }) => {
   test.setTimeout(3 * 60_000);
   await page.goto('/?pace=0#play');
@@ -46,25 +72,7 @@ test('the board fits an iPhone held sideways and plays by tapping and holding', 
 
   // Both sides, the middle strip and the whole hand are on screen with nothing
   // to scroll, and the side panel waits behind the Log button.
-  for (const part of [
-    page.locator('.field-theirs [data-zone="leader"]'),
-    page.locator('.field-theirs [data-zone="character"]').last(),
-    page.locator('.field-mine [data-zone="leader"]'),
-    page.locator('.field-mine [data-zone="character"]').last(),
-    page.getByTestId('my-don'),
-    page.getByTestId('their-life'),
-    keep,
-    page.locator('.hand-mine .card').first(),
-    page.locator('.hand-mine .card').last(),
-  ]) {
-    await expectOnScreen(page, part);
-  }
-  const overflow = await page.evaluate(() => {
-    const el = document.scrollingElement!;
-    const table = document.querySelector('.table')!;
-    return { page: el.scrollHeight - el.clientHeight, table: table.scrollHeight - table.clientHeight };
-  });
-  expect(overflow).toEqual({ page: 0, table: 0 });
+  await expectBoardFits(page, keep);
   await expect(page.getByRole('region', { name: 'Card zoom' })).toBeHidden();
 
   // Pressing and holding a card shows it enlarged with its text; a tap closes it.
@@ -78,6 +86,8 @@ test('the board fits an iPhone held sideways and plays by tapping and holding', 
   await send(page, keep);
   await send(page, page.locator('button[data-move="startGame"]'));
   await expect(page.getByTestId('status')).toHaveText(/^Turn 1 · Your first turn · Main phase · Your move/);
+  // The main phase's longer status line leaves the board as whole as at the opening hand.
+  await expectBoardFits(page, page.locator('button[data-move="endTurn"]'));
 
   // A tap picks a card and shows its moves; holding a card reads it without picking it.
   const playableId = await page.locator('.hand-mine .card.playable').first().getAttribute('data-card-id');
@@ -94,10 +104,12 @@ test('the board fits an iPhone held sideways and plays by tapping and holding', 
   await held.getByRole('button', { name: 'Close' }).tap();
   await expect(held).toBeHidden();
 
-  // The Log button opens the side panel with the game log over the board.
+  // The Log button opens the side panel with the game log over the board. The
+  // top bar leaves the seed out for the status line, so the panel shows it.
   await page.getByRole('button', { name: 'Log' }).tap();
   const panel = page.getByRole('complementary', { name: 'Card and game log' });
   await expect(panel.getByRole('region', { name: 'Game log' })).toContainText('Decks shuffled.');
+  await expect(panel.getByText('Seed s9')).toBeVisible();
   await expectOnScreen(page, panel.getByRole('button', { name: 'Close' }));
   await panel.getByRole('button', { name: 'Close' }).tap();
   await expect(panel).toBeHidden();
@@ -130,6 +142,21 @@ test('the board fits an iPhone held sideways and plays by tapping and holding', 
   await expect(target).toBeVisible();
   await send(page, target);
   await expect(leader).toHaveAttribute('aria-label', /, rested$/);
+});
+
+// While the computer played, the status line ran to three lines beside the
+// seed and pushed the player's hand partly below the screen. Its moves come a
+// second apart here, so the board can be read while it plays.
+test("the player's hand stays on screen while the computer plays its turn", async ({ page }) => {
+  await page.goto('/?pace=1000#play');
+  // Eight letters, as long as a seed the app picks.
+  await page.getByLabel('Seed').fill('ua1fuccz');
+  await page.getByRole('button', { name: 'Start game' }).tap();
+  await send(page, page.locator('button[data-move="keepHand"]'));
+  await send(page, page.locator('button[data-move="startGame"]'));
+  await send(page, page.locator('button[data-move="endTurn"]'));
+  await expect(page.getByTestId('status')).toHaveText("Turn 2 · The computer's first turn · Main phase · The computer is playing");
+  await expectBoardFits(page, page.getByRole('region', { name: 'Actions' }));
 });
 
 test('the card browser and deck builder fit an iPhone held sideways', async ({ page }) => {

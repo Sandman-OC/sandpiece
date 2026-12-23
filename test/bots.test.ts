@@ -348,6 +348,34 @@ test('a search line does not activate again an effect whose activation changed n
   assert.ok(part.steps < budget.steps / PRO_SAMPLING.samples, `the lines took all ${part.steps} steps`);
 });
 
+test("pro's tree lines do not activate again an effect whose activation changed nothing, and still end their turn", () => {
+  // In a turn holding Bird Neptunian (EB04-016) with its flag set, the tree's
+  // lines went round its activation until the part's steps ran out, and the
+  // part finished no line: Pro then chose with no search at all.
+  const state = createTestMatchState(
+    { leaderCardId: SOUTH_LEADER, character: [{ cardId: 'EB04-016' }], life: 3, hand: 2 },
+    { leaderCardId: NORTH_LEADER, character: [{ cardId: 'EB04-016' }], life: 3, hand: 2 },
+    { activeSeat: 'south', seed: 'noop-tree' },
+  );
+  const bird = Object.values(state.cards).find((c) => c.cardId === 'EB04-016' && c.owner === 'south')!.instanceId;
+  const activatesBird = (command: EngineCommand) => command.type === 'activateEffect' && command.sourceInstanceId === bird;
+  const match = applyMove({ state }, { type: 'activateEffect', seat: 'south', sourceInstanceId: bird, trigger: 'activateMain' }).match;
+  const request = botRequest(match, 'south', 'pro', 'noop-tree');
+  assert.ok(request.moves.some((m) => activatesBird(m.command)), 'the activation is a move to weigh');
+  const part = proSearch(request.view, request.moves, 'noop-tree', request.budget, undefined, [], {}, [0]);
+  assert.ok('roots' in part && part.kind === 'turn', 'the turn was searched');
+  part.roots.forEach((root, c) => {
+    const first = decisionCommand(part.candidates[c]!, request.moves);
+    const plan = root.plan.map((step) => step.command);
+    assert.ok(root.priors > 0, `candidate ${c}'s sweep did not reach the end of the turn`);
+    // A visit is a pass that played the reply too, in which north's Bird is the one going round.
+    assert.ok(root.visits > 0, `no pass through candidate ${c} reached its horizon`);
+    const activations = [first, ...plan].filter(activatesBird).length;
+    assert.ok(activations <= 1, `candidate ${c}'s plan activated Bird Neptunian ${activations} times`);
+    if (first.type !== 'endTurn') assert.equal(plan.at(-1)?.type, 'endTurn', `candidate ${c}'s plan did not end its turn`);
+  });
+});
+
 test('the page refuses a bot answer that is not one of the legal moves', () => {
   const m = createMatch({
     seed: 'refuse',

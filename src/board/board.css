@@ -874,7 +874,7 @@
 
 /* Only a phone held sideways opens the side panel from a button. */
 .play .log-toggle,
-.play .sidebar-close,
+.play .sidebar-head,
 .play .turn-sideways {
   display: none;
 }
@@ -923,6 +923,26 @@
 
   .play .topbar button {
     padding: 3px 10px;
+  }
+
+  /* The status line is the top bar's longest item. Beside the seed, the
+     computer's turn needs three lines, and the table then has no room left
+     for the player's hand. So the seed sits in the side panel's head
+     (Board.tsx), and two lines, set close enough to stay near the buttons'
+     height, hold every status. A wider font, such as an iPhone's own, ends
+     the second line in an ellipsis rather than add a third. */
+  .play .topbar .seed {
+    display: none;
+  }
+
+  .play .topbar .status {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   .play .log-toggle {
@@ -1193,10 +1213,20 @@
     box-shadow: -8px 0 24px rgb(0 0 0 / 50%);
   }
 
-  .play .game.log-open .sidebar-close {
-    display: block;
-    justify-self: end;
+  .play .game.log-open .sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 6px 8px 0;
+  }
+
+  .play .sidebar-head .seed {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .play .sidebar-close {
+    margin-left: auto;
   }
 
   .play .zoom {

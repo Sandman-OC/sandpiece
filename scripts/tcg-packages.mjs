@@ -29,4 +29,7 @@ export const tcgPackages = {
   // Not a TCG Engines package: the mod API that mods/*/ files import, so a
   // mod names it the same way wherever its folder sits.
   '@sandpiece/mod-api': fileURLToPath(new URL('../src/mods/api.ts', import.meta.url)),
+  // Not a TCG Engines package either: code that scripts/engine-patches.mjs
+  // splices into the engine's files imports its helpers by this name.
+  '@sandpiece/engine-fixes': fileURLToPath(new URL('../src/engine/engine-fixes.ts', import.meta.url)),
 };

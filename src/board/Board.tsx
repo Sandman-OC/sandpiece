@@ -1,7 +1,8 @@
 // The board for one game against the computer or one puzzle, drawn from the
 // player's view only: the other seat's side at the top, the player's below, the card zoom
 // and the game log at the side. On a phone held sideways the side panel opens
-// from the Log button instead, and a card pressed and held shows enlarged.
+// from the Log button instead, under the game's seed, and a card pressed and
+// held shows enlarged.
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { MatchFinishReason, ProjectedCard, ProjectedPlayerState } from '@tcg/op-engine';
 import { otherSeat, type GameCommand, type Move } from '../engine/adapter.ts';
@@ -320,9 +321,17 @@ export function Board({ snapshot, received, onPlay, onRestart, onNewGame, onWatc
       {replay?.bar}
 
       <aside className="sidebar" aria-label="Card and game log">
-        <button type="button" className="sidebar-close" onClick={() => setLogOpen(false)}>
-          Close
-        </button>
+        <div className="sidebar-head">
+          {/* A phone's top bar leaves the seed out to give the status line room (board.css). */}
+          {!chrome && snapshot.settings && (
+            <p className="seed">
+              Seed <span className="mono">{snapshot.settings.seed}</span>
+            </p>
+          )}
+          <button type="button" className="sidebar-close" onClick={() => setLogOpen(false)}>
+            Close
+          </button>
+        </div>
         <Zoom cardId={focused} />
         <GameLog lines={logLines} onFocusCard={setFocused} {...(newLines ? { newLines } : {})} />
       </aside>

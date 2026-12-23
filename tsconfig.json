@@ -25,7 +25,8 @@
       "@tcg/bot-core": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/bot-core/src/index.ts"],
       "@tcg/protocol": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/protocol/src/index.ts"],
       "@tcg/card-model": ["./vendor/tcg-engines/submodules/agnostic-simulator/packages/card-model/src/index.ts"],
-      "@sandpiece/mod-api": ["./src/mods/api.ts"]
+      "@sandpiece/mod-api": ["./src/mods/api.ts"],
+      "@sandpiece/engine-fixes": ["./src/engine/engine-fixes.ts"]
     }
   },
   "include": ["src", "functions", "mods", "practice", "e2e", "test", "scripts", "playwright.config.ts", "vite.config.ts"]
