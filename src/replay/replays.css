@@ -164,18 +164,25 @@
 
 /* With all cards shown, the computer's hand stays as tall as when face down,
    so the board keeps its place beside the bar: each card shows its cost and
-   the start of its name, and pointing at it reads it whole. */
-.play .game.replaying .hand-theirs .card[data-card-id] {
-  --card-w: 64px;
-  --card-h: 39px;
-}
+   the start of its name, and pointing at it reads it whole. Its picture is
+   left out, as the strip of it that would cover the card holds neither. On a
+   phone held sideways, board.css draws every face-up hand this way, a
+   replay's included, so these rules stay off there: being more specific,
+   they would win. */
+@media not all and (orientation: landscape) and (max-height: 500px) {
+  .play .game.replaying .hand-theirs .card[data-card-id] {
+    --card-w: 64px;
+    --card-h: 39px;
+  }
 
-.play .game.replaying .hand-theirs .card[data-card-id] :is(.face-type, .card-power-printed) {
-  display: none;
-}
+  .play .game.replaying .hand-theirs .card[data-card-id] img,
+  .play .game.replaying .hand-theirs .card[data-card-id] :is(.face-type, .card-power-printed) {
+    display: none;
+  }
 
-.play .game.replaying .hand-theirs .card[data-card-id] .card-face {
-  --name-lines: 2;
+  .play .game.replaying .hand-theirs .card[data-card-id] .card-face {
+    --name-lines: 2;
+  }
 }
 
 .play .log li.log-newest {
@@ -203,17 +210,6 @@
     padding: 0 8px;
     overflow: hidden;
     white-space: nowrap;
-  }
-
-  /* With all cards shown, the computer's hand keeps the row's height: each
-     card shows its cost and the start of its name, and holding it reads it. */
-  .play .game.replaying .hand-theirs .card[data-card-id] {
-    --card-w: 44px;
-    --card-h: 22px;
-  }
-
-  .play .game.replaying .hand-theirs .card[data-card-id] .card-face {
-    --name-lines: 1;
   }
 
   .play .game.replaying .battle-step {

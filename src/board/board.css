@@ -1117,18 +1117,23 @@
     border-radius: 3px;
   }
 
+  /* A face-up card in the opponent's hand, as a puzzle or a replay's Show all
+     cards draws it, keeps the card backs' height: any taller, and the table
+     has no room left for the player's hand. Wide and short, it shows its cost
+     and the start of its name. Its picture is left out, as the strip of it
+     that would show holds neither, and holding the card reads it whole. */
   .play .hand-theirs .card[data-card-id] {
-    --card-w: 28px;
-    --card-h: 39px;
+    --card-w: 44px;
+    --card-h: 22px;
   }
 
-  /* Only the cost and the start of the name fit; holding the card reads it all. */
+  .play .hand-theirs .card[data-card-id] img,
   .play .hand-theirs .card[data-card-id] :is(.face-type, .card-power-printed) {
     display: none;
   }
 
   .play .hand-theirs .card[data-card-id] .card-face {
-    --name-lines: 2;
+    --name-lines: 1;
   }
 
   .play .hand-mine {

@@ -159,6 +159,22 @@ test("the player's hand stays on screen while the computer plays its turn", asyn
   await expectBoardFits(page, page.getByRole('region', { name: 'Actions' }));
 });
 
+// A puzzle that shows the opponent's hand face up drew each card there almost
+// twice as tall as a card back, and the player's hand ended below the screen.
+// Kept as short as a back, a card shows its drawn cost and name: its picture
+// would show only a strip, as it did in a replay with all cards shown.
+test("a puzzle that shows the opponent's hand face up leaves the player's hand on screen", async ({ page }) => {
+  await page.goto('/?pace=0#puzzles');
+  const item = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'What Nami finds' }) });
+  await item.getByRole('button', { name: 'Play' }).tap();
+  await expect(page.getByTestId('status')).toHaveText('Turn 7 · Your fourth turn · Main phase · Your move');
+  const counter = page.locator('.hand-theirs [data-card-id="ST01-009"]');
+  await expect(counter.locator('.face-name')).toHaveText('Nefeltari Vivi');
+  await expect(counter.locator('.face-name')).toBeVisible();
+  await expect(counter.locator('img')).toBeHidden();
+  await expectBoardFits(page, page.locator('button[data-move="endTurn"]'));
+});
+
 test('the card browser and deck builder fit an iPhone held sideways', async ({ page }) => {
   await page.goto('/#cards');
   const browser = page.getByRole('region', { name: 'Card browser' });

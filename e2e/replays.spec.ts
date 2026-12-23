@@ -109,6 +109,12 @@ test('a short game is kept, and its replay opens from the game-over dialog and s
   await expect(page.locator('.hand-theirs [data-card-id]')).toHaveCount(0);
   await bar.getByRole('switch', { name: 'Show all cards' }).check();
   expect(await page.locator('.hand-theirs [data-card-id]').count()).toBeGreaterThan(0);
+  // Kept as short as a card back, each card shows its drawn cost and name in
+  // place of its picture, of which only a strip of art would show.
+  const shown = page.locator('.hand-theirs [data-card-id]').first();
+  await expect(shown.locator('.face-cost')).toHaveText(/^\d+$/);
+  await expect(shown.locator('.face-name')).toBeVisible();
+  await expect(page.locator('.hand-theirs [data-card-id] img:visible')).toHaveCount(0);
   await expectBarClear(page, isMobile);
   await page.getByTestId('their-life').click();
   const life = page.getByRole('dialog', { name: "The computer's Life" });

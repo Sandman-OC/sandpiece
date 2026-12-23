@@ -306,8 +306,9 @@ draws each step on the board with no moves to make; pointing at a card, holding 
 trash still work. The replay bar under the board has **Start**, **Turn back**, **Move back**,
 **Move on**, **Turn on**, **End** and "Step N of M". The game log shows the lines up to the step,
 the newest marked, and the top line names the turn. The computer's side shows what you saw then;
-**Show all cards** turns its hand face up and opens its Life to read. When the computer played a
-tournament list, the bar names it.
+**Show all cards** turns its hand face up and opens its Life to read. The hand stays as short as
+card backs: each card shows its cost and the start of its name in place of its picture, and
+pointing at it reads it whole. When the computer played a tournament list, the bar names it.
 
 **Your matchups**, above the list, counts your games won and lost against each Leader the
 computer played, by level, from the replays kept (`src/replay/matchups.ts`); draws and
@@ -348,16 +349,17 @@ repeat the same media query).
   screen's whole height. Content stays clear of the notch and the home indicator.
 - **Board:** cards shrink so both sides, the middle strip and your hand fit with nothing to scroll,
   in every phase and turn: the top bar leaves out the seed, so the status line keeps to two lines.
-  Tap a card with a gold edge to see its moves, then tap a move, or a red-edged card to attack it.
-  Press and hold any face-up card for about half a second to see it enlarged with its full text;
-  a tap anywhere closes it, and holding a card never plays or picks it. A prompt opens over the
-  computer's side, so your own side stays in view. **Log** opens the seed, the card zoom and the
-  game log over the right of the board, with the **Suggestions** switch at its head. With
-  Suggestions on, **Plays** takes the Log button's place and opens the suggested plays there, above
-  the game log. Held upright, the board asks you to turn the phone sideways.
+  The opponent's hand, when a puzzle or a replay shows it face up, stays as short as card backs:
+  each card shows its cost and the start of its name in place of its picture, and holding it
+  reads it whole. Tap a card with a gold edge to see its moves, then tap a move, or a red-edged
+  card to attack it. Press and hold any face-up card for about half a second to see it enlarged
+  with its full text; a tap anywhere closes it, and holding a card never plays or picks it. A
+  prompt opens over the computer's side, so your own side stays in view. **Log** opens the seed,
+  the card zoom and the game log over the right of the board, with the **Suggestions** switch at
+  its head. With Suggestions on, **Plays** takes the Log button's place and opens the suggested
+  plays there, above the game log. Held upright, the board asks you to turn the phone sideways.
 - **Replays:** the replay bar sits under the board on one line, and the middle strip keeps to one
-  line, so every card stays clear of the bar. With all cards shown, the computer's hand shows each
-  card's cost and the start of its name; hold a card to read it whole.
+  line, so every card stays clear of the bar.
 - **Cards:** the filters fold behind a **Filters** button beside the search box, which counts the
   filters in use. A card's detail shows its picture beside its data.
 - **Decks:** your decks, the open deck and the cards to add sit side by side, each scrolling on its
