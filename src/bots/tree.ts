@@ -42,7 +42,7 @@
 import { applyCommand, getLegalCommands, type EngineCommand, type MatchState, type OnePieceBotAgent } from '@tcg/op-engine';
 import { applyMove, legalMoves, otherSeat, type Move, type Seat } from '../engine/adapter.ts';
 import type { SeatView } from '../engine/seat-view.ts';
-import { evaluate, WIN_SCORE } from './evaluate.ts';
+import { evaluate, PRO_WEIGHTS, WIN_SCORE, type ScoreWeights } from './evaluate.ts';
 import { publicSignature, type PlanStep } from './plan.ts';
 import { AGGRESSIVE, BALANCED, decisionCommand, pendingPrompt, styleCommand, TurnSkips, toDecision, withheldEffects } from './policy.ts';
 import { PRO_GUESSES, type BotBudget, type BotDecision } from './protocol.ts';
@@ -91,7 +91,7 @@ const CANDIDATES = 16;
 const EXPLORE = 0.6;
 // Scores this far apart in evaluate's units are worth about half the value
 // range: a few thousand power is a Life card or a Character.
-const VALUE_SCALE = 10000;
+export const VALUE_SCALE = 10000;
 // A pass that never reaches its horizon, such as an effect the engine keeps
 // asking about, is scored where it stands.
 const MAX_PASS_COMMANDS = 400;
@@ -107,12 +107,12 @@ const SHORT_SEARCH_SHARE = 0.25;
 // first player's, and turn 5 starts the first player's third.
 const REDRAW_HORIZON_TURN = 5;
 
-function valueOf(state: MatchState, seat: Seat): { value: number; win: boolean } {
+function valueOf(state: MatchState, seat: Seat, weights: ScoreWeights): { value: number; win: boolean } {
   if (state.status === 'finished') {
     const win = state.winner === seat;
     return { value: win ? 1 : state.winner === null ? 0.5 : 0, win };
   }
-  return { value: scoreValue(evaluate(state, seat)), win: false };
+  return { value: scoreValue(evaluate(state, seat, weights)), win: false };
 }
 
 /** An evaluate score as a value from 0 (a loss) to 1 (a win), as the tree scores a pass. */
@@ -355,8 +355,9 @@ export function proSearch(
   plan: readonly PlanStep[],
   guide: GuessGuide = {},
   guesses: readonly number[] = Array.from({ length: PRO_GUESSES }, (_, i) => i),
+  weights: ScoreWeights = PRO_WEIGHTS,
 ): SearchResult | TreePart {
-  const ready = treeSearch(view, moves, seed, limit, opponentDeckList, plan, guide, guesses);
+  const ready = treeSearch(view, moves, seed, limit, opponentDeckList, plan, guide, guesses, undefined, undefined, weights);
   return 'result' in ready ? ready.result : ready.search.run();
 }
 
@@ -386,13 +387,14 @@ export function treeSearch(
   guesses: readonly number[],
   picked?: (guess: number, list: readonly string[]) => void,
   keep?: BotDecision,
+  weights: ScoreWeights = PRO_WEIGHTS,
 ): { result: SearchResult } | { search: SteppedSearch } {
   const ready = setUp(view, moves, seed, opponentDeckList, plan, guide, picked, keep);
   if ('result' in ready) return ready;
   const share = ready.setup.kind === 'turn' ? 1 : SHORT_SEARCH_SHARE;
   const steps = Math.floor((limit.steps * share * guesses.length) / PRO_GUESSES);
   const budget = new Budget({ ms: limit.ms * share, steps });
-  return { search: new Search(ready.setup, [...guesses], budget) };
+  return { search: new Search(ready.setup, [...guesses], budget, weights) };
 }
 
 class Search {
@@ -414,11 +416,13 @@ class Search {
   private readonly setup: Setup;
   private readonly guesses: number[];
   private readonly budget: Budget;
+  private readonly weights: ScoreWeights;
 
-  constructor(setup: Setup, guesses: number[], budget: Budget) {
+  constructor(setup: Setup, guesses: number[], budget: Budget, weights: ScoreWeights) {
     this.setup = setup;
     this.guesses = guesses;
     this.budget = budget;
+    this.weights = weights;
     this.seat = setup.seat;
     this.root = { actions: setup.rootActions, edges: new Map(), visits: 0 };
     for (const action of setup.rootActions) edgeOf(this.root, action);
@@ -504,7 +508,7 @@ class Search {
         continue;
       }
       if (line.playTo(this.ownTurnOver, BALANCED) === 'out-of-budget') return;
-      const { value, win } = valueOf(line.state, this.seat);
+      const { value, win } = valueOf(line.state, this.seat, this.weights);
       this.prior[i] = { value, count: 1 };
       if (win) this.wins[i]!.add(guess);
     }
@@ -525,7 +529,7 @@ class Search {
           continue;
         }
         if (line.playTo(done, BALANCED) === 'out-of-budget') return;
-        found.push(valueOf(line.state, this.seat));
+        found.push(valueOf(line.state, this.seat, this.weights));
       }
       found.forEach(({ value, win }, i) => {
         const edge = this.root.edges.get(this.setup.rootActions[i]!.key)!;
@@ -672,11 +676,11 @@ class Search {
   private playOut(line: Line): { value: number; win: boolean } | null {
     if (this.setup.kind === 'defence') {
       if (line.playTo(this.proTurnStarts, BALANCED) === 'out-of-budget') return null;
-      return valueOf(line.state, this.seat);
+      return valueOf(line.state, this.seat, this.weights);
     }
     if (line.playTo(this.ownTurnOver, BALANCED) === 'out-of-budget') return null;
-    if (line.state.status === 'finished') return valueOf(line.state, this.seat);
-    const reply = worseReply(line);
+    if (line.state.status === 'finished') return valueOf(line.state, this.seat, this.weights);
+    const reply = worseReply(line, this.weights);
     return reply === 'out-of-budget' ? null : reply.kept;
   }
 
@@ -766,11 +770,11 @@ export interface ReplyValues {
  * each engine style; the aggressive one is not played when the balanced one
  * already wins for them.
  */
-function worseReply(line: Line): ReplyValues | 'out-of-budget' {
+function worseReply(line: Line, weights: ScoreWeights): ReplyValues | 'out-of-budget' {
   const proTurnStarts = (s: MatchState) => s.status === 'finished' || (s.status === 'active' && s.activeSeat === line.seat);
   const play = (style: OnePieceBotAgent) => {
     const reply = line.fork();
-    return reply.playTo(proTurnStarts, style) === 'out-of-budget' ? null : valueOf(reply.state, line.seat);
+    return reply.playTo(proTurnStarts, style) === 'out-of-budget' ? null : valueOf(reply.state, line.seat, weights);
   };
   const balanced = play(BALANCED);
   if (!balanced) return 'out-of-budget';
@@ -781,8 +785,8 @@ function worseReply(line: Line): ReplyValues | 'out-of-budget' {
 }
 
 /** The reply step of a pass on its own, from a state where Pro's turn has just ended, for tests. */
-export function replyValues(state: MatchState, seat: Seat, steps: number): ReplyValues | 'out-of-budget' {
-  return worseReply(Line.start(state, seat, new Budget({ ms: Infinity, steps }), new Set()));
+export function replyValues(state: MatchState, seat: Seat, steps: number, weights: ScoreWeights = PRO_WEIGHTS): ReplyValues | 'out-of-budget' {
+  return worseReply(Line.start(state, seat, new Budget({ ms: Infinity, steps }), new Set()), weights);
 }
 
 /** One root move as every part of a search found it, added up. */

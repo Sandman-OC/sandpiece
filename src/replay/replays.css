@@ -185,6 +185,45 @@
   }
 }
 
+/* The replay bar takes the table's last 48px, and both sides fit what is
+   left of a 1280 x 720 window only while they keep their usual height. A
+   hand wrapping to a second row, or a long name of the top trash card
+   wrapping to five lines, pushed the player's hand under the bar. So a hand
+   too long for one row keeps to it, each card overlapping the one before by
+   as much as the row needs: Board.tsx sets --hand-count, a card is 4px wider
+   than --card-w with its borders, and the opponent's row keeps 90px for its
+   count. A shadow on each card's left edge tells overlapping drawn faces
+   apart; between cards that do not overlap it falls on the dark board. A
+   pile's note keeps to the two lines the DON!! pile's counts take. A
+   phone's hand scrolls instead (board.css). */
+@media not all and (orientation: landscape) and (max-height: 500px) {
+  .play .game.replaying .hand {
+    flex-wrap: nowrap;
+    --hand-room: 100%;
+  }
+
+  .play .game.replaying .hand-theirs {
+    --hand-room: 100% - 90px;
+  }
+
+  .play .game.replaying .hand > .card + .card {
+    margin-left: min(0px, calc((var(--hand-room) - var(--hand-count) * (var(--card-w) + 4px)) / (var(--hand-count) - 1) - 4px));
+    box-shadow: -2px 0 3px rgb(0 0 0 / 55%);
+  }
+
+  .play .game.replaying .count-badge {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .play .game.replaying .pile-note {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
 .play .log li.log-newest {
   margin-left: -6px;
   padding-left: 4px;

@@ -4,7 +4,7 @@
 // is on. On a phone held sideways the side panel opens from the Log or Plays
 // button instead, under the game's seed, and a card pressed and held shows
 // enlarged.
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MatchFinishReason, ProjectedCard, ProjectedPlayerState } from '@tcg/op-engine';
 import { otherSeat, type GameCommand, type Move } from '../engine/adapter.ts';
 import type { BoardSnapshot, GameSettings } from '../game/protocol.ts';
@@ -20,6 +20,11 @@ import { Prompt } from './Prompt.tsx';
 import { Zoom } from './Zoom.tsx';
 
 const CHARACTER_SLOTS = 5;
+
+/** A replay overlaps a hand too long for one row by as much as its count needs (replays.css). */
+function handCount(cards: number): CSSProperties {
+  return { '--hand-count': cards } as CSSProperties;
+}
 
 const PHASES: Record<string, string> = {
   setup: 'Setup',
@@ -299,7 +304,7 @@ export function Board({
       <main className="table">
         {view.battle && view.battle.step !== 'complete' && <BattleArrow snapshot={snapshot} />}
         <section className="side theirs" aria-label={`${opponent}'s side`}>
-          <div className="hand hand-theirs" aria-label={`${opponent}'s hand: ${them.handCount} cards`}>
+          <div className="hand hand-theirs" aria-label={`${opponent}'s hand: ${them.handCount} cards`} style={handCount(them.hand.length)}>
             {them.hand.map((card, i) => (
               <Card key={i} cardId={card.cardId} size="small" onFocusCard={setFocused} />
             ))}
@@ -377,7 +382,7 @@ export function Board({
             onFocusCard={setFocused}
             onOpenTrash={() => setOpenTrash(openTrash === 'mine' ? null : 'mine')}
           />
-          <div className="hand hand-mine" aria-label="Your hand">
+          <div className="hand hand-mine" aria-label="Your hand" style={handCount(me.hand.length)}>
             {me.hand.map((card) => (
               <Card key={card.instanceId} cardId={card.cardId} {...interact(card)} onFocusCard={setFocused} />
             ))}

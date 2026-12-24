@@ -141,9 +141,11 @@ test("an OPTCGSim game's review flags your attack into more power and finds it w
   );
   await expect(panel.getByRole('button', { name: 'Next flagged' })).toBeDisabled();
   await expect(panel.getByRole('button', { name: 'Previous flagged' })).toBeDisabled();
-  // On a phone the review opens over the board from Log; closed, the bar still covers no card.
-  if (isMobile) {
-    await page.locator('.sidebar-close').click();
-    await expectBarClear(page);
-  }
+  // You hold nine cards here, and the card on top of your trash has a long
+  // name, which once wrapped to five lines and pushed your hand under the bar.
+  // On a phone the review opens over the board from Log, so it is closed first.
+  await expect(page.locator('.hand-mine .card')).toHaveCount(9);
+  await expect(page.getByRole('button', { name: 'Your trash: 4 cards' })).toContainText("There's No Authority in the World That Lasts Forever!!!");
+  if (isMobile) await page.locator('.sidebar-close').click();
+  await expectBarClear(page);
 });

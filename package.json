@@ -17,6 +17,7 @@
     "test:cards": "node --import ./scripts/tcg-resolve.mjs scripts/play-every-card.ts",
     "test:games": "node --import ./scripts/tcg-resolve.mjs scripts/computer-games.ts",
     "test:bots": "node --import ./scripts/tcg-resolve.mjs scripts/bot-games.ts",
+    "tune:score": "node --import ./scripts/tcg-resolve.mjs scripts/tune-score.ts",
     "audit:bots": "node --import ./scripts/tcg-resolve.mjs scripts/bot-audit.ts",
     "test:e2e": "npm run fetch:official -- --if-missing && vite build && playwright test",
     "fetch:official": "node --import ./scripts/tcg-resolve.mjs scripts/fetch-official.ts",

@@ -5,6 +5,7 @@
 import type { EngineCommand } from '@tcg/op-engine';
 import type { Move } from '../engine/adapter.ts';
 import type { SeatView } from '../engine/seat-view.ts';
+import type { ScoreWeights } from './evaluate.ts';
 import type { PlanStep } from './plan.ts';
 import type { SearchPart } from './search.ts';
 import type { TreePart } from './tree.ts';
@@ -77,6 +78,12 @@ export interface BotRequest {
    * asked for by bots never carry it.
    */
   keep?: BotDecision;
+  /**
+   * The weights pro scores positions with in place of its own (evaluate.ts),
+   * for the score's tuning and its gate (scripts/tune-score.ts); the board
+   * never sends them. Only pro reads them.
+   */
+  weights?: ScoreWeights;
 }
 
 export type BotDecision =

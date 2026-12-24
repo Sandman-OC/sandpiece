@@ -37,6 +37,7 @@ import { decideSplit } from '../src/bots/decide.ts';
 import { botWorkerCount } from '../src/bots/pool.ts';
 import { BotMemory, botRequest, checkDecision } from '../src/bots/host.ts';
 import { BOT_LEVELS, DEFAULT_BUDGETS, type BotLevel } from '../src/bots/protocol.ts';
+import type { ScoreWeights } from '../src/bots/evaluate.ts';
 import { pairing } from './computer-games.ts';
 import { deckPair, wilson } from '../src/arena/arena.ts';
 import { gauntletDecks } from '../src/arena/decks.ts';
@@ -48,6 +49,8 @@ export interface BotGameResult {
   finished: boolean;
   winner: Seat | null;
   winnerLevel: BotLevel | null;
+  /** Which of the two entrants won, a or b, which tells them apart when both play one level. */
+  winnerSide: 'a' | 'b' | null;
   finishReason: string | null;
   turns: number;
   moves: number;
@@ -70,6 +73,11 @@ const MIX: [BotLevel, BotLevel][] = [
   ...BOT_LEVELS.map((a) => [a, a] as [BotLevel, BotLevel]),
 ];
 
+/** The entrant in each seat: a sits south in even games, as gameLevels seats it. */
+export function gameSides(game: number): Record<Seat, 'a' | 'b'> {
+  return game % 2 === 0 ? { south: 'a', north: 'b' } : { south: 'b', north: 'a' };
+}
+
 export function gameLevels(game: number, a: BotLevel, b: BotLevel, mix: boolean): Record<Seat, BotLevel> {
   const [first, second] = mix ? MIX[Math.floor(game / 2) % MIX.length]! : [a, b];
   return game % 2 === 0 ? { south: first, north: second } : { south: second, north: first };
@@ -85,12 +93,17 @@ export function playBotGame(
     steps: Record<BotLevel, number>;
     decks?: 'random' | 'gauntlet';
     split?: number;
+    /** Score weights for pro to read in place of its own, by entrant (evaluate.ts). */
+    weights?: { a?: ScoreWeights; b?: ScoreWeights };
+    /** Called with each position where a turn has just begun, before its first move. */
+    onTurn?: (match: Match) => void;
   },
 ): BotGameResult {
   const started = performance.now();
   const round = Math.floor(game / 2);
   const seed = `${options.seedBase}:${round}`;
   const levels = gameLevels(game, options.a, options.b, options.mix);
+  const sides = gameSides(game);
   let decks: Record<Seat, DeckList>;
   if (options.decks === 'gauntlet') {
     const [south, north] = deckPair(round, gauntletDecks());
@@ -116,18 +129,21 @@ export function playBotGame(
         match = settleJudgePrompts(match);
         continue;
       }
+      if (match.state.turnNumber !== turnOf && match.state.status === 'active') options.onTurn?.(match);
       const seat = seatsToMove(match)[0];
       if (!seat) {
         problems.push(`no seat to move in phase ${match.state.phase}`);
         break;
       }
       // The request crosses a structured clone, as it does into a Web Worker.
-      const request = structuredClone(
-        botRequest(match, seat, levels[seat], `${seed}:${seat}:${moves}`, {
+      const weights = options.mix ? undefined : options.weights?.[sides[seat]];
+      const request = structuredClone({
+        ...botRequest(match, seat, levels[seat], `${seed}:${seat}:${moves}`, {
           budget: { ms: Infinity, steps: options.steps[levels[seat]] },
           memory: memory[seat],
         }),
-      );
+        ...(weights ? { weights } : {}),
+      });
       if (request.moves.length === 0) {
         problems.push(`no legal move for ${seat} in phase ${match.state.phase}`);
         break;
@@ -176,6 +192,7 @@ export function playBotGame(
     finished: state.status === 'finished',
     winner: state.winner,
     winnerLevel: state.winner ? levels[state.winner] : null,
+    winnerSide: state.winner && !options.mix ? sides[state.winner] : null,
     finishReason: state.finishReason,
     turns: state.turnNumber,
     moves,

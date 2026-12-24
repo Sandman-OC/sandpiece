@@ -41,7 +41,7 @@ export function decide(request: BotRequest): BotReply {
   const guess = fillHidden(view, `${seed}:0`, request.opponentDeckList, guide);
   const moves = sensibleMoves(guess, view.seat, request.moves);
   if (level === 'pro') {
-    const found = proSearch(view, moves, seed, request.budget, request.opponentDeckList, request.plan ?? [], guide, request.guesses);
+    const found = proSearch(view, moves, seed, request.budget, request.opponentDeckList, request.plan ?? [], guide, request.guesses, request.weights);
     if (!('roots' in found)) return searchReply(found, started);
     if (!request.guesses) return searchReply(mergeTree([found]), started);
     // The balanced style's pick stands as the decision should the page not merge this part.

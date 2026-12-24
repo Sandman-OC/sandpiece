@@ -154,6 +154,7 @@ submodule needs `core.longpaths`. To keep it on for later updates, run
 | `npm run test:cards` | Plays every card in the pool once and fails on any engine error (about 25 minutes on 6 threads). |
 | `npm run test:games` | Plays 500 seeded computer games, every Leader taking part, and fails unless all finish with no illegal move (about 40 minutes on 8 threads). |
 | `npm run audit:bots` | Plays the board's 40 seeded audit games (seeds `rules-0` to `rules-39`) for each level and counts five poor choices; see [Choices no level makes](#choices-no-level-makes). |
+| `npm run tune:score` | Fits Pro's position score to the results of Medium self-play games and prints the weights for `PRO_WEIGHTS` (about 9 hours for 1,000 games on 12 threads); `-- --gate` plays Pro with them against Pro with Hard's score. See [Pro's score](#pros-score). |
 | `npm run test:bots` | Plays seeded games between two bot levels, seats swapped every other game, and fails on any illegal move, any game that does not finish, or when the first level wins half or fewer. |
 | `npm run fetch:official` | Saves the official card list to `.cache/`: block icons, every printing's data and text, and the pictures of the newer cards and of the printings the engine lacks. `-- --if-missing` only reads the list again when a file is missing; pictures are always fetched only when missing. `-- --no-images` leaves the pictures out, as CI does. |
 | `scripts/publish-github.sh` | Copies `main` to the public GitHub repository as one commit under the account's no-reply address, after the card content check and a scan for personal details and keys (`--dry-run` to check only). |
@@ -310,6 +311,9 @@ the newest marked, and the top line names the turn. The computer's side shows wh
 **Show all cards** turns its hand face up and opens its Life to read. The hand stays as short as
 card backs: each card shows its cost and the start of its name in place of its picture, and
 pointing at it reads it whole. When the computer played a tournament list, the bar names it.
+On a computer the board stays above the bar: a hand too long for one row keeps to it, each card
+overlapping the one before by as much as the row needs, and the name of the card on top of a
+trash keeps to two lines.
 
 **Your matchups**, above the list, counts your games won and lost against each Leader the
 computer played, by level, from the replays kept (`src/replay/matchups.ts`); draws and
@@ -905,6 +909,32 @@ How hard and pro guess and choose:
   from the guesses it finished. Pro's moves are shared out across its workers, so on a desktop
   with 12 workers each plays 300 of them on its own guess.
 
+### Pro's score
+
+Every searching level scores a position where a line stops with the same kind of sum
+(`src/bots/evaluate.ts`): what each side's Life is worth, the last cards the most, its cards in
+hand, its Characters by number, cost and power, less a little for each one left rested, with the
+other player's Life weighed a little above one's own. Easy, Medium, Hard and Pro (sampling) read
+`HARD_WEIGHTS`, the score as it was first written, so Hard stays a fixed yardstick. Pro reads
+`PRO_WEIGHTS`, which also count the counter power on the Characters in hand, active [Blocker]s and
+active DON!!, and were fitted by `npm run tune:score`:
+
+- it plays 1,000 Medium games, on the gauntlet's decks and on random decks in turn, and keeps each
+  position where a turn begins with whether the seat to move went on to win;
+- it fits the weights so a score predicts that result in the units Pro's search reads it (a win
+  chance of 0.5 + 0.5 tanh(score / 10,000)), by gradient descent from `HARD_WEIGHTS` with a small
+  pull back toward them, the way chess engines tune their scores from game positions. Pro's search
+  scores a line once the balanced style has played it on to Pro's next turn, so these are the
+  positions it scores and the play that follows them.
+
+On the positions of the fifth of the games held out of the fit, Pro's weights predict the result
+with a log loss of 0.516, against 0.610 for Hard's. Next to Hard's, they make a card in hand worth
+less (616 against 900) but add 472 for each 1,000 of counter power in it, add 466 for each active
+DON!!, and weigh a rested Character's risk a little more; they give [Blocker]s no worth. Whether
+the new weights win more games has not been measured: `npm run tune:score -- --gate` plays 400
+games of Pro with them against Pro with Hard's score at Hard's budget and passes at 55%, but one
+such game takes over an hour of one processor, so the gate was not run.
+
 ### The field
 
 `src/field/` holds a snapshot of the deck lists players published at recent One Piece
@@ -1021,8 +1051,8 @@ medium audited again after them still made none of the five choices in 40 games 
 While cards are hidden, the best move depends on cards no bot can see. A bot can only weigh
 guesses at them, and the number of possible hands and decks is far too large to weigh all of
 them. Pro searches the most, but it is not optimal: it tries a few moves and lines of play, not
-every one, and scores where they end with a hand-made score, not by playing every game to its
-end. The engine is the limit: at 25 to 100 milliseconds a simulated move, pro's 30 seconds cover
+every one, and scores where they end with a score fitted to game results, not by playing every
+game to its end. The engine is the limit: at 25 to 100 milliseconds a simulated move, pro's 30 seconds cover
 a few hundred moves in each worker on a desktop and fewer on a phone. A move that wins in every
 guess is still not certain to win in every hand the other player could hold.
 

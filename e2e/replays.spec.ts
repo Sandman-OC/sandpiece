@@ -174,6 +174,41 @@ test('a replay with a move this version refuses stops there and says it came fro
   await expect(page.getByTestId('replay-step')).toHaveText('Step 3 of 3');
 });
 
+// A hand longer than a computer window's row of cards once wrapped to a second
+// row under the replay bar. Here both seats of the review fixture's match only
+// end their turns, so at the end you hold 20 cards and the computer 20.
+test('a long hand keeps to one row above the replay bar', async ({ page, isMobile }) => {
+  const record = JSON.parse(await readFile(new URL('../test/fixtures/replay-poor-attack.json', import.meta.url), 'utf8'));
+  record.id = 'long-hand';
+  record.result = null;
+  record.commands = [
+    { type: 'keepHand', seat: 'south' },
+    { type: 'keepHand', seat: 'north' },
+    { type: 'startGame', seat: 'south' },
+    ...Array.from({ length: 30 }, (_, i) => ({ type: 'endTurn', seat: i % 2 ? 'north' : 'south' })),
+  ];
+  await page.goto('/#replays');
+  await page.getByLabel('Replay file').setInputFiles({ name: 'long.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(record)) });
+  const bar = page.getByRole('navigation', { name: 'Replay controls' });
+  await bar.getByRole('button', { name: 'End' }).click();
+  await expect(page.getByTestId('replay-step')).toHaveText('Step 33 of 33');
+  await expect(page.locator('.hand-mine .card')).toHaveCount(20);
+  await bar.getByRole('switch', { name: 'Show all cards' }).check();
+  await expect(page.locator('.hand-theirs [data-card-id]')).toHaveCount(20);
+  await expectBarClear(page, isMobile);
+  // A phone's hand scrolls sideways instead (board.css).
+  if (isMobile) return;
+  const table = (await page.locator('.table').boundingBox())!;
+  for (const hand of ['.hand-mine', '.hand-theirs']) {
+    const boxes = await page.locator(`${hand} .card`).evaluateAll((all) => all.map((c) => c.getBoundingClientRect().toJSON()));
+    for (const box of boxes) {
+      expect(box.top, `every card of ${hand} is on one row`).toBeCloseTo(boxes[0].top, 0);
+      expect(box.left, `a card of ${hand} at ${JSON.stringify(box)} is inside the table`).toBeGreaterThanOrEqual(table.x - 0.5);
+      expect(box.right, `a card of ${hand} at ${JSON.stringify(box)} is inside the table`).toBeLessThanOrEqual(table.x + table.width + 0.5);
+    }
+  }
+});
+
 // The coaching plan's replay-review part: a fixture replay with one attack
 // into a stronger card (test/fixtures/replay-poor-attack.json, see
 // test/review.test.ts) is reviewed on the page's bot workers; the poor attack
