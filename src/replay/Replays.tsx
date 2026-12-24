@@ -10,11 +10,12 @@ import type { BoardSnapshot } from '../game/protocol.ts';
 import type { LogLine } from '../board/logWords.ts';
 import { readOptcgsimLog, type SimGame, type SimLog } from './optcgsim.ts';
 import { OPPONENT, simReplay } from './optcgsim-board.ts';
+import { checkSimGame, type SimFlag, type SimRule } from './optcgsim-checks.ts';
 import type { ReplayStep } from './rebuild.ts';
 import { DealtListText } from '../board/DealtList.tsx';
 import { yourMatchups, type WonLost } from './matchups.ts';
 import { parseRecord, shareText, type GameRecord } from './record.ts';
-import { flagged, reviewDone, reviewSentence, reviewSummary, type Mark, type Review, type ReviewDepth } from './review.ts';
+import { flagged, reviewDone, reviewSentence, reviewSummary, ruleSentence, type Mark, type Review, type ReviewDepth } from './review.ts';
 import { useReview, type ReviewState } from './useReview.ts';
 import { deleteReplay, getReplay, KEPT, listReplays, saveReplay, starReplay } from './storage.ts';
 import type { FromReplayWorker } from './worker.ts';
@@ -430,6 +431,7 @@ function ReplayViewer({ record }: { record: GameRecord }) {
 /** A game read from an OPTCGSim log, on the same board and replay bar. */
 function SimViewer({ game }: { game: SimGame }) {
   const { steps, lines } = useMemo(() => simReplay(game, catalogCard), [game]);
+  const flags = useMemo(() => checkSimGame(game, catalogCard), [game]);
   if (steps.length === 0) {
     return (
       <main className="shell replays">
@@ -439,7 +441,15 @@ function SimViewer({ game }: { game: SimGame }) {
       </main>
     );
   }
-  return <StepViewer steps={steps} stopped={game.stopped} opponent={OPPONENT} lines={lines} />;
+  return (
+    <StepViewer
+      steps={steps}
+      stopped={game.stopped}
+      opponent={OPPONENT}
+      lines={lines}
+      review={(at, go) => <SimChecks flags={flags} at={at} go={go} />}
+    />
+  );
 }
 
 interface StepViewerProps {
@@ -563,8 +573,6 @@ function ReviewBar({ state, at, go }: { state: ReviewState; at: number; go: (to:
   // A move made at step m is shown reaching step m + 1.
   const shownAt = (move: number) => move + 1;
   const flags = review ? review.moves.filter(flagged).map((m) => shownAt(m.move)) : [];
-  const previous = [...flags].reverse().find((step) => step < at);
-  const next = flags.find((step) => step > at);
   const here = review?.moves.find((m) => shownAt(m.move) === at);
   const depthName = (depth: ReviewDepth) => DEPTHS.find((d) => d.depth === depth)!.name;
 
@@ -621,12 +629,7 @@ function ReviewBar({ state, at, go }: { state: ReviewState; at: number; go: (to:
                 </span>
               )}
             </span>
-            <button type="button" onClick={() => previous !== undefined && go(previous)} disabled={previous === undefined}>
-              Previous flagged
-            </button>
-            <button type="button" onClick={() => next !== undefined && go(next)} disabled={next === undefined}>
-              Next flagged
-            </button>
+            <FlagButtons flags={flags} at={at} go={go} />
           </>
         )}
       </div>
@@ -641,6 +644,64 @@ function ReviewBar({ state, at, go }: { state: ReviewState; at: number; go: (to:
           The review stopped: {error}
         </p>
       )}
+    </section>
+  );
+}
+
+/** Previous flagged and Next flagged: the nearest flagged step before and after the one shown. */
+function FlagButtons({ flags, at, go }: { flags: readonly number[]; at: number; go: (to: number) => void }) {
+  const previous = [...flags].reverse().find((step) => step < at);
+  const next = flags.find((step) => step > at);
+  return (
+    <>
+      <button type="button" onClick={() => previous !== undefined && go(previous)} disabled={previous === undefined}>
+        Previous flagged
+      </button>
+      <button type="button" onClick={() => next !== undefined && go(next)} disabled={next === undefined}>
+        Next flagged
+      </button>
+    </>
+  );
+}
+
+const SIM_RULE_NAMES: Record<SimRule, [one: string, more: string]> = {
+  'attack-into-stronger': ['attack into more power', 'attacks into more power'],
+  'counter-on-failing-attack': ['counter not needed', 'counters not needed'],
+  'block-declined': ['[Blocker] not used', '[Blocker]s not used'],
+  'turn-end-with-play': ['turn ended with a play left', 'turns ended with a play left'],
+};
+
+function simSummary(flags: readonly SimFlag[]): string {
+  if (flags.length === 0) return 'Nothing flagged';
+  const counts = new Map<SimRule, number>();
+  for (const f of flags) counts.set(f.rule, (counts.get(f.rule) ?? 0) + 1);
+  const parts = [...counts].map(([rule, n]) => `${n} ${SIM_RULE_NAMES[rule][n === 1 ? 0 : 1]}`);
+  return `Flagged ${flags.length}: ${parts.join(', ')}`;
+}
+
+/**
+ * An OPTCGSim game's review at the head of the side panel: the rule checks
+ * of your choices, worked out when the game opens, with Previous and Next
+ * flagged and what the log showed at a flagged step.
+ */
+function SimChecks({ flags, at, go }: { flags: readonly SimFlag[]; at: number; go: (to: number) => void }) {
+  const steps = [...new Set(flags.map((f) => f.step))];
+  const here = flags.filter((f) => f.step === at);
+  return (
+    <section className="replay-review" aria-label="Review">
+      <h2>Review</h2>
+      <div className="review-controls">
+        <span className="review-summary" data-testid="review-summary">
+          {simSummary(flags)}
+        </span>
+        {flags.length > 0 && <FlagButtons flags={steps} at={at} go={go} />}
+      </div>
+      <p className="review-scope muted">Rule checks only: no search weighs other plays in a log.</p>
+      {here.map((flag) => (
+        <p key={flag.rule} className="review-note mark-none flagged" data-testid="review-note">
+          <strong className="review-mark">Flagged</strong> {ruleSentence(flag.rule)} {flag.text}
+        </p>
+      ))}
     </section>
   );
 }

@@ -106,3 +106,44 @@ test('a dropped log opens, and a file that is not an OPTCGSim log is refused', a
   await expect(page.getByRole('list', { name: 'Games in the OPTCGSim log' }).getByRole('listitem')).toHaveCount(2);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
+
+// Part optcgsim-review of the approved coaching plan: an OPTCGSim game gets
+// the review's rule checks, with Previous and Next flagged and what the log
+// showed. The real log flags none of your choices; in a copy whose turn 7
+// battle line gives your Stussy 4000 power, not 5000, its attack is flagged.
+test("an OPTCGSim game's review flags your attack into more power and finds it with Next flagged", async ({ page, isMobile }) => {
+  const real = await readFile(LOG, 'utf8');
+  const lines = real.split('\n');
+  expect(lines[777]).toContain('[5000] vs');
+  lines[777] = lines[777]!.replace('[5000] vs', '[4000] vs');
+  const open = async (text: string) => {
+    await page.goto('/#replays');
+    await page.getByLabel('OPTCGSim log', { exact: true }).setInputFiles({ name: 'combat.log', mimeType: 'text/plain', buffer: Buffer.from(text) });
+    await page.getByRole('list', { name: 'Games in the OPTCGSim log' }).getByRole('listitem').nth(1).getByRole('link').click();
+    await expect(page.getByTestId('replay-step')).toHaveText('Step 0 of 260');
+    // A phone's side panel, where the review sits, opens from the Log button.
+    if (isMobile) await page.getByRole('button', { name: 'Log' }).click();
+  };
+  const panel = page.getByRole('region', { name: 'Review' });
+
+  await open(real);
+  await expect(panel.getByTestId('review-summary')).toHaveText('Nothing flagged');
+  await expect(panel.getByRole('button', { name: 'Next flagged' })).toHaveCount(0);
+
+  await open(lines.join('\n'));
+  await expect(panel.getByTestId('review-summary')).toHaveText('Flagged 1: 1 attack into more power');
+  await expect(panel.getByTestId('review-note')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Next flagged' }).click();
+  await expect(page.locator('.log li.log-newest')).toHaveText('You: Stussy attacking Rocks D. Xebec');
+  await expect(page.getByTestId('status')).toHaveText(/^Turn 7 · /);
+  await expect(panel.getByTestId('review-note')).toHaveText(
+    "Flagged You attacked into a card with more power, so the attack could not land. Miss Buckingham Stussy had 4000 power against Rocks.D.Xebec's 5000 before the opponent answered; the log's battle line reads 4000 vs 7000.",
+  );
+  await expect(panel.getByRole('button', { name: 'Next flagged' })).toBeDisabled();
+  await expect(panel.getByRole('button', { name: 'Previous flagged' })).toBeDisabled();
+  // On a phone the review opens over the board from Log; closed, the bar still covers no card.
+  if (isMobile) {
+    await page.locator('.sidebar-close').click();
+    await expectBarClear(page);
+  }
+});

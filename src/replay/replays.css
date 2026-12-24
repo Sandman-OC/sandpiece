@@ -382,6 +382,11 @@
     padding: 1px 8px;
   }
 
+  /* An OPTCGSim log's flag needs the room; its scope is in the README. */
+  .play .review-scope {
+    display: none;
+  }
+
   /* The empty card zoom gives its room to the review; a card tapped in the log still shows. */
   .play .game.log-open .sidebar:has(> .replay-review) .zoom.empty {
     display: none;

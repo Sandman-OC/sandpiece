@@ -103,6 +103,11 @@ const RULE_WORDS: Record<SenseRule, string> = {
   'block-declined': 'You let an attack through that a [Blocker] could have taken.',
 };
 
+/** The sentence naming a rule check a move broke. */
+export function ruleSentence(rule: SenseRule): string {
+  return RULE_WORDS[rule];
+}
+
 /** The one plain sentence a reviewed move is shown with. */
 export function reviewSentence(move: ReviewedMove): string {
   if (move.rule) return RULE_WORDS[move.rule];

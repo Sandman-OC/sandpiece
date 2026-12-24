@@ -52,7 +52,7 @@ The board:
 - **Replays** (`#replays`): every game against the computer is kept in the browser, and its replay
   steps through it on the board, move by move or turn by turn. **Review…** weighs each of your
   decisions and marks it Best, Close or Costly with the better move. Your matchups counts your wins
-  and losses against each Leader the computer played. It also opens OPTCGSim combat logs. See
+  and losses against each Leader the computer played. It also opens OPTCGSim combat logs, with rule checks of your choices. See
   [Replays](#replays).
 
 The cards released after the engine pin:
@@ -354,8 +354,9 @@ flagged** go to the moves marked Costly or that broke a rule check. The summary 
 31, Close 9, Costly 4". The review runs in the background with its progress shown, and **Stop**
 keeps the decisions it has reviewed: **Review again…** then offers to continue it, and the other
 depth starts again. The review is saved with the replay after every decision (record format 2; a
-format 1 record opens as one with no review), and a downloaded file carries it. It reviews only
-Sandpiece's own replays, not OPTCGSim logs. `?reviewsteps=<n>` in the address gives every decision
+format 1 record opens as one with no review), and a downloaded file carries it. An OPTCGSim log
+gets rule checks instead (see [Rule checks on OPTCGSim logs](#rule-checks-on-optcgsim-logs)).
+`?reviewsteps=<n>` in the address gives every decision
 that many simulated moves with no time limit, so a review gives the same marks on any computer;
 the Playwright journey uses it.
 
@@ -395,6 +396,38 @@ does not know shows on a blank card face. After every card move the log writes t
 of that player; the reader checks each one against its own moves, and at the first that disagrees
 the replay stops before that move and says which count it was. The test file
 `test/fixtures/optcgsim-solo-1.42c.log` is a real log of two games (393 count lines, 52 turn ends).
+
+#### Rule checks on OPTCGSim logs
+
+A log lists card moves, not Sandpiece's engine moves, so no search can weigh another play in it.
+Instead the **Review** at the head of the side panel (on a phone, under **Log**) checks your
+choices, player 1's, when the game opens (`src/replay/optcgsim-checks.ts`), reading the log's
+attack, block, counter and battle lines, the zones the reader rebuilt and the catalog's printed
+costs, types and [Blocker]s. It flags four of the review's rule checks:
+
+- **Attack into more power:** your attacker's power, your own boosts in the battle counted, was
+  below the target's before the opponent answered: the battle line's powers less what the
+  opponent's lines added (counters and other boosts) or took off your attacker.
+- **Counter not needed:** the attack failed with one of your counters fewer, the battle line's
+  defending power less that counter's amount.
+- **[Blocker] not used:** an attack hit your Leader while a Character of yours with [Blocker]
+  stood and did not block.
+- **Turn ended with a play left:** your turn ended with as many active DON!! as the printed cost
+  of a Character (with a free slot) or a Stage (with none out) in your hand.
+
+The summary reads like "Flagged 2: 1 counter not needed, 1 [Blocker] not used", and **Previous
+flagged** and **Next flagged** go to the flagged steps: the attack, the counter, the hit or the End
+Turn line. Each flag says what the log showed, such as "Miss Buckingham Stussy had 4000 power
+against Rocks.D.Xebec's 5000 before the opponent answered; the log's battle line reads 4000 vs
+7000." A check the log cannot settle is skipped, never guessed: a blocked attack (the battle line gives the blocker's
+power, not the first target's), a counter whose amount no line gives, a hit in a turn whose lines
+or attacker's text speak of [Blocker] or [Unblockable], and a card the log never named. Events are
+not checked at a turn's end, since the log cannot show whether a [Main] Event's effect had
+anything to take, and printed costs are read without the effects that change them.
+
+`test/optcgsim-checks.test.ts` checks the flags on the test log against a hand-checked list: none
+of player 1's choices, and the other seat's [Blocker] left standing through three hits. Copies of
+the log with one battle number or two DON!! rests changed check the other three flags.
 
 ## On an iPhone
 
